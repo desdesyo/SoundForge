@@ -39,6 +39,17 @@
           "step": "Configure GitHub Pages",
           "evidence": "Get Pages site failed: Not Found; Create Pages site failed: Resource not accessible by integration.",
           "resolutionStatus": "unresolved"
+        },
+        {
+          "runId": 48080998252,
+          "runUrl": "https://github.com/desdesyo/SoundForge/actions/runs/48080998252",
+          "jobId": 147528820396,
+          "jobUrl": "https://github.com/desdesyo/SoundForge/actions/runs/48080998252/job/147528820396",
+          "commit": "ff75b6edd3574ed2250a9d45c287fd6072aa55ed",
+          "workflow": "SoundForge Pages",
+          "step": "Configure GitHub Pages",
+          "evidence": "Repeat failure after registry integration: build, JavaScript/catalog checks, registry validation and Pages artifact upload all passed; configure-pages again failed with Resource not accessible by integration.",
+          "resolutionStatus": "unresolved"
         }
       ]
     },
