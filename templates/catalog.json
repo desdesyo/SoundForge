@@ -1,5 +1,5 @@
 {
-  "catalog_version": "1.2.0",
+  "catalog_version": "1.3.0",
   "policy": "Only enabled templates may render. No implicit fallback.",
   "templates": [
     {
@@ -333,6 +333,112 @@
         "must_not_clip": true,
         "deterministic_seed": true,
         "perceptual_status": "pending_listening"
+      }
+    },
+    {
+      "id": "flute_family_v1",
+      "status": "enabled",
+      "kind": "procedural_breath_instrument",
+      "description": "Five playable flute-family timbres synthesized locally from a harmonic air-column model with breath noise, chiff, vibrato and natural release. These are procedural approximations, not recordings.",
+      "operations": [
+        "render_asset"
+      ],
+      "environments": [
+        "dry_outdoor"
+      ],
+      "playback": [
+        "one_shot",
+        "hold_release"
+      ],
+      "recipe": {
+        "engine": "harmonic_air_column",
+        "sample_rate_min": 22050,
+        "sample_rate_max": 96000,
+        "duration_seconds": 5.2,
+        "presets": [
+          {
+            "id": "fl_concert",
+            "name": "Поперечная флейта · концертная",
+            "description": "Светлый чистый тембр концертной поперечной флейты с мягким дыханием и лёгким вибрато.",
+            "attack": 0.075,
+            "release": 0.32,
+            "breath": 0.014,
+            "chiff": 0.012,
+            "vibrato": 0.0028,
+            "vibrato_rate": 5.1,
+            "harmonic2": 0.075,
+            "harmonic3": 0.018,
+            "harmonic4": 0.004,
+            "breath_pulse": 0.006
+          },
+          {
+            "id": "fl_piccolo",
+            "name": "Пикколо · высокая",
+            "description": "Высокий, яркий и пробивной флейтовый тембр с подчёркнутыми верхними гармониками.",
+            "attack": 0.035,
+            "release": 0.24,
+            "breath": 0.012,
+            "chiff": 0.022,
+            "vibrato": 0.002,
+            "vibrato_rate": 5.8,
+            "harmonic2": 0.13,
+            "harmonic3": 0.045,
+            "harmonic4": 0.014,
+            "breath_pulse": 0.004
+          },
+          {
+            "id": "fl_alto",
+            "name": "Альтовая флейта · тёплая",
+            "description": "Более тёмный и округлый тембр с мягкой атакой и спокойным дыхательным шумом.",
+            "attack": 0.11,
+            "release": 0.48,
+            "breath": 0.02,
+            "chiff": 0.009,
+            "vibrato": 0.0022,
+            "vibrato_rate": 4.7,
+            "harmonic2": 0.055,
+            "harmonic3": 0.012,
+            "harmonic4": 0.003,
+            "breath_pulse": 0.009
+          },
+          {
+            "id": "fl_pan",
+            "name": "Флейта Пана · воздушная",
+            "description": "Воздушный полый тембр с заметным шумом выдоха и мягким началом ноты.",
+            "attack": 0.13,
+            "release": 0.42,
+            "breath": 0.065,
+            "chiff": 0.055,
+            "vibrato": 0.0012,
+            "vibrato_rate": 4.2,
+            "harmonic2": 0.12,
+            "harmonic3": 0.035,
+            "harmonic4": 0.008,
+            "breath_pulse": 0.014
+          },
+          {
+            "id": "fl_recorder",
+            "name": "Блокфлейта · чистая",
+            "description": "Чёткий свистящий тембр блокфлейты с ясной атакой и умеренными гармониками.",
+            "attack": 0.028,
+            "release": 0.22,
+            "breath": 0.009,
+            "chiff": 0.035,
+            "vibrato": 0.0008,
+            "vibrato_rate": 5,
+            "harmonic2": 0.19,
+            "harmonic3": 0.065,
+            "harmonic4": 0.018,
+            "breath_pulse": 0.003
+          }
+        ]
+      },
+      "acceptance": {
+        "must_decode": true,
+        "must_not_clip": true,
+        "deterministic_seed": true,
+        "perceptual_status": "pending_listening",
+        "note": "Procedural flute models; real-world acoustic similarity requires listening review."
       }
     }
   ]
