@@ -10,7 +10,6 @@ on:
       - 'protocol/**'
       - 'OPERATOR_POLICY.md'
       - 'README.md'
-      - 'tools/error-intelligence/**'
       - '.github/workflows/soundforge-pages.yml'
   workflow_dispatch:
 
