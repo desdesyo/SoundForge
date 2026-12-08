@@ -42,7 +42,7 @@ jobs:
             const incidentsPath = 'tools/error-intelligence/incidents.jsonl';
             const knownPath = 'tools/error-intelligence/known-errors.json';
             const lines = fs.existsSync(incidentsPath)
-              ? fs.readFileSync(incidentsPath, 'utf8').split(/\\r?\\n/).filter(Boolean) : [];
+              ? fs.readFileSync(incidentsPath, 'utf8').split(/\r?\n/).filter(Boolean) : [];
             const seen = new Set(lines.map(line => {
               try { const x=JSON.parse(line); return x.context?.runId + ':' + x.context?.jobId; }
               catch { return ''; }
@@ -75,7 +75,7 @@ jobs:
               added++;
             }
             if (added) {
-              fs.writeFileSync(incidentsPath, lines.join('\\n') + '\\n');
+              fs.writeFileSync(incidentsPath, lines.join('\n') + '\n');
               const genericId = 'CI-GHA-UNKNOWN-001';
               if (!kb.records.some(r => r.id === genericId)) kb.records.push({
                 id: genericId, category: 'ci/github-actions', title: 'Unclassified SoundForge Actions failure',
@@ -86,7 +86,7 @@ jobs:
                 doNotDo: ['Do not rerun unchanged workflow repeatedly','Do not mark the incident fixed from a green build-only result'],
                 sources: [], occurrences: 0
               });
-              fs.writeFileSync(knownPath, JSON.stringify(kb, null, 2) + '\\n');
+              fs.writeFileSync(knownPath, JSON.stringify(kb, null, 2) + '\n');
               core.setOutput('captured', 'true');
               core.setOutput('added', String(added));
             } else {
