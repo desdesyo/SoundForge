@@ -41,6 +41,30 @@
           "resolutionStatus": "unresolved"
         }
       ]
+    },
+    {
+      "id": "CI-GHA-UNKNOWN-001",
+      "category": "ci/github-actions",
+      "title": "Unclassified SoundForge Actions failure",
+      "signature": [
+        "Job failed at a workflow step; inspect the linked full log"
+      ],
+      "severity": "unknown",
+      "status": "new-needs-research",
+      "rootCause": null,
+      "diagnosis": "Automatically captured from a failed SoundForge Pages workflow. The first actionable log error has not yet been classified.",
+      "safeNextSteps": [
+        "Open the linked failed job log",
+        "Identify the earliest actionable error",
+        "Search known-errors.json and prior incidents",
+        "Apply a narrow fix and add a regression check"
+      ],
+      "doNotDo": [
+        "Do not rerun unchanged workflow repeatedly",
+        "Do not mark the incident fixed from a green build-only result"
+      ],
+      "sources": [],
+      "occurrences": 0
     }
   ]
-}
+}\n
