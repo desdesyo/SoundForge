@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "records": [
+    {
+      "id": "CI-GHA-PERMISSION-001",
+      "category": "ci/github-actions/permissions",
+      "title": "GitHub Actions cannot create the GitHub Pages site",
+      "signature": [
+        "Resource not accessible by integration",
+        "Create Pages site failed"
+      ],
+      "severity": "high",
+      "status": "new-needs-research",
+      "rootCause": "The workflow token has pages:write, but the repository/API policy does not allow the GITHUB_TOKEN integration to create/enable the Pages site. The configure-pages action receives a 404 for the site lookup and then a 403-style Resource not accessible by integration on site creation.",
+      "diagnosis": "Observed in SoundForge Pages run 48079974196, job 147525207759, step Configure GitHub Pages. Build and artifact upload succeeded. The deploy action was skipped because configure-pages failed.",
+      "safeNextSteps": [
+        "Inspect repository Settings > Actions > General workflow permissions and Pages settings/API policy",
+        "Enable GitHub Pages for the repository using an authorized repository-owner action if the token is not allowed to create the site",
+        "After Pages exists, keep workflow permissions minimal and deploy with actions/deploy-pages",
+        "Verify the public Pages URL and app/catalog assets after deployment"
+      ],
+      "doNotDo": [
+        "Do not repeatedly rerun the unchanged workflow",
+        "Do not grant write-all permissions globally",
+        "Do not claim deployment success from a successful build/artifact upload"
+      ],
+      "sources": [
+        "https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site",
+        "https://docs.github.com/en/actions/security-for-github-actions/security-guides/automatic-token-authentication"
+      ],
+      "observedCases": [
+        {
+          "runId": 48079974196,
+          "runUrl": "https://github.com/desdesyo/SoundForge/actions/runs/48079974196",
+          "jobId": 147525207759,
+          "jobUrl": "https://github.com/desdesyo/SoundForge/actions/runs/48079974196/job/147525207759",
+          "commit": "18f93a9f00ee588c15b6d3ea545de34dd2003ee8",
+          "workflow": "SoundForge Pages",
+          "step": "Configure GitHub Pages",
+          "evidence": "Get Pages site failed: Not Found; Create Pages site failed: Resource not accessible by integration.",
+          "resolutionStatus": "unresolved"
+        }
+      ]
+    }
+  ]
+}
