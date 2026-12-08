@@ -10,6 +10,7 @@ on:
       - 'protocol/**'
       - 'OPERATOR_POLICY.md'
       - 'README.md'
+      - 'tools/error-intelligence/**'
       - '.github/workflows/soundforge-pages.yml'
   workflow_dispatch:
 
@@ -32,6 +33,9 @@ jobs:
           node --check --input-type=module < app/app.js
           node --check --input-type=module < app/engine.js
           node -e "const c=require('./templates/catalog.json'); const g=c.templates.find(x=>x.id==='guitar_pluck_v1'&&x.status==='enabled'); if(!g||g.recipe.presets.length!==5) process.exit(1); console.log('SoundForge catalog OK: five guitar presets')"
+      - name: Validate SoundForge error registry
+        run: |
+          node -e "const fs=require('fs'); const kb=JSON.parse(fs.readFileSync('tools/error-intelligence/known-errors.json','utf8')); if(!Array.isArray(kb.records)||!kb.records.every(x=>x.id&&x.signature?.length)) throw Error('Invalid error registry'); const lines=fs.readFileSync('tools/error-intelligence/incidents.jsonl','utf8').split(/\\r?\\n/).filter(Boolean); for(const line of lines) JSON.parse(line); console.log('Error registry OK:',kb.records.length,'patterns,',lines.length,'incidents')"
       - name: Prepare Pages artifact
         run: |
           touch .nojekyll
