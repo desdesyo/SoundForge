@@ -35,7 +35,7 @@ jobs:
           node -e "const c=require('./templates/catalog.json'); const g=c.templates.find(x=>x.id==='guitar_pluck_v1'&&x.status==='enabled'); if(!g||g.recipe.presets.length!==5) process.exit(1); console.log('SoundForge catalog OK: five guitar presets')"
       - name: Validate SoundForge error registry
         run: |
-          node -e "const fs=require('fs'); const kb=JSON.parse(fs.readFileSync('tools/error-intelligence/known-errors.json','utf8')); if(!Array.isArray(kb.records)||!kb.records.every(x=>x.id&&x.signature?.length)) throw Error('Invalid error registry'); const lines=fs.readFileSync('tools/error-intelligence/incidents.jsonl','utf8').split(/\\r?\\n/).filter(Boolean); for(const line of lines) JSON.parse(line); console.log('Error registry OK:',kb.records.length,'patterns,',lines.length,'incidents')"
+          node -e "const fs=require('fs'); const kb=JSON.parse(fs.readFileSync('tools/error-intelligence/known-errors.json','utf8')); if(!Array.isArray(kb.records)||!kb.records.every(x=>x.id&&x.signature?.length)) throw Error('Invalid error registry'); const lines=fs.readFileSync('tools/error-intelligence/incidents.jsonl','utf8').split(/\r?\n/).filter(Boolean); for(const line of lines) JSON.parse(line); console.log('Error registry OK:',kb.records.length,'patterns,',lines.length,'incidents')"
       - name: Prepare Pages artifact
         run: |
           touch .nojekyll
@@ -99,12 +99,12 @@ jobs:
               owner: context.repo.owner, repo: context.repo.repo, path, ref: 'main'
             });
             const text = Buffer.from(existing.data.content, 'base64').toString('utf8');
-            const duplicate = text.split(/\\r?\\n/).filter(Boolean).some(line => {
+            const duplicate = text.split(/\r?\n/).filter(Boolean).some(line => {
               try { const x=JSON.parse(line); return x.context?.runId === runId && x.context?.jobId === job.id; }
               catch { return false; }
             });
             if (duplicate) return;
-            const next = text + JSON.stringify(incident) + '\\n';
+            const next = text + JSON.stringify(incident) + '\n';
             await github.rest.repos.createOrUpdateFileContents({
               owner: context.repo.owner, repo: context.repo.repo, path,
               message: `Record failed SoundForge deployment ${runId}`,
