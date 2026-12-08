@@ -1,12 +1,12 @@
 # SoundForge
 
-Standalone browser-native audio synthesis workstation. Independent from all game repositories.
+Standalone browser-native audio synthesis workstation. Independent from all game projects and repositories.
 
 ## Player
-After GitHub Pages is enabled, open `/app/` on this repository's Pages domain.
+The public player is published from this repository's GitHub Pages at `/app/`.
 
 ## Runtime
-JavaScript DSP and Web Audio API run locally in the browser. No Python, paid API, server renderer, or game dependency is required. The player loads `templates/catalog.json`.
+JavaScript DSP and Web Audio API run locally in the browser. No Python, paid API, server renderer, or game dependency is required. The player loads `../templates/catalog.json`.
 
 ## Project map
 - `app/` — mobile player and DSP engine
@@ -16,5 +16,6 @@ JavaScript DSP and Web Audio API run locally in the browser. No Python, paid API
 - `library/` — source and generated sound library
 - `results/` — technical render reports
 - `OPERATOR_POLICY.md` — binding operating rules
+- `archive/` — historical Python renderer, not used at runtime
 
-Perceptual sound quality remains pending until actual listening review.
+Generated WAVs are exported locally by the browser. Historical report JSON files were transferred; previous binary WAV artifacts were not copied in this pass. Perceptual sound quality remains pending until actual listening review.
