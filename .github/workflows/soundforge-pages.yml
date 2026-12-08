@@ -44,7 +44,7 @@ jobs:
 
   deploy:
     permissions:
-      contents: write
+      contents: read
       pages: write
       id-token: write
     environment:
@@ -63,50 +63,69 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
-      - name: Record deployment failure in error registry
-        if: failure()
+
+  capture-failure:
+    if: always() && (needs.build.result == 'failure' || needs.deploy.result == 'failure')
+    needs: [build, deploy]
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Append failed jobs to SoundForge error registry
         uses: actions/github-script@v7
         with:
           script: |
-            const fs = require('fs');
             const runId = context.runId;
+            const {owner, repo} = context.repo;
             const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun, {
-              owner: context.repo.owner, repo: context.repo.repo, run_id: runId, per_page: 100
+              owner, repo, run_id: runId, per_page: 100
             });
-            const job = jobs.find(j => j.name === 'deploy');
-            if (!job || job.conclusion !== 'failure') return;
-            const step = (job.steps || []).find(s => s.conclusion === 'failure');
-            const recordId = step?.name === 'Configure GitHub Pages' ? 'CI-GHA-PERMISSION-001' : 'CI-GHA-UNKNOWN-001';
-            const incident = {
-              id: `INC-SOUNDFORGE-${runId}-${job.id}`,
-              createdAt: new Date().toISOString(),
-              fingerprint: 'gha:' + (step?.name || job.name).toLowerCase().replace(/[^a-z0-9]+/g,'-'),
-              errorText: `Deployment job failed at "${step?.name || 'unknown'}". Inspect the complete job log.`,
-              context: {
-                repository: `${context.repo.owner}/${context.repo.repo}`,
-                runId, runUrl: `https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${runId}`,
-                jobId: job.id, jobUrl: job.html_url, headSha: context.sha,
-                workflow: 'SoundForge Pages', job: job.name, step: step?.name || null,
-                conclusion: job.conclusion
-              },
-              matchedRecordId: recordId, wasPreviouslyKnown: recordId === 'CI-GHA-PERMISSION-001',
-              verification: 'unresolved',
-              evidence: 'Full unmodified Actions log is retained in this job. No fix is verified until deploy and public URL checks pass.'
-            };
+            const failed = jobs.filter(j => j.conclusion === 'failure');
+            if (!failed.length) return;
             const path = 'tools/error-intelligence/incidents.jsonl';
-            const existing = await github.rest.repos.getContent({
-              owner: context.repo.owner, repo: context.repo.repo, path, ref: 'main'
-            });
-            const text = Buffer.from(existing.data.content, 'base64').toString('utf8');
-            const duplicate = text.split(/\r?\n/).filter(Boolean).some(line => {
-              try { const x=JSON.parse(line); return x.context?.runId === runId && x.context?.jobId === job.id; }
-              catch { return false; }
-            });
-            if (duplicate) return;
-            const next = text + JSON.stringify(incident) + '\n';
+            const kbPath = 'tools/error-intelligence/known-errors.json';
+            const incidentFile = await github.rest.repos.getContent({owner, repo, path, ref:'main'});
+            const kbFile = await github.rest.repos.getContent({owner, repo, path:kbPath, ref:'main'});
+            const oldText = Buffer.from(incidentFile.data.content, 'base64').toString('utf8');
+            const lines = oldText.split(/\r?\n/).filter(Boolean);
+            const seen = new Set(lines.map(line => {
+              try { const x=JSON.parse(line); return x.context?.runId + ':' + x.context?.jobId; }
+              catch { return ''; }
+            }));
+            const kb = JSON.parse(Buffer.from(kbFile.data.content, 'base64').toString('utf8'));
+            let added = 0;
+            for (const job of failed) {
+              if (seen.has(runId + ':' + job.id)) continue;
+              const step = (job.steps || []).find(s => s.conclusion === 'failure');
+              const isPagesPermission = step?.name === 'Configure GitHub Pages';
+              const recordId = isPagesPermission ? 'CI-GHA-PERMISSION-001' : 'CI-GHA-UNKNOWN-001';
+              const jobUrl = job.html_url;
+              lines.push(JSON.stringify({
+                id: `INC-SOUNDFORGE-${runId}-${job.id}`,
+                createdAt: new Date().toISOString(),
+                fingerprint: 'gha:' + (step?.name || job.name).toLowerCase().replace(/[^a-z0-9]+/g,'-'),
+                errorText: `Job "${job.name}" failed at step "${step?.name || 'unknown'}". Inspect the complete Actions log.`,
+                context: {repository:`${owner}/${repo}`,runId,runUrl:`https://github.com/${owner}/${repo}/actions/runs/${runId}`,jobId:job.id,jobUrl,headSha:context.sha,workflow:'SoundForge Pages',job:job.name,step:step?.name||null,conclusion:job.conclusion},
+                matchedRecordId:recordId,wasPreviouslyKnown:isPagesPermission,verification:'unresolved',
+                evidence:'Full unmodified Actions log is retained at jobUrl. Root cause and fix require log review and a successful regression/deploy.'
+              }));
+              seen.add(runId + ':' + job.id);
+              added++;
+            }
+            if (!added) return;
+            const nextText = lines.join('\n') + '\n';
             await github.rest.repos.createOrUpdateFileContents({
-              owner: context.repo.owner, repo: context.repo.repo, path,
-              message: `Record failed SoundForge deployment ${runId}`,
-              content: Buffer.from(next).toString('base64'),
-              sha: existing.data.sha, branch: 'main'
+              owner, repo, path, message:`Record ${added} failed SoundForge job(s) in error registry`,
+              content:Buffer.from(nextText).toString('base64'), sha:incidentFile.data.sha, branch:'main'
             });
+            if (!kb.records.some(r => r.id === 'CI-GHA-UNKNOWN-001')) {
+              kb.records.push({id:'CI-GHA-UNKNOWN-001',category:'ci/github-actions',title:'Unclassified SoundForge Actions failure',signature:['Job failed at a workflow step; inspect the linked full log'],severity:'unknown',status:'new-needs-research',rootCause:null,diagnosis:'Captured automatically; inspect the linked full log and identify the first actionable error.',safeNextSteps:['Open the failed job log','Identify the earliest actionable error','Check prior incidents and known patterns','Apply a narrow fix and add regression verification'],doNotDo:['Do not rerun unchanged workflow repeatedly','Do not suppress the failing check'],sources:[]});
+              await github.rest.repos.createOrUpdateFileContents({
+                owner, repo, path:kbPath, message:'Add generic CI failure pattern to error registry',
+                content:Buffer.from(JSON.stringify(kb,null,2)+'\n').toString('base64'), sha:kbFile.data.sha, branch:'main'
+              });
+            }
