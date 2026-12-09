@@ -798,10 +798,10 @@
           "bass_monophonic": true,
           "bass_glide": true,
           "bass_slides_per_4_bars_min": 2,
-          "hat_grid": "triplet_swing",
+          "hat_grid": "broken_16th_triplet",
           "hat_swing_percent": [
-            15,
-            25
+            0,
+            8
           ],
           "syncopated_kick_required": true,
           "vocal_space_required": true,
@@ -834,7 +834,8 @@
           "mono_sub_required": true,
           "kick_808_separation_required": true,
           "dropout_transitions_required": true,
-          "glass_bell_default_forbidden": true
+          "glass_bell_default_forbidden": true,
+          "hat_swing_policy": "microtiming_is_sparse_and_pattern_specific_not_global_shuffle"
         }
       },
       "acceptance": {
