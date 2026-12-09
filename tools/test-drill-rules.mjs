@@ -49,6 +49,18 @@ assert.ok(rendered.files.includes("sounds/hook_strings.wav"),"Restrained hook st
 assert.ok(rendered.manifest.instrument_layers.role_separation,"Supporting instruments must have distinct roles");
 assert.ok(rendered.manifest.instrument_layers.dynamic_velocity,"Per-hit and per-phrase dynamics must be active");
 assert.ok(rendered.manifest.stems.includes("supporting_piano.wav")&&rendered.manifest.stems.includes("hook_strings.wav"),"Supporting layers must be independently mixable");
+assert.ok(rendered.manifest.stems.includes("independent_counter_melody.wav"),"P0 must export an independent counter-melody stem");
+const composition=rendered.manifest.composition;
+assert.equal(composition.engine,"chord_aware_section_phrase_engine_v1");
+assert.ok(composition.chord_progression.length>=4,"P0 composition must declare chord movement");
+assert.ok(composition.lead_phrase_events>40,"Lead must contain a developed multi-event phrase, not a short repeated loop");
+assert.ok(composition.lead_phrase_variants.length>=3,"Sections must use distinct phrase variants");
+assert.ok(composition.lead_events.every(e=>e.midi>=65&&e.midi<=84),"Lead notes must stay in the defined upper register");
+assert.ok(composition.counter_melody.independent&&composition.counter_melody.events>20,"Counter-melody must be an audible independent line");
+assert.ok(composition.counter_events.every(e=>e.midi<65),"Counter-melody must occupy its own lower register, not double the lead");
+assert.ok(composition.section_transformations.some(x=>x.name==="verse"&&x.vocal_space==="wide"),"Verse must preserve vocal space");
+assert.ok(composition.section_transformations.some(x=>x.name==="hook_b"),"Second hook must have its own development");
+assert.ok(rendered.files.includes("stems/independent_counter_melody.wav"),"Counter-melody stem must be exported");
 assert.ok(rendered.manifest.hat_programming.phrase_rolls,"phrase-end triplet rolls are mandatory");
 const preview=mod.renderDrillProject(template,12345,{operation:"preview"});
 assert.equal(preview.data,null,"mobile preview must not allocate a ZIP archive");
