@@ -6,6 +6,7 @@ on:
     paths:
       - 'app/**'
       - 'templates/**'
+      - 'tools/test-drill-rules.mjs'
       - 'knowledge/**'
       - 'protocol/**'
       - 'OPERATOR_POLICY.md'
