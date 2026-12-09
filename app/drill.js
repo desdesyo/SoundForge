@@ -157,10 +157,10 @@ export function renderDrillProject(template,seed=1462026,task={}){
 /* Dedicated Sexy Drill renderer. It intentionally does not reuse the UK Drill validator. */
 export function validateSexyDrillTemplate(template){
  const r=template?.recipe,a=r?.arrangement,g=r?.genre_rules,b=r?.dsp?.bass,ap=r?.dsp?.afro_percussion;
- const required=["intro","verse","pre_hook","breakdown","hook","jersey_switch","outro"];
+ const required=["intro","verse","pre_hook","breakdown","hook","instrumental_lift","outro"];
  if(template?.id!=="sexy_drill_beat_v1"||template.status!=="enabled")throw Error("Sexy Drill: требуется отдельный активный шаблон");
  if(!r||r.bpm<138||r.bpm>145||r.meter!=="4/4"||r.bars<90||r.bars>108||!String(r.key).toLowerCase().includes("minor")||r.bars*4*60/r.bpm<150||r.bars*4*60/r.bpm>180||r.bars*4*60/r.bpm<r.duration_min_seconds||r.bars*4*60/r.bpm>r.duration_max_seconds)throw Error("Sexy Drill: неверные темп, размер, тональность или длительность 2:30–3:00");
- if(g?.style!=="sexy_drill_rnb"||g.warm_rnb_palette!==true||g.swing_required!==true||g.vocal_space_required!==true||g.licensed_samples_only!==true||g.jersey_switch_required!==true||g.sparse_hook_motif!==true||g.sustained_pad_required!==true||g.counter_melody_required!==true||g.instrument_roles_min<4||g.kick_not_dominant!==true||g.afro_percussion_required!==true||g.night_atmosphere_required!==true||g.flow_variation_required!==true||g.bass_slides_per_4_bars_min<2||g.hat_rolls_per_4_bars_min<8||g.melodic_phrase_variants_min<3||g.spectral_role_separation_required!==true)throw Error("Sexy Drill: не выполнен отдельный жанровый, ритмический, мелодический и миксовый контракт");
+ if(g?.style!=="sexy_drill_rnb"||g.warm_rnb_palette!==true||g.swing_required!==true||g.vocal_space_required!==true||g.licensed_samples_only!==true||g.stable_flow_required!==true||g.fixed_drum_groove_required!==true||g.relief_sections_required!==true||g.bass_grace_pickup_required!==true||g.sparse_hook_motif!==true||g.sustained_pad_required!==true||g.counter_melody_required!==true||g.instrument_roles_min<4||g.kick_not_dominant!==true||g.afro_percussion_required!==true||g.night_atmosphere_required!==true||g.hat_rolls_per_4_bars_min<2||g.melodic_phrase_variants_min<3||g.spectral_role_separation_required!==true)throw Error("Sexy Drill: не выполнен отдельный жанровый, ритмический, мелодический и миксовый контракт");
  if(a?.snare_beat!==2||!Array.isArray(a.sections)||required.some(name=>!a.sections.some(s=>s.name===name))||!Array.isArray(a.kick_patterns)||a.kick_patterns.length<4)throw Error("Sexy Drill: отсутствует грув или структура секций");
  if(!b||b.glide_enabled!==true||b.monophonic!==true||b.warm!==true||b.slide_seconds<0.12||b.harmonic2<.15)throw Error("Sexy Drill: нужен тёплый монофонический 808 с контролируемым glide");
  if(!ap||ap.shaker_level<=0||ap.shekere_level<=0||ap.conga_level<=0||ap.bongo_level<=0||ap.woodblock_level<=0)throw Error("Sexy Drill: обязательный Afro-percussion stack отсутствует");
@@ -285,19 +285,19 @@ export function renderSexyDrillProject(template,seed=731904,task={}){
  const vocal=r.arrangement.vocal_notes.map(m=>makeVowelTexture(sr,m,p.vocal.duration,p.vocal));
  const leadNotes=r.arrangement.lead_notes;
  const t=(bar,b,off=0)=>(bar*4+b+off)*beat, sectionAt=bar=>sections.find(s=>bar>=s.bars[0]&&bar<=s.bars[1])?.name||"verse",addKick=(bar,b,gain)=>{const at=t(bar,b);add(drums,kick,at,gain);add(kickBus,kick,at,gain)};
- const leadMap=[[0,2,1],[1,2,0],[2,1,0],[1,0,2]];let slideEvents=0,hatRollHits=0,melodicVariationEvents=0;
+ const leadMap=[[0,1,2],[2,1,0],[0,2,1],[1,0,2]];let slideEvents=0,hatRollHits=0,melodicVariationEvents=0;const graceBars=new Set([31,75]);
  for(let bar=0;bar<bars;bar++){
-  const section=sectionAt(bar),v=bar%4,start=t(bar,0),intro=section==="intro",verse=section==="verse"||section==="verse_2",verse2=section==="verse_2",preHook=section==="pre_hook",breakdown=section==="breakdown",hook=section==="hook",jersey=section==="jersey_switch",outro=section==="outro";
+  const section=sectionAt(bar),v=bar%4,start=t(bar,0),intro=section==="intro",verse=section==="verse"||section==="verse_2",verse2=section==="verse_2",preHook=section==="pre_hook",breakdown=section==="breakdown",hook=section==="hook",instrumentalLift=section==="instrumental_lift",outro=section==="outro",reliefSilence=breakdown&&bar<68;
   const sparse=outro&&bar>=90;
   // Warm four-chord R&B bed with overlapping tails, voiced above the sub range.
-  for(const note of chordPatches[v])add(harmony,note,start,intro?.45:breakdown?.56:outro?.34:hook?.57:.48);
-  // Sustained warm synth bed: gives the harmony a continuous body beyond the percussive Rhodes.
-  add(pad,padPatches[v],start,intro?.82:breakdown?.92:outro?.68:hook?1:.9);
+  for(const note of chordPatches[v])add(harmony,note,start,intro?.34:reliefSilence?.2:breakdown?.38:outro?.24:hook?.49:.4);
+   // The breakdown deliberately opens a large pocket instead of sustaining full-track pressure.
+   if(!reliefSilence)add(pad,padPatches[v],start,intro?.62:breakdown?.58:outro?.48:hook?.78:.66);
   if([0,8,24,32,48,64,72,76,88].includes(bar))add(atmosphere,nightAirSource,start,hook?.92:breakdown?.82:verse2?.86:.78);
-  if((Math.floor(bar/4)%2===1&&(hook||verse2||preHook))||(bar>=32&&bar<48&&v===3))add(pad,padLiftPatches[v],start,hook?.72:.54);
+  if(!reliefSilence&&Math.floor(bar/4)%2===1&&(hook||verse2||preHook||instrumentalLift))add(pad,padLiftPatches[v],start,hook?.56:.38);
   // Main hook: a recognizable 2-bar phrase with a repeated cadence, not random note changes.
-  if(!sparse){
-   const basePhrase=leadMap[v],cycle=bar%8,rotation=verse2?(cycle%3):hook?(cycle%2===0?1:2):preHook?(cycle%2):0,phrase=[basePhrase[rotation],basePhrase[(rotation+1)%3],basePhrase[(rotation+2)%3]],notes=leadNotes[v],phraseBeats=hook?(cycle%2===0?[.25,1.25,2.75]:[.5,1.75,3.25]):verse2?(cycle%2===0?[.75,2.0,3.25]:[.25,1.5,2.75]):preHook?(cycle%2===0?[.5,1.25,2.5]:[.25,1.75,3.0]):(cycle%2===0?[.5,1.75,2.75]:[.75,2.0,3.25]);
+  if(!sparse&&!reliefSilence){
+    const basePhrase=leadMap[v],cycle=bar%8,rotation=verse2?(cycle%3):hook?(cycle%2===0?1:2):preHook?(cycle%2):instrumentalLift?2:0,phrase=[basePhrase[rotation],basePhrase[(rotation+1)%3],basePhrase[(rotation+2)%3]],notes=leadNotes[v],phraseBeats=hook?(cycle%2===0?[.25,1.5,2.75]:[.5,1.75,3.25]):verse2?(cycle%2===0?[.75,2.0,3.25]:[.25,1.5,2.75]):preHook?(cycle%2===0?[.5,1.25,2.5]:[.25,1.75,3.0]):(cycle%2===0?[.5,1.75,2.75]:[.75,2.0,3.25]);
    add(lead,makeRhodes(sr,notes[phrase[0]]+(hook&&bar>=76?12:0),beat*.98,p.rhodes,1.0),t(bar,phraseBeats[0]),hook?.72:.58);
    add(lead,makeRhodes(sr,notes[phrase[1]],beat*.78,p.rhodes,.88),t(bar,phraseBeats[1]),hook?.62:.46);
    if(v===1||v===3||preHook||hook)add(lead,makeRhodes(sr,notes[phrase[2]],beat*.76,p.rhodes,.8),t(bar,phraseBeats[2]),hook?.46:.34);
@@ -317,49 +317,36 @@ export function renderSexyDrillProject(template,seed=731904,task={}){
   // Original synthesized vowel-like accents, not uncleared commercial vocal samples.
   if([7,15,23,31,47,63,71,83,87].includes(bar))add(texture,vocal[v%vocal.length],t(bar,3),hook?.62:.52);
   if(intro){
-   for(let h=0;h<8;h+=2)add(drums,hat,t(bar,h*.5),bar<2?.105:.15);
-   if(bar>=4)for(let h=0;h<8;h+=2)add(afroPerc,shaker,t(bar,h*.5),.16);
-   add(bass,make808(sr,roots[(bar+2)%4],.86,p.bass),start,bar<2?.34:.52);
-   continue;
-  }
-  if(sparse){for(let h=0;h<8;h++)add(drums,hat,t(bar,h*.5),.072);if(bar===88||bar===92)for(let h=0;h<8;h+=2)add(afroPerc,shaker,t(bar,h*.5),.12);if(bar===90)addKick(bar,0,.16);if(bar===94)add(drums,snare,t(bar,2),.18);add(bass,make808(sr,roots[v],.72,p.bass),start,.32);continue}
-  const pattern=jersey?[0,1.5,2.5,3.25]:r.arrangement.kick_patterns[v];
-  if(!breakdown){
-   for(const k of pattern)addKick(bar,k,jersey?.36:hook?.42:.34);
-   if(hook&&v===3)addKick(bar,3.5,.2);
-   add(drums,snare,t(bar,2),jersey?.34:.39);
-   if(v===1||v===3)add(drums,clap,t(bar,2),hook?.22:.15);
-  }else if(v===1||v===3)add(drums,snare,t(bar,2),.16);
-  // Swung hats; the Jersey switch changes kick syncopation, not the entire genre identity.
-  for(let h=0;h<8;h++){
-   const off=h*.5,swing=h%2===1?beat*(jersey?.055:.045):0,accent=h%4===0;
-   add(drums,hat,t(bar,off)+swing,(accent?.16:.092)+random()*.012);
-  }
-  if((v===3||bar%8===7)&&!breakdown)for(const step of [3.25,3.5,3.75])add(drums,hat,t(bar,step),.105);
-  // Distinct 1/16 and triplet-style hat rolls, varied by phrase and section rather than one fixed fill.
-  if(!breakdown&&!outro&&(bar%4===1||bar%4===3||hook&&v===0)){const roll=bar%8===1?[2.75,3.0,3.25,3.375,3.5,3.625,3.75,3.875]:bar%8===3?[2.5,2.75,3.0,3.125,3.25,3.5,3.75,3.875]:[3.0,3.125,3.25,3.375,3.5,3.625,3.75,3.875];for(let ri=0;ri<roll.length;ri++){add(drums,rollHat,t(bar,roll[ri]),(.075+(ri%3)*.018)*(hook?1.12:1));hatRollHits++}}
-  if(hook&&v===1)add(drums,openHat,t(bar,3),.12);
-  if(jersey){add(drums,perc,t(bar,1.75),.17);add(drums,perc,t(bar,3.5),.14)}
-  // Afro-percussion stack: swung shaker pulse, shekere offbeats and hand-drum call/response around the kick.
-  if(!outro){const afroLevel=breakdown?.34:hook?1.12:jersey?1.18:preHook?1.02:verse2?.94:verse?.86:.78;
-   for(let h=0;h<8;h++){const off=h*.5+(h%2?beat*.028:0),vel=[.95,.48,.72,.44][h%4];add(afroPerc,shaker,t(bar,off),afroLevel*.22*vel)}
-   for(const b of [.75,1.75,2.75,3.5])add(afroPerc,shekere,t(bar,b+((bar%2)?beat*.018:0)),afroLevel*(hook?.31:.22));
-   const congaSteps=(bar%4===0||bar%4===2)?[1.25,2.75]:[.75,2.25,3.5];for(const b of congaSteps)add(afroPerc,conga,t(bar,b),afroLevel*(hook?.55:.38));
-   if(hook||jersey||preHook){for(const b of (jersey?[.5,1.5,2.5,3.5]:[1.5,3.25]))add(afroPerc,bongo,t(bar,b),afroLevel*.48);if(v===3)add(afroPerc,woodblock,t(bar,3.75),afroLevel*.52)}
-  }
-  // A short, chord-tone arp occupies the gaps between lead notes.
-  if(!breakdown&&!sparse){
-   const notes=chords[v],seq=[notes[0]+12,notes[1]+12,notes[2]+12,notes[1]+12];
+    for(let h=0;h<8;h+=2)add(drums,hat,t(bar,h*.5),.11);
+    if(bar>=4)for(let h=0;h<8;h+=2)add(afroPerc,shaker,t(bar,h*.5),.12);
+    if(bar>=4)add(bass,make808(sr,roots[(bar+2)%4],.72,p.bass),start,.34);
+    continue;
+   }
+  if(sparse){for(let h=0;h<8;h++)add(drums,hat,t(bar,h*.5),.052);add(bass,make808(sr,roots[v],.64,p.bass),start,.2);continue}
+   // One unchanging 1-bar drum groove for the entire track. Relief comes from muting it,
+   // never from switching to a new flow or a different drum pattern.
+   if(!reliefSilence){
+    const pattern=r.arrangement.kick_patterns[0];
+    for(const k of pattern)addKick(bar,k,breakdown?.22:hook?.38:.31);
+    add(drums,snare,t(bar,2),breakdown?.22:.36);
+    add(drums,clap,t(bar,2),.11);
+    for(let h=0;h<8;h++){const off=h*.5,swing=h%2===1?beat*.045:0;add(drums,hat,t(bar,off)+swing,h%4===0?.145:.085)}
+    if(bar%4===3&&!breakdown){const roll=[3.0,3.125,3.25,3.375,3.5,3.625,3.75,3.875];for(let ri=0;ri<roll.length;ri++){add(drums,rollHat,t(bar,roll[ri]),.075+(ri%3)*.014);hatRollHits++}}
+   }
+   // One repeating Afro-percussion pocket supports the same groove.
+   if(!outro&&!reliefSilence){for(let h=0;h<8;h++)add(afroPerc,shaker,t(bar,h*.5+(h%2?beat*.028:0)),.15*[.95,.48,.72,.44][h%4]);for(const b of [.75,1.75,2.75,3.5])add(afroPerc,shekere,t(bar,b),.18);for(const b of [1.25,2.75])add(afroPerc,conga,t(bar,b),.22);if(bar%4===3)add(afroPerc,bongo,t(bar,3.25),.16)}
+   // A short, chord-tone arp occupies the gaps between lead notes.
+  if(!breakdown&&!sparse&&!reliefSilence){
+    const notes=chords[v],seq=[notes[0]+12,notes[1]+12,notes[2]+12,notes[1]+12];
    for(let q=0;q<4;q++)if((q+v)%2===0||hook)add(lead,makeRhodes(sr,seq[q],beat*.22,p.arp,.55),t(bar,.25+q*.875),hook?.26:.16);
   }
   // 808 line: sustained root followed by clear phrase-shaped upward slides.
-  if(!(breakdown&&v<2)&&!(outro&&bar>=89)){
-   const root=roots[(bar+4)%4];
-   add(bass,make808(sr,root,.88,p.bass),start,hook?.82:.72);
-   const slideTarget=root+([7,12,-5,5][bar%4]),slideParams={...p.bass,slide_seconds:.36,harmonic2:Math.max(.28,p.bass.harmonic2),harmonic3:.09};
-   // One longer, exposed glide per bar: the slide has room to be heard and does not overlap the next bar root.
-   add(bass,make808(sr,root,.5,slideParams,slideTarget),t(bar,2.5),hook?.9:.82);slideEvents++;
-  }
+  if(!reliefSilence&&!(outro&&bar>=89)){
+    const root=roots[(bar+4)%4];
+    add(bass,make808(sr,root,.92,p.bass),start,breakdown?.38:hook?.76:.68);
+    // Bass remains steady. Only two short grace-note pickups lead into the drops.
+    if(graceBars.has(bar)){const nextRoot=roots[(bar+5)%4],grace={...p.bass,slide_seconds:.095,attack_seconds:.008,decay:Math.max(3.2,p.bass.decay)};add(bass,make808(sr,nextRoot-2,.17,grace,nextRoot),t(bar,3.5),.58);slideEvents++}
+   }
   if([7,23,31,47,63,71,87].includes(bar))add(fx,riser,t(bar,0),preHook?.24:.2);
   if([15,31,47,63,71,87].includes(bar))add(fx,crash,t(bar,3.05),.14);
  }
@@ -387,7 +374,7 @@ export function renderSexyDrillProject(template,seed=731904,task={}){
  const files=[{name:"Sexy_Drill_"+bpm+"_BPM.wav",data:encodeWav(stereo,sr,2,24)}];
  for(const s of stems)files.push({name:"stems/"+s.name+".wav",data:encodeWav(s.data,sr,1,24)});
  for(const s of sources)files.push({name:"sounds/"+s.name+".wav",data:encodeWav(s.data,sr,1,24)});
- const manifest={project:"SoundForge · Sexy Drill / Night Afro Drill",production_profile:"soulful_cinematic_rap_hybrid_v1",production_axes:["eastern-colour ornamental plucks","soulful piano harmony","bold controlled hook accents","retro analog synth motion","spacious guitar/piano call-response","psychedelic timbral variation"],genre_validation:validation,bpm,bars,key:r.key,meter:r.meter,sample_rate:sr,master_channels:2,master_bit_depth:24,arrangement:sections.map(s=>({name:s.name,bars:s.bars})),harmony:"Fm9–Dbmaj7(add9)–Abmaj7–Ebadd9",lead:"evolving R&B motif with picked night-guitar, soulful ornamental pluck counter-melody, analog synth answers and cinematic power stabs",secondary_motion:"call-and-response guitar/keyboard phrases, ornamental plucked-string counter-melody and retro analog synth movement",bass:{monophonic:true,warm:true,glide_enabled:true,slide_events:slideEvents,minimum_per_four_bars:2,slide_duration_seconds:.5,slide_time_seconds:.36,alternating_glide_directions:true},hat_roll_hits:hatRollHits,melodic_variation_events:melodicVariationEvents,frequency_role_separation:true,afro_percussion:["shaker","shekere","conga","bongo","woodblock"],atmosphere:"soulful piano harmony, ornamented eastern-colour pluck phrases, warm cinematic strings, retro detuned analog synth swells, bold restrained chord stabs and evolving night-air bed",flow_variation:true,jersey_club_switch:true,master:"Sexy_Drill_"+bpm+"_BPM.wav",stems:stems.map(s=>s.name+".wav"),individual_sounds:sources.map(s=>s.name+".wav"),duration_seconds:Number(duration.toFixed(3)),seed};
+ const manifest={project:"SoundForge · Sexy Drill / New Motif v18",production_profile:"stable_flow_new_motif_relief_v1",production_axes:["new C-sharp-minor soul motif","warm Rhodes chord colour","single fixed drill drum groove","short bass grace-note pickup before drops","intentional low-density breakdown","layered melodic counterlines"],genre_validation:validation,bpm,bars,key:r.key,meter:r.meter,sample_rate:sr,master_channels:2,master_bit_depth:24,arrangement:sections.map(s=>({name:s.name,bars:s.bars})),harmony:"C#m9–Amaj7–Eadd9–Bsus2",lead:"new C-sharp-minor melodic hook with a distinct descending answer phrase, plucked counterline and warm analog response",secondary_motion:"call-and-response phrases and a restrained high-register counterline; the rhythmic flow remains fixed",bass:{monophonic:true,warm:true,glide_enabled:true,slide_events:slideEvents,grace_note_pickups:slideEvents,slide_duration_seconds:.17,slide_time_seconds:.095,only_before_drops:true},hat_roll_hits:hatRollHits,melodic_variation_events:melodicVariationEvents,frequency_role_separation:true,afro_percussion:["shaker","shekere","conga","bongo"],atmosphere:"warm C-sharp-minor harmony, soulful pluck phrases, restrained strings and airy night bed with deliberate space",stable_flow:true,fixed_drum_groove:true,relief_sections:true,flow_variation:false,jersey_club_switch:false,master:"Sexy_Drill_"+bpm+"_BPM.wav",stems:stems.map(s=>s.name+".wav"),individual_sounds:sources.map(s=>s.name+".wav"),duration_seconds:Number(duration.toFixed(3)),seed};
  files.push({name:"project.json",data:JSON.stringify(manifest,null,2)},{name:"task.json",data:JSON.stringify(task,null,2)},{name:"report.json",data:JSON.stringify({status:"rendered_pending_listening",engine:"SoundForge Sexy Drill DSP 2.0",bpm,bars,duration_seconds:Number(duration.toFixed(3)),sample_rate:sr,master_channels:2,master_bit_depth:24,peak_dbfs:Number((20*Math.log10(Math.max(1e-9,masterPeak))).toFixed(3)),true_peak_ceiling_dbfs:-1,clipping:false,listening_status:"pending_listening",mixing_chain:"soulful Rhodes/piano harmony; ornamented plucked counter-melody; retro detuned analog synth responses; cinematic chord stabs; night R&B pad and add9 harmony with alternate voicings; phrase-changing lead and guitar counter-lines; 1/16 and triplet hat rolls; Afro shaker, shekere, conga, bongo and woodblock layers; exposed monophonic 808 pitch-glide transitions; separated harmonic, lead and pad frequency roles; kick sidechain; -1 dBFS peak ceiling",mix_metrics:mixMetrics,notes:"Separate Sexy Drill renderer with instrument-forward mix, controlled 808, kick sidechain and master-bus dynamics. Actual listening review required."},null,2)});
  return{data:zip(files),manifest,genreValidation:validation,files:files.map(f=>f.name),duration,peak:masterPeak,mixMetrics,masterAudio:stereo};
 }
