@@ -82,3 +82,14 @@ Source-confidence rule:
 - The SEXY DRILL video is currently indexed from its description and timestamps; do not claim a full audiovisual analysis until the actual video/audio is accessible.
 - The public channel has hundreds of videos. The methodology index is a staged study queue, not proof that all videos have been watched. Add each analyzed video with URL, title, evidence level, transferable principles and a SoundForge regression/listening test.
 - Apply genre-specific methods only to the matching genre. In particular, Sexy Drill / R&B Drill remains separate from the current UK Drill renderer and requires its own template, renderer and validator before it can be generated as that mode.
+
+
+## 16. Dedicated Sexy Drill implementation 1.8.0
+
+The separate enabled template `sexy_drill_beat_v1` must use `validateSexyDrillTemplate` and `renderSexyDrillProject`. Never route Sexy Drill requests through `drill_beat_v1` or weaken the UK Drill validator.
+
+The current recipe establishes F minor and the Fm–Db–Ab–Eb progression, then composes a repeating Rhodes lead motif, sparse chord-tone arp, soft electric-guitar answers, warm mono sliding 808, swung half-time Drill drums, selective string lifts, original synthesized vowel-like accents and a restrained Jersey Club switch. Keep the main motif recognizable across sections; use the variation section for a controlled rhythmic switch rather than replacing the composition.
+
+The vowel-like texture is procedural synthesis, not a real vocal recording or a licensed sample. Never describe it as a human vocal sample. Any future imported vocal chop must have documented provenance and usage rights.
+
+The public player preview and export must use the same dedicated template and deterministic seed. ZIP must contain the stereo master, six stems, individual sound assets, project/task/report JSON. CI must run the dedicated Sexy Drill regression tests. Technical success does not imply subjective acceptance: keep listening_status pending_listening until the user hears and evaluates the beat.
