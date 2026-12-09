@@ -76,6 +76,7 @@ assert.ok(sexy.mixMetrics.pad_rms>0.0005,"sustained synth pad must be audibly pr
 assert.ok(sexy.mixMetrics.night_atmosphere_rms>0.0002,"evolving night-air atmosphere must have audible energy");
 assert.ok(sexy.files.includes("stems/night_atmosphere.wav"),"separate night atmosphere stem required");
 assert.ok(sexy.files.includes("sounds/night_air.wav"),"night-air source export required");
+assert.ok(sexy.files.includes("sounds/hat_roll.wav"),"short hi-hat roll source export required");
 assert.ok(sexy.mixMetrics.afro_percussion_rms>0.0005,"Afro percussion bus must be audibly present");
 assert.ok(sexy.mixMetrics.bass_slide_events>=60,"audible bass slides must be rendered");
 assert.ok(sexy.mixMetrics.hat_roll_hits>=300,"hat-roll events must be present in rendered drum bus");
