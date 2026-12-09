@@ -1193,7 +1193,9 @@
           "bass_slides_per_4_bars_min": 2,
           "duration_min_seconds": 150,
           "duration_max_seconds": 180
-        }
+        },
+        "duration_min_seconds": 150,
+        "duration_max_seconds": 180
       },
       "acceptance": {
         "must_decode": true,
