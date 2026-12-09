@@ -188,7 +188,7 @@ export function renderSexyDrillProject(template,seed=731904,task={}){
  const chordPatches=chords.map(ch=>ch.map(m=>makeRhodes(sr,m,beat*5.1,p.rhodes,.62)));
  const strings=r.arrangement.string_notes.map(m=>makeWarmString(sr,m,beat*4.5,p.strings));
  const vocal=r.arrangement.vocal_notes.map(m=>makeVowelTexture(sr,m,p.vocal.duration,p.vocal));
- const arp=r.arrangement.arp_notes;
+ const leadNotes=r.arrangement.lead_notes;
  const t=(bar,b,off=0)=>(bar*4+b+off)*beat, sectionAt=bar=>sections.find(s=>bar>=s.bars[0]&&bar<=s.bars[1])?.name||"verse";
  const leadPhrase=[0.5,1.75,2.75],leadMap=[[0,2,1],[1,2,0],[2,1,0],[1,0,2]];
  for(let bar=0;bar<bars;bar++){
@@ -198,10 +198,10 @@ export function renderSexyDrillProject(template,seed=731904,task={}){
   for(const note of chordPatches[v])add(harmony,note,start,intro?.45:breakdown?.56:outro?.34:hook?.57:.48);
   // Main hook: a recognizable 2-bar phrase with a repeated cadence, not random note changes.
   if(!sparse){
-   const phrase=leadMap[v];
-   add(lead,makeRhodes(sr,arp[phrase[0]],beat*.92,p.rhodes,1.0),t(bar,leadPhrase[0]),hook?.68:.58);
-   add(lead,makeRhodes(sr,arp[phrase[1]],beat*.72,p.rhodes,.86),t(bar,leadPhrase[1]),hook?.56:.46);
-   if(v===1||v===3)add(lead,makeRhodes(sr,arp[phrase[2]],beat*.82,p.rhodes,.78),t(bar,leadPhrase[2]),.39);
+   const phrase=leadMap[v],notes=leadNotes[v];
+   add(lead,makeRhodes(sr,notes[phrase[0]],beat*.92,p.rhodes,1.0),t(bar,leadPhrase[0]),hook?.68:.58);
+   add(lead,makeRhodes(sr,notes[phrase[1]],beat*.72,p.rhodes,.86),t(bar,leadPhrase[1]),hook?.56:.46);
+   if(v===1||v===3)add(lead,makeRhodes(sr,notes[phrase[2]],beat*.82,p.rhodes,.78),t(bar,leadPhrase[2]),.39);
    // A gentle guitar answer on phrase endings, never doubling the lead continuously.
    if(v===1||v===3)add(lead,guitar[(bar>>1)%guitar.length],t(bar,3.25),hook?.26:.18);
   }
