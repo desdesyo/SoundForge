@@ -1,5 +1,5 @@
 {
-  "catalog_version": "1.6.0",
+  "catalog_version": "1.7.0",
   "policy": "Only enabled templates may render. No implicit fallback.",
   "templates": [
     {
@@ -782,6 +782,376 @@
         "master_and_stems_required": true,
         "individual_sources_required": true,
         "perceptual_status": "pending_listening"
+      }
+    },
+    {
+      "id": "sexy_drill_beat_v1",
+      "status": "enabled",
+      "kind": "procedural_music_group",
+      "description": "Dedicated Sexy Drill / R&B Drill generator: warm Rhodes motif, sparse chord-tone arp, soft electric-guitar answers, warm sliding 808, swung Drill drums, original vowel-like synth accents and a restrained Jersey Club switch.",
+      "operations": [
+        "render_group"
+      ],
+      "environments": [
+        "none"
+      ],
+      "playback": [
+        "sequence"
+      ],
+      "recipe": {
+        "engine": "sexy_drill_synth_v1",
+        "bpm": 142,
+        "bars": 32,
+        "meter": "4/4",
+        "key": "F minor",
+        "sample_rate": 48000,
+        "master_channels": 2,
+        "master_bit_depth": 24,
+        "stem_channels": 1,
+        "stem_bit_depth": 24,
+        "arrangement": {
+          "sections": [
+            {
+              "name": "intro",
+              "bars": [
+                0,
+                3
+              ]
+            },
+            {
+              "name": "verse",
+              "bars": [
+                4,
+                11
+              ]
+            },
+            {
+              "name": "breakdown",
+              "bars": [
+                12,
+                15
+              ]
+            },
+            {
+              "name": "hook",
+              "bars": [
+                16,
+                23
+              ]
+            },
+            {
+              "name": "jersey_switch",
+              "bars": [
+                24,
+                27
+              ]
+            },
+            {
+              "name": "outro",
+              "bars": [
+                28,
+                31
+              ]
+            }
+          ],
+          "structure": "142 BPM Sexy Drill / R&B Drill in F minor. Warm Fm–Db–Ab–Eb Rhodes harmony, a repeating lead phrase, sparse chord-tone arp, soft electric-guitar answers, warm mono sliding 808, swung half-time Drill drums, original vowel-like synth accents, one restrained Jersey Club rhythmic switch and deliberate vocal space.",
+          "root_notes": [
+            29,
+            25,
+            32,
+            27
+          ],
+          "chords": [
+            [
+              53,
+              56,
+              60
+            ],
+            [
+              49,
+              53,
+              56
+            ],
+            [
+              56,
+              60,
+              63
+            ],
+            [
+              51,
+              55,
+              58
+            ]
+          ],
+          "lead_notes": [
+            [
+              77,
+              80,
+              84
+            ],
+            [
+              73,
+              77,
+              80
+            ],
+            [
+              80,
+              84,
+              87
+            ],
+            [
+              75,
+              79,
+              82
+            ]
+          ],
+          "arp_notes": [
+            77,
+            80,
+            84,
+            73,
+            77,
+            80,
+            80,
+            84,
+            87,
+            75,
+            79,
+            82
+          ],
+          "string_notes": [
+            65,
+            68,
+            72,
+            75
+          ],
+          "vocal_notes": [
+            77,
+            80,
+            84,
+            75
+          ],
+          "guitar_notes": [
+            65,
+            68,
+            72,
+            75
+          ],
+          "snare_beat": 2,
+          "kick_patterns": [
+            [
+              0,
+              1.5,
+              2.75
+            ],
+            [
+              0,
+              1.25,
+              2.5,
+              3.5
+            ],
+            [
+              0,
+              1.75,
+              2.5
+            ],
+            [
+              0,
+              0.75,
+              2.5,
+              3.25
+            ]
+          ],
+          "seeded_micro_variation": true,
+          "deliverables": {
+            "master": "stereo_pcm24_wav",
+            "stems": [
+              "drums",
+              "808_bass",
+              "rhodes_and_strings",
+              "lead_guitar_and_arp",
+              "vocal_texture",
+              "transitions_fx"
+            ],
+            "individual_sounds": "mono_pcm24_wav",
+            "project_json": true,
+            "technical_report": true
+          },
+          "seed_policy": "deterministic"
+        },
+        "dsp": {
+          "kick": {
+            "duration": 0.48,
+            "base_hz": 48,
+            "sweep_hz": 105,
+            "sweep_decay": 24,
+            "decay": 10.5,
+            "level": 0.88,
+            "transient_seconds": 0.012,
+            "transient_gain": 0.12
+          },
+          "snare": {
+            "duration": 0.34,
+            "lowpass": 0.16,
+            "noise_gain": 0.72,
+            "tone_hz": 188,
+            "tone_gain": 0.22,
+            "decay": 17,
+            "attack_seconds": 0.012,
+            "attack_boost": 1.35
+          },
+          "hat": {
+            "closed": {
+              "duration": 0.105,
+              "lowpass": 0.28,
+              "metallic_hz": [
+                7130,
+                9270,
+                11330
+              ],
+              "metallic_gain": 0.11,
+              "noise_gain": 0.52,
+              "decay": 35,
+              "level": 0.42
+            },
+            "open": {
+              "duration": 0.42,
+              "lowpass": 0.28,
+              "metallic_hz": [
+                7130,
+                9270,
+                11330
+              ],
+              "metallic_gain": 0.11,
+              "noise_gain": 0.52,
+              "decay": 9,
+              "level": 0.55
+            }
+          },
+          "clap": {
+            "duration": 0.28,
+            "lowpass": 0.12,
+            "bursts": [
+              0,
+              0.012,
+              0.024,
+              0.038
+            ],
+            "decay": 42,
+            "level": 0.2
+          },
+          "percussion": {
+            "duration": 0.23,
+            "start_hz": 190,
+            "sweep_hz": 90,
+            "decay": 19,
+            "level": 0.42
+          },
+          "bass": {
+            "duration": 1.35,
+            "fill_duration": 0.75,
+            "source_duration": 1.6,
+            "slide_seconds": 0.16,
+            "slide_semitone_ratio": 0.12,
+            "attack_seconds": 0.012,
+            "decay": 1.62,
+            "harmonic2": 0.12,
+            "drive": 1.35,
+            "level": 0.84,
+            "glide_enabled": true,
+            "monophonic": true,
+            "warm": true
+          },
+          "guitar": {
+            "duration": 0.72,
+            "decay": 3.3,
+            "harmonic2": 0.24,
+            "harmonic3": 0.09,
+            "lowpass": 0.22,
+            "drive": 1.12,
+            "level": 0.26
+          },
+          "rhodes": {
+            "attack": 0.018,
+            "decay": 3.8,
+            "partial2": 0.22,
+            "partial3": 0.075,
+            "partial4": 0.025,
+            "tine": 0.16,
+            "tremolo": 0.018,
+            "tremolo_hz": 4.6,
+            "level": 0.28
+          },
+          "arp": {
+            "attack": 0.006,
+            "decay": 7.2,
+            "partial2": 0.15,
+            "partial3": 0.035,
+            "partial4": 0.008,
+            "tine": 0.06,
+            "tremolo": 0.008,
+            "tremolo_hz": 4.2,
+            "level": 0.19
+          },
+          "strings": {
+            "attack": 0.26,
+            "release": 0.52,
+            "vibrato": 0.0018,
+            "vibrato_hz": 5.1,
+            "harmonic2": 0.19,
+            "harmonic3": 0.055,
+            "level": 0.13
+          },
+          "vocal": {
+            "duration": 0.72,
+            "decay": 2.8,
+            "air": 0.045,
+            "level": 0.12
+          },
+          "riser": {
+            "duration": 1.8,
+            "filter_start": 0.015,
+            "filter_sweep": 0.22,
+            "rise_power": 1.8,
+            "level": 0.22
+          },
+          "crash": {
+            "duration": 1.15,
+            "lowpass": 0.19,
+            "metallic_hz": [
+              6800,
+              9100,
+              12400
+            ],
+            "metallic_gain": 0.07,
+            "noise_gain": 0.72,
+            "decay": 3.4,
+            "level": 0.3
+          }
+        },
+        "genre_rules": {
+          "style": "sexy_drill_rnb",
+          "tempo_min": 138,
+          "tempo_max": 145,
+          "half_time": true,
+          "key_mode": "minor",
+          "warm_rnb_palette": true,
+          "swing_required": true,
+          "jersey_switch_required": true,
+          "sparse_hook_motif": true,
+          "vocal_space_required": true,
+          "licensed_samples_only": true,
+          "bass_monophonic": true,
+          "bass_glide": true
+        }
+      },
+      "acceptance": {
+        "must_decode": true,
+        "must_not_clip": true,
+        "master_and_stems_required": true,
+        "individual_sources_required": true,
+        "perceptual_status": "pending_listening",
+        "note": "Dedicated original Sexy Drill synthesis. Synthesized vowel-like texture is not a sampled human vocal; listening review remains required."
       }
     }
   ]
