@@ -68,31 +68,31 @@ async function ensureDrillAudio(){
  $("drillStatus").textContent="Синтезирую бит для прослушивания…";
  await new Promise(resolve=>setTimeout(resolve,30));
  const template=catalog.templates.find(t=>t.id==="melodic_rap_reference_v1"&&t.status==="enabled");if(!template)throw Error("Шаблон Melodic Rap не активирован");
- const task={schema_version:"1.0",task_id:"sf-melodic-rap-preview-"+Date.now().toString(36),operation:"preview",template_id:"melodic_rap_reference_v1",seed:731904,output:{sample_rate:48000,channels:2,subtype:"PCM_24"}};
+ const task={schema_version:"1.0",task_id:"sf-melodic-rap-preview-"+Date.now().toString(36),operation:"preview",template_id:"melodic_rap_reference_v1",seed:912604,output:{sample_rate:48000,channels:2,subtype:"PCM_24"}};
  const result=renderReferenceBeatProject(template,task.seed,task);
  drillMasterBuffer=buildDrillBuffer(result);
- $("drillStatus").textContent="Готов к прослушиванию · Sexy Drill · "+result.manifest.duration_seconds+" сек · "+result.manifest.bars+" тактов · "+result.manifest.bpm+" BPM · "+result.manifest.key+".";
+ $("drillStatus").textContent="Готов к прослушиванию · Melodic Rap · "+result.manifest.duration_seconds+" сек · "+result.manifest.bars+" тактов · "+result.manifest.bpm+" BPM · "+result.manifest.key+".";
 }
 async function playDrill(){
  const b=$("drillPlay");
  try{
   if(drillPlaying){
    drillOffset=Math.min(drillMasterBuffer.duration,drillOffset+(drillContext.currentTime-drillStartedAt));
-   drillSource?.stop();drillSource=null;drillPlaying=false;b.textContent="▶ Продолжить";state("Пауза · Sexy Drill");return;
+   drillSource?.stop();drillSource=null;drillPlaying=false;b.textContent="▶ Продолжить";state("Пауза · Melodic Rap");return;
   }
   if(!drillContext){const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)throw Error("Браузер не поддерживает Web Audio");drillContext=new Ctx({sampleRate:48000})}
   await drillContext.resume();await ensureDrillAudio();
   if(drillOffset>=drillMasterBuffer.duration)drillOffset=0;
   drillSource=drillContext.createBufferSource();drillSource.buffer=drillMasterBuffer;drillSource.connect(drillContext.destination);
   drillStartedAt=drillContext.currentTime;drillPlaying=true;b.textContent="Ⅱ Пауза";
-  drillSource.onended=()=>{if(drillPlaying){drillPlaying=false;drillOffset=0;drillSource=null;b.textContent="▶ Прослушать";state("Готов · Sexy Drill")}};
-  drillSource.start(0,drillOffset);state("Играет · Sexy Drill 104 BPM");
+  drillSource.onended=()=>{if(drillPlaying){drillPlaying=false;drillOffset=0;drillSource=null;b.textContent="▶ Прослушать";state("Готов · Melodic Rap")}};
+  drillSource.start(0,drillOffset);state("Играет · Melodic Rap 104 BPM");
  }catch(e){$("drillStatus").textContent="Не удалось воспроизвести: "+e.message;state("Ошибка воспроизведения")}
  finally{b.disabled=false;if(!drillPlaying&&b.textContent==="Готовлю…")b.textContent="▶ Прослушать"}
 }
 function stopDrill(){
  if(drillSource){drillSource.onended=null;try{drillSource.stop()}catch{}drillSource=null}
- drillPlaying=false;drillOffset=0;$("drillPlay").textContent="▶ Прослушать";state("Остановлено · Sexy Drill");
+ drillPlaying=false;drillOffset=0;$("drillPlay").textContent="▶ Прослушать";state("Остановлено · Melodic Rap");
 }
 async function exportDrill(){
  const b=$("drillExport"),status=$("drillStatus");b.disabled=true;b.textContent="Создаю проект…";status.textContent="Синтезирую новый Melodic Rap: мастер, stems и отдельные звуки…";
