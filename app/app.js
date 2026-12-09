@@ -101,7 +101,8 @@ async function exportDrill(){
   if(!drillMasterBuffer){if(!drillContext){const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)throw Error("Браузер не поддерживает Web Audio");drillContext=new Ctx({sampleRate:48000})}drillMasterBuffer=buildDrillBuffer(result)}
   const zipBlob=new Blob([result.data],{type:"application/zip"}),url=URL.createObjectURL(zipBlob),a=document.createElement("a");a.href=url;a.download="SoundForge_Dark_Drill_146BPM.zip";a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
   status.textContent="Готово: "+result.manifest.duration_seconds+" сек · 146 BPM · "+result.files.length+" файлов в ZIP (мастер, 4 stems, 14 отдельных звуков, проект и отчёт). 48 кГц / 24-bit. Прослушивание ещё не подтверждено.";
-  $("drillStatus").textContent="Бит готов · можно прослушать или скачать ZIP · "+result.manifest.duration_seconds+" сек.";\n  state("Drill-проект создан локально");
+  $("drillStatus").textContent="Бит готов · можно прослушать или скачать ZIP · "+result.manifest.duration_seconds+" сек.";
+  state("Drill-проект создан локально");
  }catch(e){status.textContent="Ошибка генерации: "+e.message;state("Ошибка экспорта Drill")}
  finally{b.disabled=false;b.textContent="Скачать бит + все звуки ↓"}
 }
