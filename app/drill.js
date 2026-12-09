@@ -246,7 +246,9 @@ export function renderSexyDrillProject(template,seed=731904,task={}){
  }
  highpassInPlace(drums,sr,30);highpassInPlace(harmony,sr,145);highpassInPlace(lead,sr,175);highpassInPlace(texture,sr,260);highpassInPlace(fx,sr,190);
  const music=new Float32Array(n);for(let i=0;i<n;i++)music[i]=harmony[i]*.82+lead[i]*.94+texture[i]*.52;
- const room=addStereoRoom(music,fx,sr,n),stereo=room.stereo,peak=room.peak,gain=.891/Math.max(.000001,peak);
+ const room=addStereoRoom(music,fx,sr,n),stereo=room.stereo;let mixPeak=0;
+ for(let i=0;i<n;i++){const center=drums[i]*.72+bass[i]*.84;stereo[i*2]+=center;stereo[i*2+1]+=center;mixPeak=Math.max(mixPeak,Math.abs(stereo[i*2]),Math.abs(stereo[i*2+1]))}
+ const gain=.891/Math.max(.000001,mixPeak);
  for(let i=0;i<stereo.length;i++)stereo[i]*=gain;
  for(const a of [drums,bass,harmony,lead,texture,fx])for(let i=0;i<a.length;i++)a[i]*=gain;
  let masterPeak=0;for(let i=0;i<stereo.length;i++)masterPeak=Math.max(masterPeak,Math.abs(stereo[i]));
