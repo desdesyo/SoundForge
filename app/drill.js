@@ -198,7 +198,8 @@ export function renderSexyDrillProject(template,seed=731904,task={}){
  const kick=makeKick(sr,p.kick),snare=makeSnare(sr,p.snare),hat=makeHat(sr,false,p.hat),openHat=makeHat(sr,true,p.hat),clap=makeClap(sr,p.clap),perc=makePerc(sr,p.percussion),riser=makeRiser(sr,p.riser),crash=makeCrash(sr,p.crash);
  const guitarNotes=r.arrangement.guitar_notes, guitar=guitarNotes.map(m=>makeSoftElectricGuitar(sr,m,p.guitar));
  const chords=r.arrangement.chords,roots=r.arrangement.root_notes,sections=r.arrangement.sections;
- const chordPatches=chords.map(ch=>ch.map(m=>makeRhodes(sr,m,beat*5.1,p.rhodes,.62)));\n const padPatches=chords.map(ch=>makeWarmPad(sr,ch.map(m=>m+12),beat*4.35,.15));
+ const chordPatches=chords.map(ch=>ch.map(m=>makeRhodes(sr,m,beat*5.1,p.rhodes,.62)));
+ const padPatches=chords.map(ch=>makeWarmPad(sr,ch.map(m=>m+12),beat*4.35,.15));
  const strings=r.arrangement.string_notes.map(m=>makeWarmString(sr,m,beat*4.5,p.strings));
  const vocal=r.arrangement.vocal_notes.map(m=>makeVowelTexture(sr,m,p.vocal.duration,p.vocal));
  const leadNotes=r.arrangement.lead_notes;
@@ -208,7 +209,9 @@ export function renderSexyDrillProject(template,seed=731904,task={}){
   const section=sectionAt(bar),v=bar%4,start=t(bar,0),intro=section==="intro",breakdown=section==="breakdown",hook=section==="hook",jersey=section==="jersey_switch",outro=section==="outro";
   const sparse=outro&&bar>=30;
   // Warm four-chord R&B bed with overlapping tails, voiced above the sub range.
-  for(const note of chordPatches[v])add(harmony,note,start,intro?.45:breakdown?.56:outro?.34:hook?.57:.48);\n  // Sustained warm synth bed: gives the harmony a continuous body beyond the percussive Rhodes.\n  add(pad,padPatches[v],start,intro?.82:breakdown?.92:outro?.68:hook?1:.9);
+  for(const note of chordPatches[v])add(harmony,note,start,intro?.45:breakdown?.56:outro?.34:hook?.57:.48);
+  // Sustained warm synth bed: gives the harmony a continuous body beyond the percussive Rhodes.
+  add(pad,padPatches[v],start,intro?.82:breakdown?.92:outro?.68:hook?1:.9);
   // Main hook: a recognizable 2-bar phrase with a repeated cadence, not random note changes.
   if(!sparse){
    const phrase=leadMap[v],notes=leadNotes[v];
@@ -216,7 +219,8 @@ export function renderSexyDrillProject(template,seed=731904,task={}){
    add(lead,makeRhodes(sr,notes[phrase[1]],beat*.72,p.rhodes,.86),t(bar,leadPhrase[1]),hook?.56:.46);
    if(v===1||v===3)add(lead,makeRhodes(sr,notes[phrase[2]],beat*.82,p.rhodes,.78),t(bar,leadPhrase[2]),.39);
    // A gentle guitar answer on phrase endings, never doubling the lead continuously.
-   add(lead,guitar[(bar>>1)%guitar.length],t(bar,3.25),hook?.38:.30);\n   if(v===0||v===2)add(lead,guitar[(bar+1)%guitar.length],t(bar,1.75),.20);
+   add(lead,guitar[(bar>>1)%guitar.length],t(bar,3.25),hook?.38:.30);
+   if(v===0||v===2)add(lead,guitar[(bar+1)%guitar.length],t(bar,1.75),.20);
   }
   // Soft string lift only at selected phrase starts and hooks.
   if((bar%4===0&&(hook||bar>=4))||bar===15||bar===23)add(harmony,strings[v],start,hook?.34:.22);
