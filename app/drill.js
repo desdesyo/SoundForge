@@ -230,7 +230,7 @@ export function renderSexyDrillProject(template,seed=731904,task={}){
  const chords=r.arrangement.chords,roots=r.arrangement.root_notes,sections=r.arrangement.sections;
  const guitarNotes=r.arrangement.guitar_notes, guitar=guitarNotes.map((m,i)=>makeNightGuitar(sr,m,p.guitar.duration*1.45,p.guitar,seed+i*17));
  const guitarChords=chords.map((ch,ci)=>ch.map((m,i)=>makeNightGuitar(sr,m+12,p.guitar.duration*1.35,p.guitar,seed+ci*101+i*13)));
- const shaker=makeAfroShaker(sr,.105,.34,seed+31,.52),shekere=makeAfroShaker(sr,.145,.27,seed+37,.34),conga=makeAfroHandDrum(sr,57,.24,.34,seed+41),bongo=makeAfroHandDrum(sr,69,.17,.27,seed+43),woodblock=makeAfroHandDrum(sr,78,.105,.2,seed+47);
+ const ap=p.afro_percussion,shaker=makeAfroShaker(sr,ap.shaker_duration,ap.shaker_level,seed+31,.52),shekere=makeAfroShaker(sr,ap.shekere_duration,ap.shekere_level,seed+37,.34),conga=makeAfroHandDrum(sr,ap.conga_midi,ap.conga_duration,ap.conga_level,seed+41),bongo=makeAfroHandDrum(sr,ap.bongo_midi,ap.bongo_duration,ap.bongo_level,seed+43),woodblock=makeAfroHandDrum(sr,ap.woodblock_midi,ap.woodblock_duration,ap.woodblock_level,seed+47);
  const chordPatches=chords.map(ch=>ch.map(m=>makeRhodes(sr,m,beat*5.1,p.rhodes,.62)));
  const padPatches=chords.map(ch=>makeWarmPad(sr,[...ch.map(m=>m+12),ch[0]+26],beat*4.35,.17));
  const strings=r.arrangement.string_notes.map(m=>makeWarmString(sr,m,beat*4.5,p.strings));
