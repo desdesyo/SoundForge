@@ -214,15 +214,17 @@ function makeAfroHandDrum(sr,midi=60,duration=.22,level=.32,seed=93){
  return a;
 }
 function makeWarmPad(sr,midis,duration,level=.14){
- const n=Math.floor(sr*duration),a=new Float32Array(n);
+ const n=Math.floor(sr*duration),a=new Float32Array(n);let lp=0;
  for(let i=0;i<n;i++){
-  const t=i/sr,attack=1-Math.exp(-t/.34),release=Math.min(1,Math.max(0,(duration-t)/.72)),env=attack*release;
+  const t=i/sr,attack=1-Math.exp(-t/.42),release=Math.min(1,Math.max(0,(duration-t)/.82)),env=attack*release;
   let sum=0;
   for(let k=0;k<midis.length;k++){
-   const f=440*Math.pow(2,(midis[k]-69)/12),detune=1+(k-1)*.0012;
-   sum+=Math.sin(2*Math.PI*f*detune*t)+.16*Math.sin(2*Math.PI*f*2.003*detune*t);
+   const f=440*Math.pow(2,(midis[k]-69)/12),detune=1+(k-(midis.length-1)/2)*.0015;
+   const slow=1+.035*Math.sin(2*Math.PI*.17*t+k*.8);
+   sum+=(Math.sin(2*Math.PI*f*detune*t)+.12*Math.sin(2*Math.PI*f*2.01*t)+.055*Math.sin(2*Math.PI*f*3.02*t)+.08*Math.sin(2*Math.PI*f*.5*t))*slow;
   }
-  a[i]=(sum/midis.length)*env*level;
+  const raw=sum/midis.length;lp+=.24*(raw-lp);
+  a[i]=lp*env*level*(.94+.06*Math.sin(2*Math.PI*.11*t));
  }
  return a;
 }
@@ -273,7 +275,7 @@ export function renderSexyDrillProject(template,seed=731904,task={}){
    if(v===1||v===3||preHook||hook)add(lead,makeRhodes(sr,notes[phrase[2]],beat*.76,p.rhodes,.8),t(bar,phraseBeats[2]),hook?.46:.34);
    // Picked guitar chord strums and a melodic answer: a real foreground role, not a rare accent.
    const strum=guitarChords[v];for(let q=0;q<strum.length;q++)add(lead,strum[q],start+.035*q,hook?.34:verse2?.29:.25);
-   add(lead,guitar[(bar+v+(verse2?1:0))%guitar.length],t(bar,hook?3.0:2.75),hook?.48:.38);
+   addEcho(lead,guitar[(bar+v+(verse2?1:0))%guitar.length],t(bar,hook?3.0:2.75),hook?.48:.38);
   }
   // Soft string lift only at selected phrase starts and hooks.
   if((bar%4===0&&(hook||bar>=4))||bar===15||bar===23||preHook||bar===71||bar===87)add(harmony,strings[v],start,hook?.42:preHook?.36:.24);
