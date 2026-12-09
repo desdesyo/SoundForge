@@ -75,6 +75,8 @@ assert.ok(sexy.manifest.afro_percussion.includes("conga")&&sexy.manifest.afro_pe
 assert.equal(sexy.manifest.stable_flow,true,"rap flow must remain stable");
 assert.equal(sexy.manifest.fixed_drum_groove,true,"one repeating drum groove must be used throughout");
 assert.equal(sexy.manifest.relief_sections,true,"the arrangement must contain real low-density relief");
+assert.ok(sexy.mixMetrics.relief_drums_rms<1e-8,"breakdown relief must actually remove the drum bus");
+assert.ok(sexy.mixMetrics.relief_bass_rms<1e-8,"breakdown relief must actually remove the bass bus");
 assert.equal(sexy.manifest.flow_variation,false,"flow must not switch between sections");
 assert.equal(sexy.manifest.jersey_club_switch,false,"no genre/drum switch");
 console.log("Sexy Drill mix metrics:",JSON.stringify(sexy.mixMetrics));
