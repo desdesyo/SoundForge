@@ -7,7 +7,7 @@ function makeHat(sr,open=false,p){const q=open?p.open:p.closed,n=Math.floor(sr*q
 function makeClap(sr,p){const n=Math.floor(sr*p.duration),a=new Float32Array(n),r=rng(55);let lp=0;for(let i=0;i<n;i++){const t=i/sr,w=r(),hp=w-lp;lp+=p.lowpass*(w-lp);const burst=p.bursts.reduce((v,d)=>v+(t>=d?Math.exp(-(t-d)*p.decay):0),0);a[i]=hp*p.level*burst}return a}
 function makePerc(sr,p){const n=Math.floor(sr*p.duration),a=new Float32Array(n);let ph=0;for(let i=0;i<n;i++){const t=i/sr,f=p.start_hz-p.sweep_hz*Math.min(1,t/p.duration);ph+=2*Math.PI*f/sr;a[i]=Math.sin(ph)*Math.exp(-t*p.decay)*p.level}return a}
 function make808(sr,root=29,duration=1.35,p,targetMidi=null){const n=Math.floor(sr*duration),a=new Float32Array(n),f0=440*Math.pow(2,(root-69)/12),f1=targetMidi==null?f0:440*Math.pow(2,(targetMidi-69)/12),glideStart=Math.max(0,duration-p.slide_seconds);let ph=0;for(let i=0;i<n;i++){const t=i/sr,u=targetMidi==null?0:clamp((t-glideStart)/p.slide_seconds,0,1),f=f0*Math.pow(f1/f0,u),env=Math.min(1,t/p.attack_seconds)*Math.exp(-t*p.decay);ph+=2*Math.PI*f/sr;const s=Math.sin(ph)+p.harmonic2*Math.sin(ph*2)+(p.harmonic3||.045)*Math.sin(ph*3.01);a[i]=Math.tanh(s*p.drive)*env*p.level}return a}
-function makePluck(sr,midi=68,p){const n=Math.floor(sr*p.duration),a=new Float32Array(n),f=440*Math.pow(2,(midi-69)/12);for(let i=0;i<n;i++){const t=i/sr,e=Math.exp(-t*p.decay);a[i]=(osc(f,t)+p.harmonic2*osc(f*2.01,t)+p.harmonic3*osc(f*3,t))*e*p.level}return a}
+function makePluck(sr,midi=68,p){const n=Math.floor(sr*p.duration),a=new Float32Array(n),f=440*Math.pow(2,(midi-69)/12);let lp=0;for(let i=0;i<n;i++){const t=i/sr,attack=1-Math.exp(-t*115),env=attack*Math.exp(-t*p.decay),phase=2*Math.PI*f*t;const raw=osc(f,t)+p.harmonic2*osc(f*2.003,t)+p.harmonic3*osc(f*3.01,t)+.025*osc(f*4.02,t);lp+=.32*(raw-lp);a[i]=lp*env*p.level}return a}
 
 function makeSoftElectricGuitar(sr,midi=65,p){const n=Math.floor(sr*p.duration),a=new Float32Array(n),f=440*Math.pow(2,(midi-69)/12),r=rng(midi*97+13);let lp=0;for(let i=0;i<n;i++){const t=i/sr,env=(1-Math.exp(-t*95))*Math.exp(-t*p.decay),vibrato=1+0.0015*Math.sin(2*Math.PI*4.2*t),phase=2*Math.PI*f*vibrato*t;const body=osc(f,t)+p.harmonic2*osc(f*2.01,t+0.0004)+p.harmonic3*osc(f*3.98,t)+0.045*osc(f*6.02,t);const pick=i<sr*0.012?r()*Math.exp(-t*240)*0.12:0;const raw=body*env+pick;lp+=p.lowpass*(raw-lp);a[i]=Math.tanh(lp*p.drive)*p.level}return a}
 function addEcho(dst,src,at,gain=1){add(dst,src,at,gain);add(dst,src,at+0.235,gain*0.16);add(dst,src,at+0.47,gain*0.06)}
@@ -55,7 +55,7 @@ export function validateDrillTemplate(template){
 export function renderDrillProject(template,seed=1462026,task={}){
  validateDrillTemplate(template);
  const r=template.recipe,sr=r.sample_rate,bpm=r.bpm,beat=60/bpm,bars=r.bars,duration=bars*4*beat,n=Math.ceil(duration*sr);
- const drums=new Float32Array(n),bass=new Float32Array(n),music=new Float32Array(n),fx=new Float32Array(n),p=r.dsp;
+ const drums=new Float32Array(n),bass=new Float32Array(n),music=new Float32Array(n),fx=new Float32Array(n),kickEvents=[],p=r.dsp;
  const kick=makeKick(sr,p.kick),snare=makeSnare(sr,p.snare),hat=makeHat(sr,false,p.hat),openHat=makeHat(sr,true,p.hat),clap=makeClap(sr,p.clap),perc=makePerc(sr,p.percussion);
  const guitarNotes=r.arrangement.guitar_notes||[65,68,72,68],darkPlucks=guitarNotes.map(note=>makePluck(sr,note,p.pluck||{duration:.72,decay:5.2,harmonic2:.22,harmonic3:.06,level:.12}));
  const padChords=r.arrangement.pad_chords||r.arrangement.pad_chords||[[53,56,60],[49,53,56],[56,60,63],[51,55,58]];
@@ -91,14 +91,14 @@ export function renderDrillProject(template,seed=1462026,task={}){
   }
   const pattern=kickPatterns[v];
   if(!breakdown){
-   for(const k of pattern)add(drums,kick,t(bar,k),drop?.64:.55);
-   if(drop&&v===3)add(drums,kick,t(bar,3.5),.28);
+   for(const k of pattern){const at=t(bar,k);kickEvents.push(at);add(drums,kick,at,drop?.64:.55)}
+   if(drop&&v===3){const at=t(bar,3.5);kickEvents.push(at);add(drums,kick,at,.28)}
    add(drums,snare,t(bar,r.arrangement.snare_beat),.43);
    if(v===3)add(drums,clap,t(bar,2),.16);
    if(bar%2===1)add(drums,snare,t(bar,3.5),.13);
   }else{
-   if(v===0||v===2){add(drums,kick,t(bar,pattern[0]),.24);add(drums,kick,t(bar,pattern[pattern.length-1]),.18)}
-   if(v===1||v===3)add(drums,snare,t(bar,2),.22);
+   if(v===0||v===2){const a0=t(bar,pattern[0]),a1=t(bar,pattern[pattern.length-1]);kickEvents.push(a0,a1);add(drums,kick,a0,.24);add(drums,kick,a1,.18)}
+   add(drums,snare,t(bar,2),.27);
   }
   // UK Drill broken 1-2-2 / 3+3+2-derived groups; change the pocket every two bars.
   const hatPattern=hatPatterns[(Math.floor(bar/2)+(section==="hook_b"?1:0))%hatPatterns.length];
@@ -127,8 +127,10 @@ export function renderDrillProject(template,seed=1462026,task={}){
   if((bar===4||bar===16||bar===24)&&!breakdown)add(fx,riser,t(bar,0),.24);
   if(bar===11||bar===27)add(fx,crash,t(bar,3.1),.18);
  }
- // Remove sub rumble from non-bass buses; keep guitar/pad body audible.
- highpassInPlace(drums,sr,28);highpassInPlace(music,sr,125);highpassInPlace(fx,sr,180);
+ // Short kick-triggered ducking keeps the mono 808 readable without flattening its sustain.
+ for(const at of kickEvents){const start=Math.max(0,Math.floor(at*sr)),length=Math.floor(sr*.105);for(let j=0;j<length&&start+j<bass.length;j++){const duck=1-.24*Math.exp(-j/(sr*.032));bass[start+j]*=duck}}
+ // Remove sub rumble from non-bass buses; keep the lead and pad body out of the low end.
+ highpassInPlace(drums,sr,28);highpassInPlace(music,sr,145);highpassInPlace(fx,sr,180);
  // Build a restrained stereo field: centered drums/bass, short asymmetric melodic reflections.
  const delayL=Math.floor(sr*.115),delayR=Math.floor(sr*.173),left=new Float32Array(n*2),room=new Float32Array(n);
  const roomDelays=[.029,.037,.043,.053].map(x=>Math.floor(sr*x));
@@ -148,14 +150,15 @@ export function renderDrillProject(template,seed=1462026,task={}){
  let masterPeak=0;for(let i=0;i<left.length;i++)masterPeak=Math.max(masterPeak,Math.abs(left[i]));
  const stems=[{name:"drums",data:drums},{name:"808_bass",data:bass},{name:"melody_and_space",data:music},{name:"transitions_fx",data:fx}];
  const sources=[{name:"kick",data:kick},{name:"snare",data:snare},{name:"closed_hat",data:hat},{name:"open_hat",data:openHat},{name:"clap",data:clap},{name:"low_percussion",data:perc},{name:"808_sub",data:make808(sr,29,p.bass.source_duration,p.bass)},{name:"dark_minor_pluck",data:darkPlucks[0]},{name:"minor_pad_chord",data:pads[0]},{name:"transition_riser",data:riser},{name:"crash_hat",data:crash}];
+ const genreValidation=validateDrillTemplate(template),slideCount=Array.from({length:bars},(_,bar)=>bar).filter(bar=>bar>=4&&bar<28&&bar%2===0).length;
+ const manifest={project:"SoundForge · UK Drill Canon v1",production_profile:"uk_drill_production_v1",genre_validation:genreValidation,drill_rules:"UK Drill · half-time · displaced beat-3 snare · broken 1-2-2 / triplet hat groups with velocity variation · syncopated kick · monophonic audible 808 glides · sparse dark minor pluck/strings · vocal-safe space · controlled mono sub",bpm,bars,key:r.key,meter:"4/4",sample_rate:sr,master_channels:2,master_bit_depth:24,lead:"sparse dark minor pluck with phrase variation",hat_programming:{pattern_family:"uk_drill_1_2_2_broken_16th_triplet",pattern_variants:hatPatterns.length,changed_every_bars:2,velocity_variation:true,phrase_rolls:true},bass:{monophonic:true,glide_enabled:true,slide_count:slideCount,slides_per_4_bars:2},mix_requirements:{mono_sub:true,kick_808_interlock:true,vocal_midrange_space:true},master:"Drill_142_BPM.wav",stems:stems.map(s=>s.name+".wav"),individual_sounds:sources.map(s=>s.name+".wav"),duration_seconds:Number(duration.toFixed(3)),seed};
+ if(task.operation==="preview")return{data:null,manifest,genreValidation,files:[],duration,peak:masterPeak,masterAudio:left};
  const files=[{name:"Drill_142_BPM.wav",data:encodeWav(left,sr,2,24)}];
  for(const s of stems)files.push({name:"stems/"+s.name+".wav",data:encodeWav(s.data,sr,1,24)});
  for(const s of sources)files.push({name:"sounds/"+s.name+".wav",data:encodeWav(s.data,sr,1,24)});
- const genreValidation=validateDrillTemplate(template),slideCount=Array.from({length:bars},(_,bar)=>bar).filter(bar=>bar>=4&&bar<28&&bar%2===0).length;
- const manifest={project:"SoundForge · UK Drill Canon v1",production_profile:"uk_drill_production_v1",genre_validation:genreValidation,drill_rules:"UK Drill · half-time · displaced beat-3 snare · broken 1-2-2 / triplet hat groups with velocity variation · syncopated kick · monophonic audible 808 glides · sparse dark minor pluck/strings · vocal-safe space · controlled mono sub",bpm,bars,key:r.key,meter:"4/4",sample_rate:sr,master_channels:2,master_bit_depth:24,lead:"sparse dark minor pluck with phrase variation",hat_programming:{pattern_family:"uk_drill_1_2_2_broken_16th_triplet",pattern_variants:hatPatterns.length,changed_every_bars:2,velocity_variation:true,phrase_rolls:true},bass:{monophonic:true,glide_enabled:true,slide_count:slideCount,slides_per_4_bars:2},mix_requirements:{mono_sub:true,kick_808_interlock:true,vocal_midrange_space:true},master:"Drill_142_BPM.wav",stems:stems.map(s=>s.name+".wav"),individual_sounds:sources.map(s=>s.name+".wav"),duration_seconds:Number(duration.toFixed(3)),seed};
  files.push({name:"project.json",data:JSON.stringify(manifest,null,2)});
  files.push({name:"task.json",data:JSON.stringify(task,null,2)});
- files.push({name:"report.json",data:JSON.stringify({status:"rendered_pending_listening",engine:"SoundForge Drill DSP 1.1",bpm,bars,duration_seconds:Number(duration.toFixed(3)),sample_rate:sr,master_channels:2,master_bit_depth:24,peak_dbfs:Number((20*Math.log10(Math.max(1e-9,masterPeak))).toFixed(3)),true_peak_ceiling_dbfs:-1,clipping:false,normalization:"linear peak normalization; no hard clipping",listening_status:"pending_listening",notes:"Arrangement uses a repeated four-bar motif, continuous section transitions, restrained stereo reflections and -1 dBFS peak ceiling. Perceptual acceptance requires user listening."},null,2)});
+ files.push({name:"report.json",data:JSON.stringify({status:"rendered_pending_listening",engine:"SoundForge Drill DSP 1.2",bpm,bars,duration_seconds:Number(duration.toFixed(3)),sample_rate:sr,master_channels:2,master_bit_depth:24,peak_dbfs:Number((20*Math.log10(Math.max(1e-9,masterPeak))).toFixed(3)),true_peak_ceiling_dbfs:-1,clipping:false,normalization:"linear peak normalization; no hard clipping",listening_status:"pending_listening",notes:"Mandatory UK Drill canon: broken hats, phrase triplets, displaced snare, monophonic 808 slides, kick ducking, dark minor lead and vocal space. Perceptual acceptance requires user listening."},null,2)});
  return{data:zip(files),manifest,genreValidation,files:files.map(f=>f.name),duration,peak:masterPeak,masterAudio:left};
 }
 
