@@ -102,12 +102,15 @@ export function renderDrillProject(template,seed=1462026,task={}){
  // Remove sub rumble from non-bass buses; keep guitar/pad body audible.
  highpassInPlace(drums,sr,28);highpassInPlace(music,sr,125);highpassInPlace(fx,sr,180);
  // Build a restrained stereo field: centered drums/bass, short asymmetric melodic reflections.
- const delayL=Math.floor(sr*.115),delayR=Math.floor(sr*.173),left=new Float32Array(n*2);
+ const delayL=Math.floor(sr*.115),delayR=Math.floor(sr*.173),left=new Float32Array(n*2),room=new Float32Array(n);
+ const roomDelays=[.029,.037,.043,.053].map(x=>Math.floor(sr*x));
  let peak=0;
  for(let i=0;i<n;i++){
   const d=drums[i],b=bass[i],m=music[i],f=fx[i];
-  const ml=m+(i>delayL?music[i-delayL]*.105:0),mr=m+(i>delayR?music[i-delayR]*.13:0);
-  const l=d*.78+b*.74+ml*.66+f*.42,rh=d*.78+b*.74+mr*.66+f*.48;
+  const rv=m*.2+(i>roomDelays[0]?room[i-roomDelays[0]]*.27:0)+(i>roomDelays[1]?room[i-roomDelays[1]]*.21:0)+(i>roomDelays[2]?room[i-roomDelays[2]]*.16:0)+(i>roomDelays[3]?room[i-roomDelays[3]]*.12:0);
+  room[i]=rv;
+  const ml=m*.84+rv*.62+(i>delayL?music[i-delayL]*.12:0),mr=m*.84+rv*.62+(i>delayR?music[i-delayR]*.16:0);
+  const l=d*.72+b*.60+ml*.88+f*.34,rh=d*.72+b*.60+mr*.88+f*.39;
   left[i*2]=l;left[i*2+1]=rh;peak=Math.max(peak,Math.abs(l),Math.abs(rh));
  }
  // Linear peak normalization leaves a real -1 dBFS ceiling; no hard clipping or heavy tanh distortion.
