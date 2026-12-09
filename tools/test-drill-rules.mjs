@@ -59,7 +59,12 @@ assert.ok(composition.lead_events.every(e=>e.midi>=65&&e.midi<=84),"Lead notes m
 assert.ok(composition.counter_melody.independent&&composition.counter_melody.events>20,"Counter-melody must be an audible independent line");
 assert.ok(composition.counter_events.every(e=>e.midi<65),"Counter-melody must occupy its own lower register, not double the lead");
 assert.ok(composition.section_transformations.some(x=>x.name==="verse"&&x.vocal_space==="wide"),"Verse must preserve vocal space");
-assert.ok(composition.section_transformations.some(x=>x.name==="hook_b"),"Second hook must have its own development");
+assert.ok(composition.section_transformations.some(x=>x.name==="bridge"&&x.transformation==="harmonic_tension_breakdown"&&x.vocal_space==="wide"),"P0 bridge must create a distinct low-density contrast with vocal space");
+assert.ok(composition.lead_events.some(e=>e.section==="bridge"&&e.kind==="tension_note"),"Bridge must introduce a deliberate non-chord tension note");
+assert.ok(composition.lead_events.some(e=>e.section==="bridge"&&e.kind==="tension_resolution"),"Bridge tension must resolve into a chord tone");
+assert.ok(composition.section_transformations.some(x=>x.name==="hook_b"&&x.transformation==="developed_hook"),"Second hook must have its own development");
+assert.equal(template.recipe.arrangement.sections.find(s=>s.name==="verse").bars[1],15,"Verse must leave room for the four-bar bridge");
+assert.deepEqual(template.recipe.arrangement.sections.find(s=>s.name==="bridge").bars,[16,19],"Bridge must occupy a distinct four-bar section");
 assert.ok(composition.turnarounds.length>=6,"Phrase endings must lead into the next harmonic bar");
 assert.ok(composition.lead_events.some(e=>e.kind==="diatonic_passing_tone"),"P0 must use controlled minor-scale passing tones");
 assert.ok(composition.lead_events.some(e=>e.kind==="pickup"),"Phrase turnarounds must include pickups");
