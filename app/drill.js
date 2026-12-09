@@ -38,9 +38,8 @@ export function renderDrillProject(template,seed=1462026,task={}){
  const drums=new Float32Array(n),bass=new Float32Array(n),music=new Float32Array(n),fx=new Float32Array(n),p=r.dsp;
  const kick=makeKick(sr,p.kick),snare=makeSnare(sr,p.snare),hat=makeHat(sr,false,p.hat),openHat=makeHat(sr,true,p.hat),clap=makeClap(sr,p.clap),perc=makePerc(sr,p.percussion);
  const guitarNotes=r.arrangement.guitar_notes||[65,68,72,68],guitars=guitarNotes.map(note=>makeSoftElectricGuitar(sr,note,p.guitar));
- const chords=r.arrangement.pad_chords||r.arrangement.pad_chords||r.arrangement.pad_chords;
  const padChords=r.arrangement.pad_chords||r.arrangement.pad_chords||[[53,56,60],[49,53,56],[56,60,63],[51,55,58]];
- const pads=padChords.map(chord=>makePad(sr,chord,beat*2.15,p.pad));
+ const pads=padChords.map(chord=>makePad(sr,chord,beat*4.05,p.pad));
  const riser=makeRiser(sr,p.riser),crash=makeCrash(sr,p.crash),random=rng(seed);
  const t=(bar,beatNo,offset=0)=>(bar*4+beatNo+offset)*beat;
  const sectionAt=bar=>r.arrangement.sections.find(s=>bar>=s.bars[0]&&bar<=s.bars[1])?.name||"main";
