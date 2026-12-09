@@ -92,7 +92,7 @@ I. Автономное кеширование/PWA, GitHub sync и провер�
 
 ## Drill production doctrine (1.5.0) — mandatory, not advisory
 
-The Drill generator is deliberately constrained to a coherent UK/New York Drill hybrid. These are implementation invariants, not prompt suggestions:
+The Drill generator is deliberately constrained to a coherent UK Drill. These are implementation invariants, not prompt suggestions:
 - Session: 138–145 BPM, 4/4, half-time feel; current default 142 BPM.
 - Harmony: natural-minor basis; choose the key first and tune every bass note to the scale.
 - Bass: mono/one-note-at-a-time 808, controlled portamento between named pitches (not a one-shot upward pitch wobble), sustained notes with space for kick, at least two intentional pitch slides in each four-bar phrase; do not slide every note.
@@ -100,7 +100,7 @@ The Drill generator is deliberately constrained to a coherent UK/New York Drill 
 - Melody: one sparse motif (piano, strings, bell, guitar or licensed sample) in a minor scale; use silence and short phrases, avoid continuous chord/melody stacking, preserve a clear vocal lane.
 - Form: intro, main/verse, breakdown/transition, drop/hook, variation, outro. Use dropouts and returns (especially bass and drums) rather than generic risers on every transition.
 - Mix: separate sub from kick transient, keep melodic layers out of the low end, apply restrained sidechain/ducking and saturation only where it improves translation to small speakers.
-- Regional coherence: the current template uses a UK/New York hybrid pocket. Chicago patterns are a separate future template, not randomly blended into this one.
+- Regional coherence: the current template uses a UK Drill pocket. Chicago patterns are a separate future template, not randomly blended into this one.
 - Sampling: no copying article examples or commercial records. Only original synthesis or user-provided/approved samples with documented usage rights.
 
 Sources used as production references (summarized, not copied): Tracklib, “How to Make a Drill Beat From Scratch” (https://www.tracklib.com/blog/drill-beat); WavGrind, “How To Produce Drill Beats” (https://wavgrind.com/blogs/music-production/how-to-produce-drill-beats); PushMusic, “Как сделать дрилл-бит” (https://push-music.ru/blog/kak-sdelat-drill-bit); eMastered, “How to Make a Drill Beat” (https://emastered.com/blog/how-to-make-a-drill-beat).
