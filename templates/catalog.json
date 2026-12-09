@@ -835,7 +835,11 @@
           "kick_808_separation_required": true,
           "dropout_transitions_required": true,
           "glass_bell_default_forbidden": true,
-          "hat_swing_policy": "microtiming_is_sparse_and_pattern_specific_not_global_shuffle"
+          "hat_swing_policy": "microtiming_is_sparse_and_pattern_specific_not_global_shuffle",
+          "supporting_layers_required": true,
+          "dynamic_velocity_required": true,
+          "instrument_roles_min": 3,
+          "role_separation_required": true
         }
       },
       "acceptance": {
