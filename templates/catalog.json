@@ -1,5 +1,5 @@
 {
-  "catalog_version": "1.5.0",
+  "catalog_version": "1.6.0",
   "policy": "Only enabled templates may render. No implicit fallback.",
   "templates": [
     {
@@ -445,7 +445,7 @@
       "id": "drill_beat_v1",
       "status": "enabled",
       "kind": "procedural_music_group",
-      "description": "Genre-constrained UK Drill generator: 138–145 BPM half-time, minor-key motif, syncopated kick, swung triplet hats, monophonic true-glide 808, vocal-safe sparse melody and fixed section architecture.",
+      "description": "Constrained UK Drill generator with a repeating four-bar guitar motif, sustained chord crossfades, stable swung drum pocket, monophonic sliding 808, controlled stereo depth and a -1 dBFS master ceiling.",
       "operations": [
         "render_group"
       ],
@@ -511,7 +511,7 @@
               ]
             }
           ],
-          "structure": "142 BPM UK Drill, 4/4 half-time, F minor. Sparse two-note guitar phrases with gaps, syncopated kick, triplet/swing hats, half-time snare, monophonic 808 with two or more controlled glides per four bars, clear intro/verse/breakdown/hook/variation/outro, and reserved vocal space.",
+          "structure": "142 BPM UK Drill, 4/4 half-time, F minor. Repeating four-bar guitar motif over crossfaded chord changes; stable eighth-note hat pulse with restrained triplet fills; syncopated kick; half-time snare; strictly non-overlapping monophonic 808 with controlled glides; consistent section transitions and vocal space.",
           "root_notes": [
             29,
             24,
