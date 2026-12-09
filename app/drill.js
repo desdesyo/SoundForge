@@ -487,7 +487,8 @@ export function renderReferenceBeatProject(template,seed=912604,task={}){
   return out;
  };
  const expressiveElectricGuitarNote=(midi,len,level=.22,salt=0)=>{
-  const gate=Math.max(.16,len),count=Math.max(1,Math.floor(sr*(gate+(releaseVersion==="1.9"?4.8:releaseVersion==="1.9"?4.8:releaseVersion==="1.8"?6.2:releaseVersion==="1.7"?1.8:releaseVersion==="1.6"?2.2:3.4)))),out=new Float32Array(count),f=440*Math.pow(2,(midi-69)/12),rnd=rng(seed+midi*104729+salt);
+  // v1.9 keeps a low-level natural string tail while reducing inter-note buildup.
+   const gate=Math.max(.16,len),count=Math.max(1,Math.floor(sr*(gate+(releaseVersion==="1.9"?4.8:releaseVersion==="1.9"?4.8:releaseVersion==="1.8"?6.2:releaseVersion==="1.7"?1.8:releaseVersion==="1.6"?2.2:3.4)))),out=new Float32Array(count),f=440*Math.pow(2,(midi-69)/12),rnd=rng(seed+midi*104729+salt);
   let phase=0,body=0,body2=0;
   for(let i=0;i<count;i++){
    const sec=i/sr;
