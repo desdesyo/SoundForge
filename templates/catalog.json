@@ -986,7 +986,7 @@
             "sweep_hz": 105,
             "sweep_decay": 24,
             "decay": 10.5,
-            "level": 0.88,
+            "level": 0.72,
             "transient_seconds": 0.012,
             "transient_gain": 0.12
           },
@@ -1142,7 +1142,11 @@
           "vocal_space_required": true,
           "licensed_samples_only": true,
           "bass_monophonic": true,
-          "bass_glide": true
+          "bass_glide": true,
+          "sustained_pad_required": true,
+          "counter_melody_required": true,
+          "instrument_roles_min": 4,
+          "kick_not_dominant": true
         }
       },
       "acceptance": {
