@@ -1872,6 +1872,21 @@
         "url": "https://www.complex.com/music/a/joseph-jp-patterson/finesse-forever-producers-interview",
         "use": "UK drill's syncopated hats, dark 808 patterns, heavy kicks and evolving melodic palette."
       }
-    ]
+    ],
+    "development_roadmap": {
+      "document": ".internal/UK_DRILL_PRODUCTION_ROADMAP.md",
+      "policy": "mandatory_ordered_implementation",
+      "phase_order": [
+        "P0",
+        "P1",
+        "P2",
+        "P3",
+        "P4"
+      ],
+      "active_phase": "P0",
+      "later_phases_blocked_until_previous_acceptance": true,
+      "perceptual_approval_required": true,
+      "protected_reference": "Night Drive Melodic Rap v1.1"
+    }
   }
 }
