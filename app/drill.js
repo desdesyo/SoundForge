@@ -108,7 +108,7 @@ export function renderDrillProject(template,seed=1462026,task={}){
   // Harmonic bed changes once per bar and overlaps gently, avoiding abrupt empty holes.
   const padVelocity=(intro?.48:breakdown?.34:outro?.25:drop?.42:.32)*(.82+random()*.32);
   add(music,padVoice,barStart,padVelocity);
-  const chord=padChords[v],leadTones=chord.map(note=>note+12),phrase=sectionPhrases[section]||sectionPhrases.verse;
+  const chord=padChords[v],leadTones=chord.map(note=>note+12<65?note+24:note+12),phrase=sectionPhrases[section]||sectionPhrases.verse;
   const phraseVariant=(Math.floor(bar/4)+(section==="hook_b"?1:0))%4;
   if(!sparseOutro){
    // Chord-aware lead: phrase rhythm changes by section; notes are drawn from the active chord.
