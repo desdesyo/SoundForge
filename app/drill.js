@@ -270,9 +270,9 @@ function addStereoRoom(music,fx,sr,n,delayL=.105,delayR=.147){
  const left=new Float32Array(n*2),dl=Math.floor(sr*delayL),dr=Math.floor(sr*delayR),room=new Float32Array(n),d1=Math.floor(sr*.027),d2=Math.floor(sr*.041),d3=Math.floor(sr*.059);
  let peak=0;
  for(let i=0;i<n;i++){
-  const rv=music[i]*.13+(i>d1?room[i-d1]*.29:0)+(i>d2?room[i-d2]*.22:0)+(i>d3?room[i-d3]*.13:0);room[i]=rv;
-  const l=music[i]*.87+rv*.58+(i>dl?music[i-dl]*.115:0)+fx[i]*.3;
-  const rr=music[i]*.87+rv*.58+(i>dr?music[i-dr]*.145:0)+fx[i]*.34;
+  const rv=music[i]*.075+(i>d1?room[i-d1]*.22:0)+(i>d2?room[i-d2]*.16:0)+(i>d3?room[i-d3]*.1:0);room[i]=rv;
+  const l=music[i]*.96+rv*.24+(i>dl?music[i-dl]*.105:0)+fx[i]*.27;
+  const rr=music[i]*.96+rv*.24+(i>dr?music[i-dr]*.135:0)+fx[i]*.3;
   left[i*2]=l;left[i*2+1]=rr;peak=Math.max(peak,Math.abs(l),Math.abs(rr));
  }return{stereo:left,peak};
 }
@@ -334,6 +334,14 @@ export function renderSexyDrillProject(template,seed=731904,task={}){
   if((bar%4===0&&(hook||bar>=4))||bar===15||bar===23||preHook||bar===71||bar===87)add(harmony,strings[v],start,hook?.42:preHook?.36:.24);
   // Original synthesized vowel-like accents, not uncleared commercial vocal samples.
   if([7,15,23,31,47,63,71,83,87].includes(bar))add(texture,vocal[v%vocal.length],t(bar,3),hook?.62:.52);
+  if(reliefSilence){
+    // Relief keeps melody and night air; only kick and sub are removed for four bars.
+    for(let h=0;h<8;h+=2)add(drums,hat,t(bar,h*.5),.045);
+    add(afroPerc,shaker,t(bar,.5),.045);add(afroPerc,shaker,t(bar,2.5),.04);
+    add(neonHook,neonPatches[(bar-64)%8],t(bar,1.0),.78);
+    add(neonHook,neonPatches[(bar-61)%8],t(bar,3.0),.54);
+    add(cityGlow,cityGlowSource,start,.84);
+  }
   if(intro){
     add(cityGlow,cityGlowSource,start,.72);
     for(let h=0;h<8;h+=2)add(drums,hat,t(bar,h*.5),.14);
