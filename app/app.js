@@ -1,5 +1,5 @@
 import{encodeWav,technicalReport,createLiveSynth,renderFmNote,createLiveGuitarSynth,renderGuitarNote,createLiveFluteSynth,renderFluteNote}from"./engine.js";
-import{renderDrillProject}from"./drill.js?v=drill-rules-v5";
+import{renderDrillProject}from"./drill.js?v=drill-rules-v6";
 const $=id=>document.getElementById(id);
 let catalog=null,fmSynth=null,guitarSynth=null,fluteSynth=null,active=new Map(),octave=3,selectedMidi=57,lastBlobUrl=null,drillContext=null,drillSource=null,drillMasterBuffer=null,drillStartedAt=0,drillOffset=0,drillPlaying=false;
 const keys=[{n:0,k:"C",black:false},{n:1,k:"C♯",black:true},{n:2,k:"D",black:false},{n:3,k:"D♯",black:true},{n:4,k:"E",black:false},{n:5,k:"F",black:false},{n:6,k:"F♯",black:true},{n:7,k:"G",black:false},{n:8,k:"G♯",black:true},{n:9,k:"A",black:false},{n:10,k:"A♯",black:true},{n:11,k:"B",black:false},{n:12,k:"C",black:false}];
@@ -71,7 +71,7 @@ async function ensureDrillAudio(){
  const task={schema_version:"1.0",task_id:"sf-drill-preview-"+Date.now().toString(36),operation:"preview",template_id:"drill_beat_v1",seed:1462026,output:{sample_rate:48000,channels:2,subtype:"PCM_24"}};
  const result=renderDrillProject(template,task.seed,task);
  drillMasterBuffer=buildDrillBuffer(result);
- $("drillStatus").textContent="Готов к прослушиванию · 52,6 сек · 146 BPM · F minor.";
+ $("drillStatus").textContent="Готов к прослушиванию · 52,6 сек · 142 BPM · F minor.";
 }
 async function playDrill(){
  const b=$("drillPlay");
@@ -86,7 +86,7 @@ async function playDrill(){
   drillSource=drillContext.createBufferSource();drillSource.buffer=drillMasterBuffer;drillSource.connect(drillContext.destination);
   drillStartedAt=drillContext.currentTime;drillPlaying=true;b.textContent="Ⅱ Пауза";
   drillSource.onended=()=>{if(drillPlaying){drillPlaying=false;drillOffset=0;drillSource=null;b.textContent="▶ Прослушать";state("Готов · Dark Drill")}};
-  drillSource.start(0,drillOffset);state("Играет · Dark Drill 146 BPM");
+  drillSource.start(0,drillOffset);state("Играет · Dark Drill 142 BPM");
  }catch(e){$("drillStatus").textContent="Не удалось воспроизвести: "+e.message;state("Ошибка воспроизведения")}
  finally{b.disabled=false;if(!drillPlaying&&b.textContent==="Готовлю…")b.textContent="▶ Прослушать"}
 }
@@ -99,11 +99,11 @@ async function exportDrill(){
  try{
   releaseAll();await new Promise(resolve=>setTimeout(resolve,60));
   const template=catalog.templates.find(t=>t.id==="drill_beat_v1"&&t.status==="enabled");if(!template)throw Error("Шаблон Drill не активирован в каталоге");
-  const task={schema_version:"1.0",task_id:"sf-drill-146-"+Date.now().toString(36),operation:"render_group",template_id:"drill_beat_v1",description:"Original dark atmospheric Drill beat, 146 BPM, F minor, punchy 808, syncopated drums, dark melodic texture and transitions; export master, stems and individual synthesized source sounds.",seed:1462026,environment:"none",playback:"sequence",output:{sample_rate:48000,channels:2,subtype:"PCM_24"}};
+  const task={schema_version:"1.0",task_id:"sf-drill-142-"+Date.now().toString(36),operation:"render_group",template_id:"drill_beat_v1",description:"Original dark atmospheric Drill beat, 142 BPM, F minor, punchy 808, syncopated drums, dark melodic texture and transitions; export master, stems and individual synthesized source sounds.",seed:1462026,environment:"none",playback:"sequence",output:{sample_rate:48000,channels:2,subtype:"PCM_24"}};
   const result=renderDrillProject(template,task.seed,task);
   if(!drillMasterBuffer){if(!drillContext){const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)throw Error("Браузер не поддерживает Web Audio");drillContext=new Ctx({sampleRate:48000})}drillMasterBuffer=buildDrillBuffer(result)}
-  const zipBlob=new Blob([result.data],{type:"application/zip"}),url=URL.createObjectURL(zipBlob),a=document.createElement("a");a.href=url;a.download="SoundForge_Dark_Drill_146BPM.zip";a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
-  status.textContent="Готово: "+result.manifest.duration_seconds+" сек · 146 BPM · "+result.files.length+" файлов в ZIP (мастер, 4 stems, 14 отдельных звуков, проект и отчёт). 48 кГц / 24-bit. Прослушивание ещё не подтверждено.";
+  const zipBlob=new Blob([result.data],{type:"application/zip"}),url=URL.createObjectURL(zipBlob),a=document.createElement("a");a.href=url;a.download="SoundForge_Drill_142BPM.zip";a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  status.textContent="Готово: "+result.manifest.duration_seconds+" сек · 142 BPM · "+result.files.length+" файлов в ZIP (мастер, 4 stems, 14 отдельных звуков, проект и отчёт). 48 кГц / 24-bit. Прослушивание ещё не подтверждено.";
   $("drillStatus").textContent="Бит готов · можно прослушать или скачать ZIP · "+result.manifest.duration_seconds+" сек.";
   state("Drill-проект создан локально");
  }catch(e){status.textContent="Ошибка генерации: "+e.message;state("Ошибка экспорта Drill")}
