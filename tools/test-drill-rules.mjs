@@ -60,6 +60,8 @@ for(const mutate of [
 const sexy=mod.renderSexyDrillProject(sexyTemplate,731904,{operation:"test"});
 assert.equal(sexy.genreValidation.valid,true);
 assert.equal(sexy.manifest.project,"SoundForge · Sexy Drill / Night Afro Drill");
+assert.equal(sexy.manifest.production_profile,"soulful_cinematic_rap_hybrid_v1");
+assert.ok(sexy.manifest.production_axes.includes("soulful piano harmony")&&sexy.manifest.production_axes.includes("retro analog synth motion"));
 assert.equal(sexy.manifest.jersey_club_switch,true);
 assert.equal(sexy.manifest.bass.monophonic,true);
 assert.equal(sexy.manifest.bass.warm,true);
