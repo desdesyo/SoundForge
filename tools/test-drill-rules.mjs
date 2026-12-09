@@ -169,6 +169,16 @@ assert.equal(analogPreview.data,null,"v1.2 preview must not allocate an export a
 const expressivePreview=mod.renderReferenceBeatProject(referenceTemplate,912604,{operation:"preview",instrument_variant:"expressive_electric_guitar"});
 const guitarV15=mod.renderReferenceBeatProject(referenceTemplate,912604,{operation:"preview",instrument_variant:"expressive_electric_guitar",release_version:"1.5"});
 const guitarV16=mod.renderReferenceBeatProject(referenceTemplate,912604,{operation:"preview",instrument_variant:"expressive_electric_guitar",release_version:"1.6"});
+const guitarV17=mod.renderReferenceBeatProject(referenceTemplate,912604,{operation:"preview",instrument_variant:"expressive_electric_guitar",release_version:"1.7"});
+assert.equal(guitarV17.manifest.version,"1.7");
+assert.equal(guitarV17.metrics.guitar_note_release_seconds,1.8);
+assert.equal(guitarV17.metrics.guitar_reverb_seconds,1.8);
+assert.ok(guitarV17.metrics.guitar_hook_contour.includes("3-1-2")&&guitarV17.metrics.guitar_hook_contour.includes("3-2-1"));
+assert.equal(guitarV17.metrics.intro_lead_notes,1,"v1.7 intro should contain only one late guitar pickup");
+assert.ok(guitarV17.metrics.lead_notes>30&&guitarV17.metrics.lead_notes<120,"v1.7 should keep guitar varied but not overactive");
+assert.ok(guitarV17.manifest.mix.includes("no tail tremolo"));
+assert.ok(guitarV17.masterAudio.every(Number.isFinite),"v1.7 master must contain finite samples");
+assert.ok(guitarV17.peak>0.1&&guitarV17.peak<=0.892,"v1.7 master must retain -1 dBFS peak ceiling");
 assert.equal(guitarV16.manifest.version,"1.6");
 assert.equal(guitarV16.metrics.guitar_note_release_seconds,1.6);
 assert.equal(guitarV16.metrics.guitar_reverb_seconds,2.25);
