@@ -52,6 +52,8 @@ assert.equal(sexy.manifest.project,"SoundForge · Sexy Drill / R&B Drill");
 assert.equal(sexy.manifest.jersey_club_switch,true);
 assert.equal(sexy.manifest.bass.monophonic,true);
 assert.equal(sexy.manifest.bass.warm,true);
+console.log("Sexy Drill mix metrics:",JSON.stringify(sexy.mixMetrics));
+assert.ok(sexy.mixMetrics.bass_to_lead_db<0,"808 RMS must not dominate the lead instrument bus");
 assert.ok(sexy.peak>0.1&&sexy.peak<=0.892,"Sexy Drill master must retain -1 dBFS ceiling");
 assert.ok(sexy.masterAudio.every(Number.isFinite),"Sexy Drill master must not contain NaN/Infinity");
 assert.equal(sexy.masterAudio.length%2,0,"Sexy Drill master must be stereo interleaved");
