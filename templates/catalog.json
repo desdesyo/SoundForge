@@ -803,7 +803,7 @@
         "bpm": 142,
         "bars": 96,
         "meter": "4/4",
-        "key": "F minor",
+        "key": "C# minor",
         "sample_rate": 48000,
         "master_channels": 2,
         "master_bit_depth": 24,
