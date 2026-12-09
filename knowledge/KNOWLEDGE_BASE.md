@@ -223,3 +223,8 @@ Diagnosis and mandatory reusable rules:
 ## Sexy Drill v9 renderer changes — implementation pending listening
 
 Implemented in the dedicated renderer and regression suite: alternating 8-bar lead phrase contours and rhythmic placements; additional passing-note answers; section-aware 1/16/triplet hat-roll patterns; longer exposed mono 808 glides with a gap after the root; alternate upper pad voicings; high/low-pass role separation for chord bed, lead and pad; updated mix gain staging. Catalog validator now requires phrase variation, hat-roll density and spectral role separation. Player cache and duration metadata were corrected to read the actual 96-bar render. Automated technical tests must pass before publication. This is not perceptual acceptance: user listening remains required.
+
+
+### Sexy Drill v10/v11 atmosphere pass — implementation evidence pending
+
+The renderer now includes a separately synthesized, slowly swelling high-frequency night-air bed with detuned harmonic shimmer, section-level long entrances, dedicated `night_atmosphere.wav` stem and `sounds/night_air.wav` source export. Its bus is filtered separately, lightly ducked by the kick, included in the master and measured as `night_atmosphere_rms`. The acceptance test requires audible energy and the dedicated stem. This is an additional evolving background layer, not a claim of subjective success. GitHub Actions and Pages deployment have not yet been verified for this revision; listening status remains pending.
