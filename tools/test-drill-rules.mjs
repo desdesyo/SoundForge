@@ -41,7 +41,9 @@ assert.equal(sexyValidation.tempo,142);
 assert.equal(sexyValidation.bars,32);
 assert.throws(()=>mod.validateSexyDrillTemplate(template),"UK Drill template must not pass Sexy Drill validation");
 for(const mutate of [
- t=>{t.recipe.genre_rules.warm_rnb_palette=false},\n t=>{t.recipe.genre_rules.sustained_pad_required=false},\n t=>{t.recipe.genre_rules.counter_melody_required=false},
+ t=>{t.recipe.genre_rules.warm_rnb_palette=false},
+ t=>{t.recipe.genre_rules.sustained_pad_required=false},
+ t=>{t.recipe.genre_rules.counter_melody_required=false},
  t=>{t.recipe.genre_rules.jersey_switch_required=false},
  t=>{t.recipe.dsp.bass.monophonic=false},
  t=>{t.recipe.arrangement.sections=t.recipe.arrangement.sections.filter(s=>s.name!=="hook")}
@@ -53,7 +55,11 @@ assert.equal(sexy.manifest.jersey_club_switch,true);
 assert.equal(sexy.manifest.bass.monophonic,true);
 assert.equal(sexy.manifest.bass.warm,true);
 console.log("Sexy Drill mix metrics:",JSON.stringify(sexy.mixMetrics));
-assert.ok(sexy.mixMetrics.bass_to_lead_db<0,"808 RMS must not dominate the lead instrument bus");\nassert.ok(sexy.mixMetrics.pad_rms>0.0005,"sustained synth pad must be audibly present");\nassert.ok(sexy.mixMetrics.lead_rms>0.0005,"lead instrument bus must be audibly present");\nassert.ok(sexy.mixMetrics.kick_to_music_db<8,"kick must not dominate the melodic music bus");\nassert.ok(sexy.files.includes("stems/warm_synth_pad.wav"),"dedicated sustained pad stem required");
+assert.ok(sexy.mixMetrics.bass_to_lead_db<0,"808 RMS must not dominate the lead instrument bus");
+assert.ok(sexy.mixMetrics.pad_rms>0.0005,"sustained synth pad must be audibly present");
+assert.ok(sexy.mixMetrics.lead_rms>0.0005,"lead instrument bus must be audibly present");
+assert.ok(sexy.mixMetrics.kick_to_music_db<8,"kick must not dominate the melodic music bus");
+assert.ok(sexy.files.includes("stems/warm_synth_pad.wav"),"dedicated sustained pad stem required");
 assert.ok(sexy.peak>0.1&&sexy.peak<=0.892,"Sexy Drill master must retain -1 dBFS ceiling");
 assert.ok(sexy.masterAudio.every(Number.isFinite),"Sexy Drill master must not contain NaN/Infinity");
 assert.equal(sexy.masterAudio.length%2,0,"Sexy Drill master must be stereo interleaved");
