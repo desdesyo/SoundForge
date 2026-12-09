@@ -65,7 +65,7 @@ assert.ok(sexy.manifest.bass.slide_events>=48,"Sexy Drill must contain at least 
 assert.ok(sexy.manifest.afro_percussion.includes("conga")&&sexy.manifest.afro_percussion.includes("shekere"),"Afro percussion stack required");
 assert.ok(sexy.manifest.flow_variation,"section-to-section flow variation required");
 console.log("Sexy Drill mix metrics:",JSON.stringify(sexy.mixMetrics));
-assert.ok(sexy.mixMetrics.bass_to_lead_db<0,"808 RMS must not dominate the lead instrument bus");
+assert.ok(sexy.mixMetrics.bass_to_lead_db<0&&sexy.mixMetrics.bass_to_lead_db>-13,"808 must be audible but must not dominate the lead instrument bus");
 assert.ok(sexy.mixMetrics.pad_rms>0.0005,"sustained synth pad must be audibly present");
 assert.ok(sexy.mixMetrics.afro_percussion_rms>0.0005,"Afro percussion bus must be audibly present");
 assert.ok(sexy.mixMetrics.bass_slide_events>=48,"audible bass slides must be rendered");
