@@ -36,7 +36,7 @@ export function renderDrillProject(template,seed=1462026,task={}){
  validateDrillTemplate(template);
  const r=template.recipe,sr=r.sample_rate,bpm=r.bpm,beat=60/bpm,bars=r.bars,duration=bars*4*beat,n=Math.ceil(duration*sr);
  const drums=new Float32Array(n),bass=new Float32Array(n),music=new Float32Array(n),fx=new Float32Array(n),p=r.dsp;
- const kick=makeKick(sr,p.kick),snare=makeSnare(sr,p.snare),hat=makeHat(sr,false,p.hat),openHat=makeHat(sr,true,p.hat),clap=makeClap(sr,p.clap),perc=makePerc(sr,p.percussion),riser=makeRiser(sr,p.riser),crash=makeCrash(sr,p.crash);
+ const kick=makeKick(sr,p.kick),snare=makeSnare(sr,p.snare),hat=makeHat(sr,false,p.hat),openHat=makeHat(sr,true,p.hat),clap=makeClap(sr,p.clap),perc=makePerc(sr,p.percussion);
  const guitarNotes=r.arrangement.guitar_notes||[65,68,72,68],guitars=guitarNotes.map(note=>makeSoftElectricGuitar(sr,note,p.guitar));
  const padChords=r.arrangement.pad_chords||r.arrangement.pad_chords||[[53,56,60],[49,53,56],[56,60,63],[51,55,58]];
  const pads=padChords.map(chord=>makePad(sr,chord,beat*5.4,p.pad));
@@ -182,7 +182,7 @@ function addStereoRoom(music,fx,sr,n,delayL=.105,delayR=.147){
 export function renderSexyDrillProject(template,seed=731904,task={}){
  const validation=validateSexyDrillTemplate(template),r=template.recipe,sr=r.sample_rate,bpm=r.bpm,beat=60/bpm,bars=r.bars,duration=bars*4*beat,n=Math.ceil(duration*sr),p=r.dsp;
  const drums=new Float32Array(n),bass=new Float32Array(n),harmony=new Float32Array(n),lead=new Float32Array(n),texture=new Float32Array(n),fx=new Float32Array(n),random=rng(seed);
- const kick=makeKick(sr,p.kick),snare=makeSnare(sr,p.snare),hat=makeHat(sr,false,p.hat),openHat=makeHat(sr,true,p.hat),clap=makeClap(sr,p.clap),perc=makePerc(sr,p.percussion);
+ const kick=makeKick(sr,p.kick),snare=makeSnare(sr,p.snare),hat=makeHat(sr,false,p.hat),openHat=makeHat(sr,true,p.hat),clap=makeClap(sr,p.clap),perc=makePerc(sr,p.percussion),riser=makeRiser(sr,p.riser),crash=makeCrash(sr,p.crash);
  const guitarNotes=r.arrangement.guitar_notes, guitar=guitarNotes.map(m=>makeSoftElectricGuitar(sr,m,p.guitar));
  const chords=r.arrangement.chords,roots=r.arrangement.root_notes,sections=r.arrangement.sections;
  const chordPatches=chords.map(ch=>ch.map(m=>makeRhodes(sr,m,beat*5.1,p.rhodes,.62)));
