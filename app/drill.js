@@ -179,7 +179,7 @@ function makeAfroShaker(sr,duration=.12,level=.3,seed=71,brightness=.48){
  for(let i=0;i<n;i++){
   const t=i/sr,w=r(),hp=w-lp;lp+=brightness*(w-lp);
   const env=Math.pow(Math.max(0,1-t/duration),2.7);
-  const rattle=(i%Math.max(1,Math.floor(sr*.003))<Math.floor(sr*.0007))?.22:0;
+  const rattle=(i%Math.max(1,Math.floor(sr*.003))<Math.floor(sr*.0007))?0.22:0;
   a[i]=(hp*.82+lp*.12+rattle*w)*env*level;
  }
  return a;
@@ -227,10 +227,10 @@ export function renderSexyDrillProject(template,seed=731904,task={}){
  const validation=validateSexyDrillTemplate(template),r=template.recipe,sr=r.sample_rate,bpm=r.bpm,beat=60/bpm,bars=r.bars,duration=bars*4*beat,n=Math.ceil(duration*sr),p=r.dsp;
  const drums=new Float32Array(n),afroPerc=new Float32Array(n),bass=new Float32Array(n),harmony=new Float32Array(n),lead=new Float32Array(n),pad=new Float32Array(n),texture=new Float32Array(n),fx=new Float32Array(n),kickBus=new Float32Array(n),random=rng(seed);
  const kick=makeKick(sr,p.kick),snare=makeSnare(sr,p.snare),hat=makeHat(sr,false,p.hat),openHat=makeHat(sr,true,p.hat),clap=makeClap(sr,p.clap),perc=makePerc(sr,p.percussion),riser=makeRiser(sr,p.riser),crash=makeCrash(sr,p.crash);
+ const chords=r.arrangement.chords,roots=r.arrangement.root_notes,sections=r.arrangement.sections;
  const guitarNotes=r.arrangement.guitar_notes, guitar=guitarNotes.map((m,i)=>makeNightGuitar(sr,m,p.guitar.duration*1.45,p.guitar,seed+i*17));
  const guitarChords=chords.map((ch,ci)=>ch.map((m,i)=>makeNightGuitar(sr,m+12,p.guitar.duration*1.35,p.guitar,seed+ci*101+i*13)));
  const shaker=makeAfroShaker(sr,.105,.34,seed+31,.52),shekere=makeAfroShaker(sr,.145,.27,seed+37,.34),conga=makeAfroHandDrum(sr,57,.24,.34,seed+41),bongo=makeAfroHandDrum(sr,69,.17,.27,seed+43),woodblock=makeAfroHandDrum(sr,78,.105,.2,seed+47);
- const chords=r.arrangement.chords,roots=r.arrangement.root_notes,sections=r.arrangement.sections;
  const chordPatches=chords.map(ch=>ch.map(m=>makeRhodes(sr,m,beat*5.1,p.rhodes,.62)));
  const padPatches=chords.map(ch=>makeWarmPad(sr,[...ch.map(m=>m+12),ch[0]+26],beat*4.35,.17));
  const strings=r.arrangement.string_notes.map(m=>makeWarmString(sr,m,beat*4.5,p.strings));
@@ -240,7 +240,7 @@ export function renderSexyDrillProject(template,seed=731904,task={}){
  const leadMap=[[0,2,1],[1,2,0],[2,1,0],[1,0,2]];let slideEvents=0;
  for(let bar=0;bar<bars;bar++){
   const section=sectionAt(bar),v=bar%4,start=t(bar,0),intro=section==="intro",verse=section==="verse"||section==="verse_2",verse2=section==="verse_2",preHook=section==="pre_hook",breakdown=section==="breakdown",hook=section==="hook",jersey=section==="jersey_switch",outro=section==="outro";
-  const sparse=outro&&bar>=30;
+  const sparse=outro&&bar>=90;
   // Warm four-chord R&B bed with overlapping tails, voiced above the sub range.
   for(const note of chordPatches[v])add(harmony,note,start,intro?.45:breakdown?.56:outro?.34:hook?.57:.48);
   // Sustained warm synth bed: gives the harmony a continuous body beyond the percussive Rhodes.
@@ -319,7 +319,7 @@ export function renderSexyDrillProject(template,seed=731904,task={}){
  for(let i=0;i<n;i++){const l=stereo[i*2]+drums[i]+afroPerc[i]+bass[i],rr=stereo[i*2+1]+drums[i]+afroPerc[i]+bass[i],peak=Math.max(Math.abs(l),Math.abs(rr));detector=peak>detector?compAttack*detector+(1-compAttack)*peak:compRelease*detector+(1-compRelease)*peak;const over=Math.max(1,detector/.58),reduction=Math.pow(over,-.58);stereo[i*2]=Math.tanh(l*reduction*1.04)/Math.tanh(1.04);stereo[i*2+1]=Math.tanh(rr*reduction*1.04)/Math.tanh(1.04);mixPeak=Math.max(mixPeak,Math.abs(stereo[i*2]),Math.abs(stereo[i*2+1]))}
  const gain=.891/Math.max(.000001,mixPeak);
  for(let i=0;i<stereo.length;i++)stereo[i]*=gain;
- for(const a of [drums,bass,harmony,lead,pad,texture,fx])for(let i=0;i<a.length;i++)a[i]*=gain;
+ for(const a of [drums,afroPerc,bass,harmony,lead,pad,texture,fx])for(let i=0;i<a.length;i++)a[i]*=gain;
  let masterPeak=0;for(let i=0;i<stereo.length;i++)masterPeak=Math.max(masterPeak,Math.abs(stereo[i]));
  const rms=a=>Math.sqrt(a.reduce((sum,x)=>sum+x*x,0)/Math.max(1,a.length));
  const mixMetrics={drums_rms:Number(rms(drums).toFixed(6)),afro_percussion_rms:Number(rms(afroPerc).toFixed(6)),kick_rms:Number(rms(kickBus).toFixed(6)),bass_rms:Number(rms(bass).toFixed(6)),harmony_rms:Number(rms(harmony).toFixed(6)),lead_rms:Number(rms(lead).toFixed(6)),pad_rms:Number(rms(pad).toFixed(6)),bass_to_lead_db:Number((20*Math.log10(Math.max(1e-9,rms(bass))/Math.max(1e-9,rms(lead)))).toFixed(2)),kick_to_music_db:Number((20*Math.log10(Math.max(1e-9,rms(kickBus))/Math.max(1e-9,rms(music)))).toFixed(2)),master_rms:Number(rms(stereo).toFixed(6)),master_peak:Number(masterPeak.toFixed(6)),bass_slide_events:slideEvents};
