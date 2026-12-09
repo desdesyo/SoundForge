@@ -174,6 +174,8 @@ assert.ok(guitarV15.manifest.lead_instrument.includes("long natural release"));
 assert.equal(guitarV15.metrics.guitar_note_release_seconds,3.4);
 assert.equal(guitarV15.metrics.guitar_reverb_seconds,3.6);
 assert.equal(guitarV15.metrics.guitar_phrase_patterns,4);
+assert.equal(guitarV15.manifest.tail_seconds,4.2,"v1.5 export must include the complete reverb tail after the arrangement");
+assert.ok(guitarV15.manifest.rendered_duration_seconds>guitarV15.manifest.duration_seconds,"v1.5 render must not cut off the final guitar release");
 assert.ok(guitarV15.metrics.lead_notes>100,"v1.5 must use a developed multi-note guitar phrase, not one note per bar");
 assert.ok(guitarV15.metrics.lead_rms>guitarV15.metrics.harmony_rms,"v1.5 guitar must remain foreground over background piano");
 assert.ok(guitarV15.masterAudio.every(Number.isFinite),"v1.5 master must contain finite samples");
