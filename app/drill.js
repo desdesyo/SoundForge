@@ -6,7 +6,7 @@ function makeSnare(sr,p){const n=Math.floor(sr*p.duration),a=new Float32Array(n)
 function makeHat(sr,open=false,p){const q=open?p.open:p.closed,n=Math.floor(sr*q.duration),a=new Float32Array(n),r=rng(open?44:33);let lp=0;for(let i=0;i<n;i++){const t=i/sr,w=r(),hp=w-lp;lp+=q.lowpass*(w-lp);const metallic=(osc(q.metallic_hz[0],t)+osc(q.metallic_hz[1],t)+osc(q.metallic_hz[2],t))*q.metallic_gain;a[i]=(hp*q.noise_gain+metallic)*Math.exp(-t*q.decay)*q.level}return a}
 function makeClap(sr,p){const n=Math.floor(sr*p.duration),a=new Float32Array(n),r=rng(55);let lp=0;for(let i=0;i<n;i++){const t=i/sr,w=r(),hp=w-lp;lp+=p.lowpass*(w-lp);const burst=p.bursts.reduce((v,d)=>v+(t>=d?Math.exp(-(t-d)*p.decay):0),0);a[i]=hp*p.level*burst}return a}
 function makePerc(sr,p){const n=Math.floor(sr*p.duration),a=new Float32Array(n);let ph=0;for(let i=0;i<n;i++){const t=i/sr,f=p.start_hz-p.sweep_hz*Math.min(1,t/p.duration);ph+=2*Math.PI*f/sr;a[i]=Math.sin(ph)*Math.exp(-t*p.decay)*p.level}return a}
-function make808(sr,root=29,duration=1.35,p){const n=Math.floor(sr*duration),a=new Float32Array(n),f0=440*Math.pow(2,(root-69)/12);let ph=0;for(let i=0;i<n;i++){const t=i/sr,slide=Math.max(0,1-t/p.slide_seconds),f=f0*(1+p.slide_semitone_ratio*slide),env=Math.min(1,t/p.attack_seconds)*Math.exp(-t*p.decay);ph+=2*Math.PI*f/sr;const s=Math.sin(ph)+p.harmonic2*Math.sin(ph*2);a[i]=Math.tanh(s*p.drive)*env*p.level}return a}
+function make808(sr,root=29,duration=1.35,p,targetMidi=null){const n=Math.floor(sr*duration),a=new Float32Array(n),f0=440*Math.pow(2,(root-69)/12),f1=targetMidi==null?f0:440*Math.pow(2,(targetMidi-69)/12),glideStart=Math.max(0,duration-p.slide_seconds);let ph=0;for(let i=0;i<n;i++){const t=i/sr,u=targetMidi==null?0:clamp((t-glideStart)/p.slide_seconds,0,1),f=f0*Math.pow(f1/f0,u),env=Math.min(1,t/p.attack_seconds)*Math.exp(-t*p.decay);ph+=2*Math.PI*f/sr;const s=Math.sin(ph)+p.harmonic2*Math.sin(ph*2);a[i]=Math.tanh(s*p.drive)*env*p.level}return a}
 function makePluck(sr,midi=68,p){const n=Math.floor(sr*p.duration),a=new Float32Array(n),f=440*Math.pow(2,(midi-69)/12);for(let i=0;i<n;i++){const t=i/sr,e=Math.exp(-t*p.decay);a[i]=(osc(f,t)+p.harmonic2*osc(f*2.01,t)+p.harmonic3*osc(f*3,t))*e*p.level}return a}
 
 function makeSoftElectricGuitar(sr,midi=65,p){const n=Math.floor(sr*p.duration),a=new Float32Array(n),f=440*Math.pow(2,(midi-69)/12),r=rng(midi*97+13);let lp=0;for(let i=0;i<n;i++){const t=i/sr,env=(1-Math.exp(-t*95))*Math.exp(-t*p.decay),vibrato=1+0.0015*Math.sin(2*Math.PI*4.2*t),phase=2*Math.PI*f*vibrato*t;const body=osc(f,t)+p.harmonic2*osc(f*2.01,t+0.0004)+p.harmonic3*osc(f*3.98,t)+0.045*osc(f*6.02,t);const pick=i<sr*0.012?r()*Math.exp(-t*240)*0.12:0;const raw=body*env+pick;lp+=p.lowpass*(raw-lp);a[i]=Math.tanh(lp*p.drive)*p.level}return a}
@@ -19,10 +19,23 @@ function encodeWav(data,sr=48000,channels=1,bits=24){const frames=data.length/ch
 function concat(parts){const n=parts.reduce((s,p)=>s+p.length,0),out=new Uint8Array(n);let o=0;for(const p of parts){out.set(p,o);o+=p.length}return out}
 function encodeText(s){const out=[];for(const ch of s){const c=ch.codePointAt(0);if(c<128)out.push(c);else if(c<2048)out.push(192|(c>>6),128|(c&63));else if(c<65536)out.push(224|(c>>12),128|((c>>6)&63),128|(c&63));else out.push(240|(c>>18),128|((c>>12)&63),128|((c>>6)&63),128|(c&63))}return Uint8Array.from(out)}
 function zip(files){const enc={encode:encodeText},locals=[],centrals=[];let offset=0;const crcTable=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();const crc=a=>{let c=0xffffffff;for(const x of a)c=crcTable[(c^x)&255]^(c>>>8);return(c^0xffffffff)>>>0};for(const file of files){const name=enc.encode(file.name),data=file.data instanceof Uint8Array?file.data:enc.encode(file.data),sum=crc(data),h=new Uint8Array(30+name.length),v=new DataView(h.buffer);v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint32(14,sum,true);v.setUint32(18,data.length,true);v.setUint32(22,data.length,true);v.setUint16(26,name.length,true);h.set(name,30);locals.push(h,data);const c=new Uint8Array(46+name.length),d=new DataView(c.buffer);d.setUint32(0,0x02014b50,true);d.setUint16(4,20,true);d.setUint16(6,20,true);d.setUint32(16,sum,true);d.setUint32(20,data.length,true);d.setUint32(24,data.length,true);d.setUint16(28,name.length,true);d.setUint32(42,offset,true);c.set(name,46);centrals.push(c);offset+=h.length+data.length}const central=concat(centrals),local=concat(locals),end=new Uint8Array(22),v=new DataView(end.buffer);v.setUint32(0,0x06054b50,true);v.setUint16(8,files.length,true);v.setUint16(10,files.length,true);v.setUint32(12,central.length,true);v.setUint32(16,local.length,true);return concat([local,central,end])}
+export function validateDrillTemplate(template){
+ const r=template?.recipe, a=r?.arrangement, g=r?.genre_rules, b=r?.dsp?.bass;
+ const required=["intro","main","breakdown","drop","variation","outro"];
+ if(template?.id!=="drill_beat_v1"||template.status!=="enabled")throw Error("Drill: разрешён только активный шаблон drill_beat_v1");
+ if(!r||r.bpm<138||r.bpm>145||r.meter!=="4/4"||r.bars!==32||!String(r.key).toLowerCase().includes("minor"))throw Error("Drill: нарушены обязательные параметры темпа, размера, тональности или длины");
+ if(!g||g.style!=="uk_new_york_drill"||g.half_time!==true||g.tempo_min!==138||g.tempo_max!==145||g.bass_monophonic!==true||g.bass_glide!==true||g.bass_slides_per_4_bars_min<2||g.hat_grid!=="triplet_swing"||g.vocal_space_required!==true)throw Error("Drill: не выполнены обязательные жанровые правила");
+ if(a?.snare_beat!==2||!Array.isArray(a.kick_patterns)||a.kick_patterns.length<4||!Array.isArray(a.sections)||required.some(name=>!a.sections.some(s=>s.name===name)))throw Error("Drill: отсутствует обязательная half-time ритмика или структура секций");
+ if(!b||b.glide_enabled!==true||b.monophonic!==true||b.slide_seconds<0.12)throw Error("Drill: 808 должен быть монофоническим и иметь настоящий glide");
+ const minor=[0,2,3,5,7,8,10],roots=a.root_notes||[];
+ if(roots.length<4||roots.some(n=>!minor.includes(((n%12)+12)%12)))throw Error("Drill: басовая линия выходит за пределы минорной гаммы");
+ return {valid:true,style:g.style,tempo:r.bpm,key:r.key,bars:r.bars,required_sections:required};
+}
 export function renderDrillProject(template,seed=1462026,task={}){
+ validateDrillTemplate(template);
  const r=template.recipe,sr=r.sample_rate,bpm=r.bpm,beat=60/bpm,bars=r.bars,duration=bars*4*beat,n=Math.ceil(duration*sr),drums=new Float32Array(n),bass=new Float32Array(n),music=new Float32Array(n),fx=new Float32Array(n),p=r.dsp;
  const kick=makeKick(sr,p.kick),snare=makeSnare(sr,p.snare),hat=makeHat(sr,false,p.hat),openHat=makeHat(sr,true,p.hat),clap=makeClap(sr,p.clap),perc=makePerc(sr,p.percussion),pluck=makePluck(sr,68,p.pluck),guitarNotes=r.arrangement.guitar_notes||[65,68,72,75,72,68,67,65],guitars=guitarNotes.map(note=>makeSoftElectricGuitar(sr,note,p.guitar)),pads=r.arrangement.pad_chords||[[53,56,60],[49,53,56],[56,60,63],[51,55,58]],padVoices=pads.map(chord=>makePad(sr,chord,p.pad_chord_seconds,p.pad)),riser=makeRiser(sr,p.riser),crash=makeCrash(sr,p.crash);
- const roots=r.arrangement.root_notes,kickPatterns=r.arrangement.kick_patterns,random=rng(seed),guitarPattern=[[0,0.75,1.5,2.5,3.25],[0,1,1.75,2.5,3.5],[0,0.75,2,2.75,3.5],[0,1.25,2,3,3.5]];
+ const roots=r.arrangement.root_notes,kickPatterns=r.arrangement.kick_patterns,random=rng(seed),guitarPattern=[[0,2.5],[0.75,3],[0,2],[1,3]];
  const t=(bar,beatNo,offset=0)=>(bar*4+beatNo+offset)*beat;
  const full=(bar)=>bar>=4&&bar<12||bar>=16&&bar<28;
  for(let bar=0;bar<bars;bar++){
@@ -37,15 +50,15 @@ export function renderDrillProject(template,seed=1462026,task={}){
   for(const k of kicks)add(drums,kick,t(bar,k),dropBoost*(.9+(random()*.06)));
   add(drums,snare,t(bar,r.arrangement.snare_beat),.78);if(variation===3)add(drums,clap,t(bar,2),.45);
   if(variation===1||variation===3)add(drums,snare,t(bar,3.75),.19);
-  for(let h=0;h<8;h++){const chance=r.arrangement.hat_probability[h%2];if(random()<chance)add(drums,hat,t(bar,h*.5),.32+(random()*.1))}
+  const tripletGrid=[0,.333,.667,1,1.333,1.667,2,2.333,2.667,3,3.333,3.667];for(let h=0;h<tripletGrid.length;h++){const chance=r.arrangement.hat_probability[h%2],accent=h%3===0,velocity=accent?.38:.22+random()*.14,swing=(h%3===2?beat*.035:0);if(random()<chance)add(drums,hat,t(bar,tripletGrid[h])+swing,velocity)}
   // Controlled 16th-note hat rolls at the end of selected bars.
   if(variation===3||bar%8===7){for(const step of [3.5,3.625,3.75,3.875])add(drums,hat,t(bar,step),.22)}
   if(variation===2){for(let h=6;h<8;h++)add(drums,hat,t(bar,h*.5),.3)}
   if(bar%2===1)add(drums,openHat,t(bar,1.5),.35);
   if(variation===3)add(drums,perc,t(bar,3.5),.48);
-  const root=roots[(bar-4)%roots.length],bassNote=make808(sr,root,p.bass.duration,p.bass);add(bass,bassNote,t(bar,0),1.18);
-  if(variation===1||variation===3){add(bass,make808(sr,roots[(bar-3)%roots.length],p.bass.fill_duration,p.bass),t(bar,1.75),.88);add(bass,make808(sr,root,p.bass.fill_duration,p.bass),t(bar,3.25),.68)}
-  else if(variation===2)add(bass,make808(sr,roots[(bar-3)%roots.length],p.bass.fill_duration,p.bass),t(bar,2.75),.72);
+  const root=roots[(bar-4)%roots.length],nextRoot=roots[(bar-3)%roots.length],hasSlide=(bar%4===1||bar%4===3),baseDuration=Math.min(p.bass.duration,beat*1.65),bassNote=make808(sr,root,baseDuration,p.bass,hasSlide?root+(nextRoot-root||3):null);add(bass,bassNote,t(bar,0),1.12);
+  if(variation===1||variation===3){add(bass,make808(sr,nextRoot,Math.min(p.bass.fill_duration,beat*.72),p.bass),t(bar,1.75),.76);add(bass,make808(sr,root,Math.min(p.bass.fill_duration,beat*.58),p.bass),t(bar,3.25),.58)}
+  else if(variation===2)add(bass,make808(sr,nextRoot,Math.min(p.bass.fill_duration,beat*.68),p.bass),t(bar,2.75),.66);
   const phrase=guitarPattern[variation];for(let j=0;j<phrase.length;j++){const note=guitars[(bar+j)%guitars.length];addEcho(music,note,t(bar,phrase[j]),j===0?.78:.48)}
   if(bar%2===0)add(music,pad,t(bar,0),.48);
   if(bar===4||bar===16||bar===24)add(fx,riser,t(bar,0),.85);
@@ -63,9 +76,9 @@ export function renderDrillProject(template,seed=1462026,task={}){
  const files=[{name:"Drill_146_BPM.wav",data:encodeWav(left,sr,2,24)}];
  for(const s of stems)files.push({name:"stems/"+s.name+".wav",data:encodeWav(s.data,sr,1,24)});
  for(const s of sources)files.push({name:"sounds/"+s.name+".wav",data:encodeWav(s.data,sr,1,24)});
- const manifest={project:"SoundForge · Dark Drill 146",bpm,bars,key:"F minor",meter:"4/4",sample_rate:sr,lead:"soft electric guitar with dotted-delay tails",master:"Drill_146_BPM.wav",stems:stems.map(s=>s.name+".wav"),individual_sounds:sources.map(s=>s.name+".wav"),duration_seconds:Number(duration.toFixed(3)),seed};
+ const genreValidation=validateDrillTemplate(template),slideCount=Array.from({length:bars},(_,bar)=>bar).filter(bar=>bar>=4&&bar<28&&(bar%4===1||bar%4===3)).length;const manifest={project:"SoundForge · Constrained Drill",genre_validation:genreValidation,drill_rules:"UK/New York Drill only · half-time · minor key · triplet/swing hats · syncopated kick · monophonic sliding 808 · sparse vocal-safe melody · structured sections",bpm,bars,key:r.key,meter:"4/4",sample_rate:sr,lead:"sparse minor-key soft electric guitar motif",bass:{monophonic:true,glide_enabled:true,slide_count:slideCount},master:"Drill_146_BPM.wav",stems:stems.map(s=>s.name+".wav"),individual_sounds:sources.map(s=>s.name+".wav"),duration_seconds:Number(duration.toFixed(3)),seed};
  files.push({name:"project.json",data:JSON.stringify(manifest,null,2)});
  files.push({name:"task.json",data:JSON.stringify(task,null,2)});
  files.push({name:"report.json",data:JSON.stringify({status:"rendered_pending_listening",engine:"SoundForge Drill DSP 1.0",bpm,bars,duration_seconds:Number(duration.toFixed(3)),sample_rate:sr,master_channels:2,master_bit_depth:24,stem_channels:1,stem_bit_depth:24,peak_dbfs:Number((20*Math.log10(Math.max(1e-9,masterPeak))).toFixed(3)),clipping:false,seed,listening_status:"pending_listening",notes:"Procedural original synthesis; perceptual acceptance requires user listening."},null,2)});
- return{data:zip(files),manifest,files:files.map(f=>f.name),duration,peak:masterPeak,masterAudio:left};
+ return{data:zip(files),manifest,genreValidation,files:files.map(f=>f.name),duration,peak:masterPeak,masterAudio:left};
 }
