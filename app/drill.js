@@ -6,7 +6,7 @@ function makeSnare(sr,p){const n=Math.floor(sr*p.duration),a=new Float32Array(n)
 function makeHat(sr,open=false,p){const q=open?p.open:p.closed,n=Math.floor(sr*q.duration),a=new Float32Array(n),r=rng(open?44:33);let lp=0;for(let i=0;i<n;i++){const t=i/sr,w=r(),hp=w-lp;lp+=q.lowpass*(w-lp);const metallic=(osc(q.metallic_hz[0],t)+osc(q.metallic_hz[1],t)+osc(q.metallic_hz[2],t))*q.metallic_gain;a[i]=(hp*q.noise_gain+metallic)*Math.exp(-t*q.decay)*q.level}return a}
 function makeClap(sr,p){const n=Math.floor(sr*p.duration),a=new Float32Array(n),r=rng(55);let lp=0;for(let i=0;i<n;i++){const t=i/sr,w=r(),hp=w-lp;lp+=p.lowpass*(w-lp);const burst=p.bursts.reduce((v,d)=>v+(t>=d?Math.exp(-(t-d)*p.decay):0),0);a[i]=hp*p.level*burst}return a}
 function makePerc(sr,p){const n=Math.floor(sr*p.duration),a=new Float32Array(n);let ph=0;for(let i=0;i<n;i++){const t=i/sr,f=p.start_hz-p.sweep_hz*Math.min(1,t/p.duration);ph+=2*Math.PI*f/sr;a[i]=Math.sin(ph)*Math.exp(-t*p.decay)*p.level}return a}
-function make808(sr,root=29,duration=1.35,p,targetMidi=null){const n=Math.floor(sr*duration),a=new Float32Array(n),f0=440*Math.pow(2,(root-69)/12),f1=targetMidi==null?f0:440*Math.pow(2,(targetMidi-69)/12),glideStart=Math.max(0,duration-p.slide_seconds);let ph=0;for(let i=0;i<n;i++){const t=i/sr,u=targetMidi==null?0:clamp((t-glideStart)/p.slide_seconds,0,1),f=f0*Math.pow(f1/f0,u),env=Math.min(1,t/p.attack_seconds)*Math.exp(-t*p.decay);ph+=2*Math.PI*f/sr;const s=Math.sin(ph)+p.harmonic2*Math.sin(ph*2);a[i]=Math.tanh(s*p.drive)*env*p.level}return a}
+function make808(sr,root=29,duration=1.35,p,targetMidi=null){const n=Math.floor(sr*duration),a=new Float32Array(n),f0=440*Math.pow(2,(root-69)/12),f1=targetMidi==null?f0:440*Math.pow(2,(targetMidi-69)/12),glideStart=Math.max(0,duration-p.slide_seconds);let ph=0;for(let i=0;i<n;i++){const t=i/sr,u=targetMidi==null?0:clamp((t-glideStart)/p.slide_seconds,0,1),f=f0*Math.pow(f1/f0,u),env=Math.min(1,t/p.attack_seconds)*Math.exp(-t*p.decay);ph+=2*Math.PI*f/sr;const s=Math.sin(ph)+p.harmonic2*Math.sin(ph*2)+(p.harmonic3||.045)*Math.sin(ph*3.01);a[i]=Math.tanh(s*p.drive)*env*p.level}return a}
 function makePluck(sr,midi=68,p){const n=Math.floor(sr*p.duration),a=new Float32Array(n),f=440*Math.pow(2,(midi-69)/12);for(let i=0;i<n;i++){const t=i/sr,e=Math.exp(-t*p.decay);a[i]=(osc(f,t)+p.harmonic2*osc(f*2.01,t)+p.harmonic3*osc(f*3,t))*e*p.level}return a}
 
 function makeSoftElectricGuitar(sr,midi=65,p){const n=Math.floor(sr*p.duration),a=new Float32Array(n),f=440*Math.pow(2,(midi-69)/12),r=rng(midi*97+13);let lp=0;for(let i=0;i<n;i++){const t=i/sr,env=(1-Math.exp(-t*95))*Math.exp(-t*p.decay),vibrato=1+0.0015*Math.sin(2*Math.PI*4.2*t),phase=2*Math.PI*f*vibrato*t;const body=osc(f,t)+p.harmonic2*osc(f*2.01,t+0.0004)+p.harmonic3*osc(f*3.98,t)+0.045*osc(f*6.02,t);const pick=i<sr*0.012?r()*Math.exp(-t*240)*0.12:0;const raw=body*env+pick;lp+=p.lowpass*(raw-lp);a[i]=Math.tanh(lp*p.drive)*p.level}return a}
@@ -137,10 +137,10 @@ export function renderDrillProject(template,seed=1462026,task={}){
 /* Dedicated Sexy Drill renderer. It intentionally does not reuse the UK Drill validator. */
 export function validateSexyDrillTemplate(template){
  const r=template?.recipe,a=r?.arrangement,g=r?.genre_rules,b=r?.dsp?.bass;
- const required=["intro","verse","breakdown","hook","jersey_switch","outro"];
+ const required=["intro","verse","pre_hook","breakdown","hook","jersey_switch","outro"];
  if(template?.id!=="sexy_drill_beat_v1"||template.status!=="enabled")throw Error("Sexy Drill: требуется отдельный активный шаблон");
- if(!r||r.bpm<138||r.bpm>145||r.meter!=="4/4"||r.bars!==32||!String(r.key).toLowerCase().includes("minor"))throw Error("Sexy Drill: неверные темп, размер, тональность или длина");
- if(g?.style!=="sexy_drill_rnb"||g.warm_rnb_palette!==true||g.swing_required!==true||g.vocal_space_required!==true||g.licensed_samples_only!==true||g.jersey_switch_required!==true||g.sparse_hook_motif!==true||g.sustained_pad_required!==true||g.counter_melody_required!==true||g.instrument_roles_min<4||g.kick_not_dominant!==true)throw Error("Sexy Drill: не выполнен отдельный жанровый и инструментальный контракт");
+ if(!r||r.bpm<138||r.bpm>145||r.meter!=="4/4"||r.bars<90||r.bars>108||!String(r.key).toLowerCase().includes("minor")||r.bars*4*60/r.bpm<150||r.bars*4*60/r.bpm>180)throw Error("Sexy Drill: неверные темп, размер, тональность или длительность 2:30–3:00");
+ if(g?.style!=="sexy_drill_rnb"||g.warm_rnb_palette!==true||g.swing_required!==true||g.vocal_space_required!==true||g.licensed_samples_only!==true||g.jersey_switch_required!==true||g.sparse_hook_motif!==true||g.sustained_pad_required!==true||g.counter_melody_required!==true||g.instrument_roles_min<4||g.kick_not_dominant!==true||g.afro_percussion_required!==true||g.night_atmosphere_required!==true||g.flow_variation_required!==true||g.bass_slides_per_4_bars_min<2)throw Error("Sexy Drill: не выполнен отдельный жанровый, ритмический и инструментальный контракт");
  if(a?.snare_beat!==2||!Array.isArray(a.sections)||required.some(name=>!a.sections.some(s=>s.name===name))||!Array.isArray(a.kick_patterns)||a.kick_patterns.length<4)throw Error("Sexy Drill: отсутствует грув или структура секций");
  if(!b||b.glide_enabled!==true||b.monophonic!==true||b.warm!==true||b.slide_seconds<0.12)throw Error("Sexy Drill: нужен тёплый монофонический 808 с контролируемым glide");
  const minor=[0,2,3,5,7,8,10],roots=a.root_notes||[],keyName=String(r.key).match(/^[A-G](?:#|b)?/i)?.[0]||"C",pitchClass={C:0,"C#":1,Db:1,D:2,"D#":3,Eb:3,E:4,F:5,"F#":6,Gb:6,G:7,"G#":8,Ab:8,A:9,"A#":10,Bb:10,B:11}[keyName]??0;
@@ -161,6 +161,37 @@ function makeWarmString(sr,midi,duration,p){
  const phase=2*Math.PI*f*v*t;
  a[i]=(Math.sin(phase)+p.harmonic2*Math.sin(phase*2)+p.harmonic3*Math.sin(phase*3))*Math.max(0,env)*p.level;
  }return a;
+}
+function makeNightGuitar(sr,midi=65,duration=.9,p,seed=41){
+ const n=Math.floor(sr*duration),a=new Float32Array(n),f=440*Math.pow(2,(midi-69)/12),r=rng(seed);let lp=0,phase=0;
+ for(let i=0;i<n;i++){
+  const t=i/sr,env=(1-Math.exp(-t*145))*Math.exp(-t*2.35),vib=1+.0018*Math.sin(2*Math.PI*4.6*t);
+  phase+=2*Math.PI*f*vib/sr;
+  const body=Math.sin(phase)+.34*Math.sin(phase*2.006+.12)+.19*Math.sin(phase*3.997+.28)+.085*Math.sin(phase*5.99+.4);
+  const pick=i<sr*.011?r()*Math.exp(-t*330)*.24:0,stringPair=.075*Math.sin(2*Math.PI*f*1.003*t);
+  lp+=.48*((body+stringPair)*env+pick-lp);
+  a[i]=Math.tanh(lp*p.drive*1.12)*p.level*1.55;
+ }
+ return a;
+}
+function makeAfroShaker(sr,duration=.12,level=.3,seed=71,brightness=.48){
+ const n=Math.floor(sr*duration),a=new Float32Array(n),r=rng(seed);let lp=0;
+ for(let i=0;i<n;i++){
+  const t=i/sr,w=r(),hp=w-lp;lp+=brightness*(w-lp);
+  const env=Math.pow(Math.max(0,1-t/duration),2.7);
+  const rattle=(i%Math.max(1,Math.floor(sr*.003))<Math.floor(sr*.0007))?.22:0;
+  a[i]=(hp*.82+lp*.12+rattle*w)*env*level;
+ }
+ return a;
+}
+function makeAfroHandDrum(sr,midi=60,duration=.22,level=.32,seed=93){
+ const n=Math.floor(sr*duration),a=new Float32Array(n),r=rng(seed),f0=440*Math.pow(2,(midi-69)/12);let phase=0;
+ for(let i=0;i<n;i++){
+  const t=i/sr,u=t/duration,f=f0*(1+.34*Math.exp(-u*13));phase+=2*Math.PI*f/sr;
+  const env=Math.exp(-t*(13+u*8)),noise=i<sr*.009?r()*(1-t/(.009)):0;
+  a[i]=(Math.sin(phase)+.22*Math.sin(phase*2.02)+noise*.22)*env*level;
+ }
+ return a;
 }
 function makeWarmPad(sr,midis,duration,level=.14){
  const n=Math.floor(sr*duration),a=new Float32Array(n);
@@ -194,19 +225,21 @@ function addStereoRoom(music,fx,sr,n,delayL=.105,delayR=.147){
 }
 export function renderSexyDrillProject(template,seed=731904,task={}){
  const validation=validateSexyDrillTemplate(template),r=template.recipe,sr=r.sample_rate,bpm=r.bpm,beat=60/bpm,bars=r.bars,duration=bars*4*beat,n=Math.ceil(duration*sr),p=r.dsp;
- const drums=new Float32Array(n),bass=new Float32Array(n),harmony=new Float32Array(n),lead=new Float32Array(n),pad=new Float32Array(n),texture=new Float32Array(n),fx=new Float32Array(n),kickBus=new Float32Array(n),random=rng(seed);
+ const drums=new Float32Array(n),afroPerc=new Float32Array(n),bass=new Float32Array(n),harmony=new Float32Array(n),lead=new Float32Array(n),pad=new Float32Array(n),texture=new Float32Array(n),fx=new Float32Array(n),kickBus=new Float32Array(n),random=rng(seed);
  const kick=makeKick(sr,p.kick),snare=makeSnare(sr,p.snare),hat=makeHat(sr,false,p.hat),openHat=makeHat(sr,true,p.hat),clap=makeClap(sr,p.clap),perc=makePerc(sr,p.percussion),riser=makeRiser(sr,p.riser),crash=makeCrash(sr,p.crash);
- const guitarNotes=r.arrangement.guitar_notes, guitar=guitarNotes.map(m=>makeSoftElectricGuitar(sr,m,p.guitar));
+ const guitarNotes=r.arrangement.guitar_notes, guitar=guitarNotes.map((m,i)=>makeNightGuitar(sr,m,p.guitar.duration*1.45,p.guitar,seed+i*17));
+ const guitarChords=chords.map((ch,ci)=>ch.map((m,i)=>makeNightGuitar(sr,m+12,p.guitar.duration*1.35,p.guitar,seed+ci*101+i*13)));
+ const shaker=makeAfroShaker(sr,.105,.34,seed+31,.52),shekere=makeAfroShaker(sr,.145,.27,seed+37,.34),conga=makeAfroHandDrum(sr,57,.24,.34,seed+41),bongo=makeAfroHandDrum(sr,69,.17,.27,seed+43),woodblock=makeAfroHandDrum(sr,78,.105,.2,seed+47);
  const chords=r.arrangement.chords,roots=r.arrangement.root_notes,sections=r.arrangement.sections;
  const chordPatches=chords.map(ch=>ch.map(m=>makeRhodes(sr,m,beat*5.1,p.rhodes,.62)));
- const padPatches=chords.map(ch=>makeWarmPad(sr,ch.map(m=>m+12),beat*4.35,.15));
+ const padPatches=chords.map(ch=>makeWarmPad(sr,[...ch.map(m=>m+12),ch[0]+26],beat*4.35,.17));
  const strings=r.arrangement.string_notes.map(m=>makeWarmString(sr,m,beat*4.5,p.strings));
  const vocal=r.arrangement.vocal_notes.map(m=>makeVowelTexture(sr,m,p.vocal.duration,p.vocal));
  const leadNotes=r.arrangement.lead_notes;
  const t=(bar,b,off=0)=>(bar*4+b+off)*beat, sectionAt=bar=>sections.find(s=>bar>=s.bars[0]&&bar<=s.bars[1])?.name||"verse",addKick=(bar,b,gain)=>{const at=t(bar,b);add(drums,kick,at,gain);add(kickBus,kick,at,gain)};
- const leadPhrase=[0.5,1.75,2.75],leadMap=[[0,2,1],[1,2,0],[2,1,0],[1,0,2]];
+ const leadMap=[[0,2,1],[1,2,0],[2,1,0],[1,0,2]];let slideEvents=0;
  for(let bar=0;bar<bars;bar++){
-  const section=sectionAt(bar),v=bar%4,start=t(bar,0),intro=section==="intro",breakdown=section==="breakdown",hook=section==="hook",jersey=section==="jersey_switch",outro=section==="outro";
+  const section=sectionAt(bar),v=bar%4,start=t(bar,0),intro=section==="intro",verse=section==="verse"||section==="verse_2",verse2=section==="verse_2",preHook=section==="pre_hook",breakdown=section==="breakdown",hook=section==="hook",jersey=section==="jersey_switch",outro=section==="outro";
   const sparse=outro&&bar>=30;
   // Warm four-chord R&B bed with overlapping tails, voiced above the sub range.
   for(const note of chordPatches[v])add(harmony,note,start,intro?.45:breakdown?.56:outro?.34:hook?.57:.48);
@@ -214,24 +247,25 @@ export function renderSexyDrillProject(template,seed=731904,task={}){
   add(pad,padPatches[v],start,intro?.82:breakdown?.92:outro?.68:hook?1:.9);
   // Main hook: a recognizable 2-bar phrase with a repeated cadence, not random note changes.
   if(!sparse){
-   const phrase=leadMap[v],notes=leadNotes[v];
-   add(lead,makeRhodes(sr,notes[phrase[0]],beat*.92,p.rhodes,1.0),t(bar,leadPhrase[0]),hook?.68:.58);
-   add(lead,makeRhodes(sr,notes[phrase[1]],beat*.72,p.rhodes,.86),t(bar,leadPhrase[1]),hook?.56:.46);
-   if(v===1||v===3)add(lead,makeRhodes(sr,notes[phrase[2]],beat*.82,p.rhodes,.78),t(bar,leadPhrase[2]),.39);
-   // A gentle guitar answer on phrase endings, never doubling the lead continuously.
-   add(lead,guitar[(bar>>1)%guitar.length],t(bar,3.25),hook?.38:.30);
-   if(v===0||v===2)add(lead,guitar[(bar+1)%guitar.length],t(bar,1.75),.20);
+   const basePhrase=leadMap[v],phrase=verse2?[basePhrase[2],basePhrase[0],basePhrase[1]]:(hook&&bar>=76?[basePhrase[1],basePhrase[2],basePhrase[0]]:basePhrase),notes=leadNotes[v],phraseBeats=hook?[.25,1.5,2.75]:verse2?[.75,2.25,3.25]:preHook?[.5,1.25,2.5]:[.5,1.75,2.75];
+   add(lead,makeRhodes(sr,notes[phrase[0]]+(hook&&bar>=76?12:0),beat*.98,p.rhodes,1.0),t(bar,phraseBeats[0]),hook?.72:.58);
+   add(lead,makeRhodes(sr,notes[phrase[1]],beat*.78,p.rhodes,.88),t(bar,phraseBeats[1]),hook?.62:.46);
+   if(v===1||v===3||preHook||hook)add(lead,makeRhodes(sr,notes[phrase[2]],beat*.76,p.rhodes,.8),t(bar,phraseBeats[2]),hook?.46:.34);
+   // Picked guitar chord strums and a melodic answer: a real foreground role, not a rare accent.
+   const strum=guitarChords[v];for(let q=0;q<strum.length;q++)add(lead,strum[q],start+.035*q,hook?.34:verse2?.29:.25);
+   add(lead,guitar[(bar+v+(verse2?1:0))%guitar.length],t(bar,hook?3.0:2.75),hook?.48:.38);
   }
   // Soft string lift only at selected phrase starts and hooks.
-  if((bar%4===0&&(hook||bar>=4))||bar===15||bar===23)add(harmony,strings[v],start,hook?.34:.22);
+  if((bar%4===0&&(hook||bar>=4))||bar===15||bar===23||preHook||bar===71||bar===87)add(harmony,strings[v],start,hook?.42:preHook?.36:.24);
   // Original synthesized vowel-like accents, not uncleared commercial vocal samples.
-  if([7,15,23,27].includes(bar))add(texture,vocal[v%vocal.length],t(bar,3),.52);
+  if([7,15,23,31,47,63,71,83,87].includes(bar))add(texture,vocal[v%vocal.length],t(bar,3),hook?.62:.52);
   if(intro){
    for(let h=0;h<8;h+=2)add(drums,hat,t(bar,h*.5),bar<2?.105:.15);
+   if(bar>=4)for(let h=0;h<8;h+=2)add(afroPerc,shaker,t(bar,h*.5),.16);
    add(bass,make808(sr,roots[(bar+2)%4],.86,p.bass),start,bar<2?.34:.52);
    continue;
   }
-  if(sparse){for(let h=0;h<8;h++)add(drums,hat,t(bar,h*.5),.072);if(bar===30)addKick(bar,0,.16);if(bar===31)add(drums,snare,t(bar,2),.18);add(bass,make808(sr,roots[v],.72,p.bass),start,.32);continue}
+  if(sparse){for(let h=0;h<8;h++)add(drums,hat,t(bar,h*.5),.072);if(bar===88||bar===92)for(let h=0;h<8;h+=2)add(afroPerc,shaker,t(bar,h*.5),.12);if(bar===90)addKick(bar,0,.16);if(bar===94)add(drums,snare,t(bar,2),.18);add(bass,make808(sr,roots[v],.72,p.bass),start,.32);continue}
   const pattern=jersey?[0,1.5,2.5,3.25]:r.arrangement.kick_patterns[v];
   if(!breakdown){
    for(const k of pattern)addKick(bar,k,jersey?.36:hook?.42:.34);
@@ -247,45 +281,54 @@ export function renderSexyDrillProject(template,seed=731904,task={}){
   if((v===3||bar%8===7)&&!breakdown)for(const step of [3.25,3.5,3.75])add(drums,hat,t(bar,step),.105);
   if(hook&&v===1)add(drums,openHat,t(bar,3),.12);
   if(jersey){add(drums,perc,t(bar,1.75),.17);add(drums,perc,t(bar,3.5),.14)}
+  // Afro-percussion stack: swung shaker pulse, shekere offbeats and hand-drum call/response around the kick.
+  if(!outro){const afroLevel=breakdown?.34:hook?1.12:jersey?1.18:preHook?1.02:verse2?.94:verse?.86:.78;
+   for(let h=0;h<8;h++){const off=h*.5+(h%2?beat*.028:0),vel=[.95,.48,.72,.44][h%4];add(afroPerc,shaker,t(bar,off),afroLevel*.22*vel)}
+   for(const b of [.75,1.75,2.75,3.5])add(afroPerc,shekere,t(bar,b+((bar%2)?beat*.018:0)),afroLevel*(hook?.31:.22));
+   const congaSteps=(bar%4===0||bar%4===2)?[1.25,2.75]:[.75,2.25,3.5];for(const b of congaSteps)add(afroPerc,conga,t(bar,b),afroLevel*(hook?.55:.38));
+   if(hook||jersey||preHook){for(const b of (jersey?[.5,1.5,2.5,3.5]:[1.5,3.25]))add(afroPerc,bongo,t(bar,b),afroLevel*.48);if(v===3)add(afroPerc,woodblock,t(bar,3.75),afroLevel*.52)}
+  }
   // A short, chord-tone arp occupies the gaps between lead notes.
   if(!breakdown&&!sparse){
    const notes=chords[v],seq=[notes[0]+12,notes[1]+12,notes[2]+12,notes[1]+12];
    for(let q=0;q<4;q++)if((q+v)%2===0||hook)add(lead,makeRhodes(sr,seq[q],beat*.22,p.arp,.55),t(bar,.25+q*.875),hook?.26:.16);
   }
-  // Monophonic bass: one long root glide, optional short answer; no overlaps.
-  if(!(breakdown&&v<2)&&!(outro&&bar>=29)){
-   const root=roots[(bar+4)%4],next=roots[(bar+5)%4];
-   add(bass,make808(sr,root,.91,p.bass,bar%2===0?next:null),start,hook?.86:.74);
-   if(v===1||v===3)add(bass,make808(sr,next,.38,p.bass),t(bar,2.5),.36);
+  // 808 line: sustained root followed by clear phrase-shaped upward slides.
+  if(!(breakdown&&v<2)&&!(outro&&bar>=89)){
+   const root=roots[(bar+4)%4];
+   add(bass,make808(sr,root,.88,p.bass),start,hook?.82:.72);
+   const slideParams={...p.bass,slide_seconds:.235,harmonic2:Math.max(.2,p.bass.harmonic2),harmonic3:.075};
+   if(bar%2===0||hook||jersey){add(bass,make808(sr,root,.38,slideParams,root+7),t(bar,2.5),hook?.78:.68);slideEvents++}
+   if((v===3&&bar%4===3)||jersey&&v===3){const fastSlide={...p.bass,slide_seconds:.16,harmonic2:Math.max(.2,p.bass.harmonic2),harmonic3:.075};add(bass,make808(sr,root+7,.225,fastSlide,root+12),t(bar,3.25),.48);slideEvents++}
   }
-  if([4,12,16,24].includes(bar))add(fx,riser,t(bar,0),.16);
-  if([11,15,23,27].includes(bar))add(fx,crash,t(bar,3.05),.12);
+  if([7,23,31,47,63,71,87].includes(bar))add(fx,riser,t(bar,0),preHook?.24:.2);
+  if([15,31,47,63,71,87].includes(bar))add(fx,crash,t(bar,3.05),.14);
  }
- highpassInPlace(drums,sr,28);highpassInPlace(harmony,sr,105);highpassInPlace(lead,sr,125);highpassInPlace(pad,sr,95);highpassInPlace(texture,sr,220);highpassInPlace(fx,sr,180);
+ highpassInPlace(drums,sr,28);highpassInPlace(afroPerc,sr,120);highpassInPlace(harmony,sr,105);highpassInPlace(lead,sr,125);highpassInPlace(pad,sr,95);highpassInPlace(texture,sr,220);highpassInPlace(fx,sr,180);
  // Gain staging: instruments lead the mix; the 808 is deliberately restrained.
- for(let i=0;i<n;i++){drums[i]*=.52;bass[i]*=.12;harmony[i]*=2.0;lead[i]*=3.15;pad[i]*=1.12;texture[i]*=1.15;fx[i]*=.55;kickBus[i]*=.72}
+ for(let i=0;i<n;i++){drums[i]*=.48;afroPerc[i]*=.82;bass[i]*=.15;harmony[i]*=1.9;lead[i]*=3.25;pad[i]*=1.18;texture[i]*=1.1;fx[i]*=.58;kickBus[i]*=.68}
  // Kick-triggered sidechain: short attack, musical release. Duck only the low end and music bus.
  let kickEnv=0;const attack=Math.exp(-1/(sr*.004)),release=Math.exp(-1/(sr*.115));
  for(let i=0;i<n;i++){const target=Math.abs(kickBus[i]);kickEnv=target>kickEnv?attack*kickEnv+(1-attack)*target:release*kickEnv+(1-release)*target;const duck=Math.min(.46,kickEnv*.52);bass[i]*=1-duck;harmony[i]*=1-duck*.32;lead[i]*=1-duck*.22;texture[i]*=1-duck*.16}
  // Mono-compatible low-end: keep sub and kick centered, shave unnecessary bass harmonics.
- let bassLp=0;for(let i=0;i<n;i++){bassLp+=.022*(bass[i]-bassLp);bass[i]=bassLp}
+ let bassLp=0;for(let i=0;i<n;i++){bassLp+=.028*(bass[i]-bassLp);bass[i]=bassLp}
  const music=new Float32Array(n);for(let i=0;i<n;i++)music[i]=harmony[i]*1.0+lead[i]*1.12+pad[i]*1.0+texture[i]*.58;
  const room=addStereoRoom(music,fx,sr,n),stereo=room.stereo;
  // Master bus: gentle peak compression followed by a transparent -1 dBFS ceiling.
  let detector=0,mixPeak=0;const compAttack=Math.exp(-1/(sr*.006)),compRelease=Math.exp(-1/(sr*.09));
- for(let i=0;i<n;i++){const l=stereo[i*2]+drums[i]+bass[i],rr=stereo[i*2+1]+drums[i]+bass[i],peak=Math.max(Math.abs(l),Math.abs(rr));detector=peak>detector?compAttack*detector+(1-compAttack)*peak:compRelease*detector+(1-compRelease)*peak;const over=Math.max(1,detector/.58),reduction=Math.pow(over,-.58);stereo[i*2]=Math.tanh(l*reduction*1.04)/Math.tanh(1.04);stereo[i*2+1]=Math.tanh(rr*reduction*1.04)/Math.tanh(1.04);mixPeak=Math.max(mixPeak,Math.abs(stereo[i*2]),Math.abs(stereo[i*2+1]))}
+ for(let i=0;i<n;i++){const l=stereo[i*2]+drums[i]+afroPerc[i]+bass[i],rr=stereo[i*2+1]+drums[i]+afroPerc[i]+bass[i],peak=Math.max(Math.abs(l),Math.abs(rr));detector=peak>detector?compAttack*detector+(1-compAttack)*peak:compRelease*detector+(1-compRelease)*peak;const over=Math.max(1,detector/.58),reduction=Math.pow(over,-.58);stereo[i*2]=Math.tanh(l*reduction*1.04)/Math.tanh(1.04);stereo[i*2+1]=Math.tanh(rr*reduction*1.04)/Math.tanh(1.04);mixPeak=Math.max(mixPeak,Math.abs(stereo[i*2]),Math.abs(stereo[i*2+1]))}
  const gain=.891/Math.max(.000001,mixPeak);
  for(let i=0;i<stereo.length;i++)stereo[i]*=gain;
  for(const a of [drums,bass,harmony,lead,pad,texture,fx])for(let i=0;i<a.length;i++)a[i]*=gain;
  let masterPeak=0;for(let i=0;i<stereo.length;i++)masterPeak=Math.max(masterPeak,Math.abs(stereo[i]));
  const rms=a=>Math.sqrt(a.reduce((sum,x)=>sum+x*x,0)/Math.max(1,a.length));
- const mixMetrics={drums_rms:Number(rms(drums).toFixed(6)),kick_rms:Number(rms(kickBus).toFixed(6)),bass_rms:Number(rms(bass).toFixed(6)),harmony_rms:Number(rms(harmony).toFixed(6)),lead_rms:Number(rms(lead).toFixed(6)),pad_rms:Number(rms(pad).toFixed(6)),bass_to_lead_db:Number((20*Math.log10(Math.max(1e-9,rms(bass))/Math.max(1e-9,rms(lead)))).toFixed(2)),kick_to_music_db:Number((20*Math.log10(Math.max(1e-9,rms(kickBus))/Math.max(1e-9,rms(music)))).toFixed(2)),master_rms:Number(rms(stereo).toFixed(6)),master_peak:Number(masterPeak.toFixed(6))};
- const stems=[{name:"drums",data:drums},{name:"808_bass",data:bass},{name:"rhodes_and_strings",data:harmony},{name:"lead_guitar_and_arp",data:lead},{name:"warm_synth_pad",data:pad},{name:"vocal_texture",data:texture},{name:"transitions_fx",data:fx}];
- const sources=[{name:"kick",data:kick},{name:"snare",data:snare},{name:"closed_hat",data:hat},{name:"open_hat",data:openHat},{name:"clap",data:clap},{name:"low_percussion",data:perc},{name:"warm_808",data:make808(sr,roots[0],p.bass.source_duration,p.bass)},{name:"rhodes_chord",data:chordPatches[0][0]},{name:"warm_synth_pad",data:padPatches[0]},{name:"soft_electric_guitar",data:guitar[0]},{name:"warm_strings",data:strings[0]},{name:"synth_vowel_texture",data:vocal[0]},{name:"transition_riser",data:riser},{name:"soft_crash",data:crash}];
+ const mixMetrics={drums_rms:Number(rms(drums).toFixed(6)),afro_percussion_rms:Number(rms(afroPerc).toFixed(6)),kick_rms:Number(rms(kickBus).toFixed(6)),bass_rms:Number(rms(bass).toFixed(6)),harmony_rms:Number(rms(harmony).toFixed(6)),lead_rms:Number(rms(lead).toFixed(6)),pad_rms:Number(rms(pad).toFixed(6)),bass_to_lead_db:Number((20*Math.log10(Math.max(1e-9,rms(bass))/Math.max(1e-9,rms(lead)))).toFixed(2)),kick_to_music_db:Number((20*Math.log10(Math.max(1e-9,rms(kickBus))/Math.max(1e-9,rms(music)))).toFixed(2)),master_rms:Number(rms(stereo).toFixed(6)),master_peak:Number(masterPeak.toFixed(6)),bass_slide_events:slideEvents};
+ const stems=[{name:"drums",data:drums},{name:"afro_percussion",data:afroPerc},{name:"808_bass",data:bass},{name:"rhodes_and_strings",data:harmony},{name:"lead_guitar_and_arp",data:lead},{name:"warm_synth_pad",data:pad},{name:"vocal_texture",data:texture},{name:"transitions_fx",data:fx}];
+ const sources=[{name:"kick",data:kick},{name:"snare",data:snare},{name:"closed_hat",data:hat},{name:"open_hat",data:openHat},{name:"afro_shaker",data:shaker},{name:"shekere",data:shekere},{name:"conga",data:conga},{name:"bongo",data:bongo},{name:"woodblock",data:woodblock},{name:"low_percussion",data:perc},{name:"warm_808",data:make808(sr,roots[0],p.bass.source_duration,{...p.bass,harmonic2:.2,harmonic3:.075})},{name:"rhodes_chord",data:chordPatches[0][0]},{name:"warm_synth_pad",data:padPatches[0]},{name:"night_guitar",data:guitar[0]},{name:"warm_strings",data:strings[0]},{name:"synth_vowel_texture",data:vocal[0]},{name:"transition_riser",data:riser},{name:"soft_crash",data:crash}];
  const files=[{name:"Sexy_Drill_"+bpm+"_BPM.wav",data:encodeWav(stereo,sr,2,24)}];
  for(const s of stems)files.push({name:"stems/"+s.name+".wav",data:encodeWav(s.data,sr,1,24)});
  for(const s of sources)files.push({name:"sounds/"+s.name+".wav",data:encodeWav(s.data,sr,1,24)});
- const manifest={project:"SoundForge · Sexy Drill / R&B Drill",genre_validation:validation,bpm,bars,key:r.key,meter:r.meter,sample_rate:sr,master_channels:2,master_bit_depth:24,arrangement:sections.map(s=>s.name),harmony:"Fm–Db–Ab–Eb",lead:"repeating R&B Rhodes motif with soft electric-guitar answers",secondary_motion:"sparse chord-tone arpeggio",bass:{monophonic:true,warm:true,glide_enabled:true},texture:"original synthesized vowel-like accents; no commercial vocal sample",jersey_club_switch:true,master:"Sexy_Drill_"+bpm+"_BPM.wav",stems:stems.map(s=>s.name+".wav"),individual_sounds:sources.map(s=>s.name+".wav"),duration_seconds:Number(duration.toFixed(3)),seed};
- files.push({name:"project.json",data:JSON.stringify(manifest,null,2)},{name:"task.json",data:JSON.stringify(task,null,2)},{name:"report.json",data:JSON.stringify({status:"rendered_pending_listening",engine:"SoundForge Sexy Drill DSP 1.0",bpm,bars,duration_seconds:Number(duration.toFixed(3)),sample_rate:sr,master_channels:2,master_bit_depth:24,peak_dbfs:Number((20*Math.log10(Math.max(1e-9,masterPeak))).toFixed(3)),true_peak_ceiling_dbfs:-1,clipping:false,listening_status:"pending_listening",mixing_chain:"instrument-forward gain staging; restrained kick and mono 808; sustained warm synth-pad; guitar counter-responses; kick-triggered sidechain; low-end low-pass; gentle master-bus compression; soft saturation; -1 dBFS peak ceiling",mix_metrics:mixMetrics,notes:"Separate Sexy Drill renderer with instrument-forward mix, controlled 808, kick sidechain and master-bus dynamics. Actual listening review required."},null,2)});
+ const manifest={project:"SoundForge · Sexy Drill / Night Afro Drill",genre_validation:validation,bpm,bars,key:r.key,meter:r.meter,sample_rate:sr,master_channels:2,master_bit_depth:24,arrangement:sections.map(s=>({name:s.name,bars:s.bars})),harmony:"Fm9–Dbmaj7(add9)–Abmaj7–Ebadd9",lead:"evolving R&B motif with picked night-guitar strums and counter-line",secondary_motion:"call-and-response guitar/keyboard phrases",bass:{monophonic:true,warm:true,glide_enabled:true,slide_events:slideEvents,minimum_per_four_bars:2},afro_percussion:["shaker","shekere","conga","bongo","woodblock"],atmosphere:"dark extended synth-pad, warm strings, delayed guitar and restrained vocal-like synth accents",flow_variation:true,jersey_club_switch:true,master:"Sexy_Drill_"+bpm+"_BPM.wav",stems:stems.map(s=>s.name+".wav"),individual_sounds:sources.map(s=>s.name+".wav"),duration_seconds:Number(duration.toFixed(3)),seed};
+ files.push({name:"project.json",data:JSON.stringify(manifest,null,2)},{name:"task.json",data:JSON.stringify(task,null,2)},{name:"report.json",data:JSON.stringify({status:"rendered_pending_listening",engine:"SoundForge Sexy Drill DSP 2.0",bpm,bars,duration_seconds:Number(duration.toFixed(3)),sample_rate:sr,master_channels:2,master_bit_depth:24,peak_dbfs:Number((20*Math.log10(Math.max(1e-9,masterPeak))).toFixed(3)),true_peak_ceiling_dbfs:-1,clipping:false,listening_status:"pending_listening",mixing_chain:"night R&B pad and add9 harmony; picked guitar chord strums/counterline; Afro shaker, shekere, conga, bongo and woodblock layers; explicit mono 808 pitch-slide phrases; evolving 96-bar form; kick sidechain; controlled low-end; gentle master-bus compression; -1 dBFS peak ceiling",mix_metrics:mixMetrics,notes:"Separate Sexy Drill renderer with instrument-forward mix, controlled 808, kick sidechain and master-bus dynamics. Actual listening review required."},null,2)});
  return{data:zip(files),manifest,genreValidation:validation,files:files.map(f=>f.name),duration,peak:masterPeak,mixMetrics,masterAudio:stereo};
 }
