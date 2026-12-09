@@ -9,12 +9,25 @@ const result=mod.validateDrillTemplate(template);
 assert.equal(result.valid,true);
 assert.equal(result.tempo,142);
 assert.equal(result.bars,32);
-for(const mutate of [t=>{t.recipe.bpm=120},t=>{t.recipe.genre_rules.bass_glide=false},t=>{t.recipe.dsp.bass.monophonic=false},t=>{t.recipe.arrangement.snare_beat=1},t=>{t.recipe.arrangement.sections=t.recipe.arrangement.sections.filter(s=>s.name!=="drop")}]){const bad=structuredClone(template);mutate(bad);assert.throws(()=>mod.validateDrillTemplate(bad));}
+assert.equal(result.style,"uk_drill");
+assert.equal(template.recipe.genre_rules.canon_version,"uk_drill_production_v1");
+assert.equal(template.recipe.genre_rules.glass_bell_default_forbidden,true);
+assert.equal(template.recipe.arrangement.hat_patterns_beats.length,4);
+for(const mutate of [t=>{t.recipe.bpm=120},t=>{t.recipe.genre_rules.bass_glide=false},t=>{t.recipe.dsp.bass.monophonic=false},t=>{t.recipe.arrangement.snare_beat=1},t=>{t.recipe.arrangement.sections=t.recipe.arrangement.sections.filter(s=>s.name!=="hook")},
+ t=>{t.recipe.genre_rules.hat_pattern_family="straight_eighths"},
+ t=>{t.recipe.genre_rules.glass_bell_default_forbidden=false},
+ t=>{t.recipe.arrangement.hat_patterns_beats=[[0,.5,1,1.5,2,2.5,3,3.5]]}]){const bad=structuredClone(template);mutate(bad);assert.throws(()=>mod.validateDrillTemplate(bad));}
 
 const rendered=mod.renderDrillProject(template,12345,{operation:"test"});
 assert.equal(rendered.genreValidation.valid,true);
 assert.equal(rendered.manifest.bass.monophonic,true);
 assert.equal(rendered.manifest.bass.slide_count,12);
+assert.equal(rendered.manifest.production_profile,"uk_drill_production_v1");
+assert.equal(rendered.manifest.hat_programming.pattern_variants,4);
+assert.equal(rendered.manifest.hat_programming.changed_every_bars,2);
+assert.equal(rendered.manifest.mix_requirements.mono_sub,true);
+assert.ok(rendered.files.includes("sounds/dark_minor_pluck.wav"),"UK Drill lead must use a dark minor palette, not a default glass bell");
+assert.ok(rendered.manifest.hat_programming.phrase_rolls,"phrase-end triplet rolls are mandatory");
 assert.ok(rendered.peak>0.1 && rendered.peak<=0.892,"master must retain headroom below -1 dBFS");
 assert.ok(rendered.masterAudio.every(Number.isFinite),"master must not contain NaN/Infinity");
 assert.equal(rendered.masterAudio.length%2,0,"master must be stereo interleaved");
