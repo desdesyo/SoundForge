@@ -20,6 +20,15 @@ assert.equal(catalog.genre_knowledge_base.policy,"mandatory_before_every_genre_b
 assert.ok(catalog.genre_knowledge_base.profiles.uk_drill);
 assert.ok(catalog.genre_knowledge_base.profiles.brooklyn_ny_drill);
 assert.ok(catalog.genre_knowledge_base.profiles.chicago_drill);
+
+const roadmap=catalog.genre_knowledge_base.development_roadmap;
+assert.ok(roadmap,"Mandatory UK Drill development roadmap must be wired into genre knowledge base");
+assert.equal(roadmap.document,".internal/UK_DRILL_PRODUCTION_ROADMAP.md");
+assert.deepEqual(roadmap.phase_order,["P0","P1","P2","P3","P4"]);
+assert.equal(roadmap.active_phase,"P0");
+assert.equal(roadmap.later_phases_blocked_until_previous_acceptance,true);
+assert.equal(roadmap.perceptual_approval_required,true);
+
 assert.ok(catalog.genre_knowledge_base.sources.length>=5);
 for(const mutate of [t=>{t.recipe.bpm=120},t=>{t.recipe.genre_rules.bass_glide=false},t=>{t.recipe.dsp.bass.monophonic=false},t=>{t.recipe.arrangement.snare_beat=1},t=>{t.recipe.arrangement.sections=t.recipe.arrangement.sections.filter(s=>s.name!=="hook")},
  t=>{t.recipe.genre_rules.hat_pattern_family="straight_eighths"},
