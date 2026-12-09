@@ -170,7 +170,6 @@ const expressivePreview=mod.renderReferenceBeatProject(referenceTemplate,912604,
 const guitarV15=mod.renderReferenceBeatProject(referenceTemplate,912604,{operation:"preview",instrument_variant:"expressive_electric_guitar",release_version:"1.5"});
 const guitarV16=mod.renderReferenceBeatProject(referenceTemplate,912604,{operation:"preview",instrument_variant:"expressive_electric_guitar",release_version:"1.6"});
 const guitarV17=mod.renderReferenceBeatProject(referenceTemplate,912604,{operation:"preview",instrument_variant:"expressive_electric_guitar",release_version:"1.7"});
-console.log("Night Drive guitar note counts:",{v16:guitarV16.metrics.lead_notes,v17:guitarV17.metrics.lead_notes,introV17:guitarV17.metrics.intro_lead_notes});
 assert.equal(guitarV17.manifest.version,"1.7");
 assert.equal(guitarV17.metrics.guitar_note_release_seconds,1.8);
 assert.equal(guitarV17.metrics.guitar_reverb_seconds,1.8);
