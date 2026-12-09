@@ -21,16 +21,16 @@ export function renderDrillProject(template,seed=1462026){
  const t=(bar,beatNo,offset=0)=>(bar*4+beatNo+offset)*beat;
  const full=(bar)=>bar>=4&&bar<12||bar>=16&&bar<28;
  for(let bar=0;bar<bars;bar++){
-  const section=bar<4?"intro":bar<12?"main":bar<16?"break":bar<28?"drop":"outro";
-  if(section==="intro"){if(bar>=2){for(let h=0;h<8;h++)if(h%2===1)add(drums,hat,t(bar,h*.5),.55)}add(music,pad,t(bar,0),.55);if(bar===2)add(music,pluck,t(bar,2),.65);continue}
-  if(section==="break"){add(music,pad,t(bar,0),.85);if(bar%2===0)add(music,pluck,t(bar,1),.7);if(bar===15)add(fx,riser,t(bar,2),.9);continue}
+  const section=r.arrangement.sections.find(s=>bar>=s.bars[0]&&bar<=s.bars[1])?.name||"main";
+  if(section==="intro"){if(bar>=r.arrangement.intro_hats_from_bar){for(let h=0;h<8;h++)if(h%2===1)add(drums,hat,t(bar,h*.5),.55)}add(music,pad,t(bar,0),.55);if(bar===2)add(music,pluck,t(bar,2),.65);continue}
+  if(section==="breakdown"){add(music,pad,t(bar,0),.85);if(bar%2===0)add(music,pluck,t(bar,1),.7);if(bar===15)add(fx,riser,t(bar,2),.9);continue}
   if(section==="outro"){if(bar===28)add(fx,riser,t(bar,0),.6);add(music,pad,t(bar,0),.48);if(bar%2===0)add(music,pluck,t(bar,2),.35);continue}
   const variation=bar%4;
   const kicks=kickPatterns[variation];
   for(const k of kicks)add(drums,kick,t(bar,k),.86+(random()*.08));
   add(drums,snare,t(bar,r.arrangement.snare_beat),.78);if(variation===3)add(drums,clap,t(bar,2),.45);
   if(variation===1||variation===3)add(drums,snare,t(bar,3.75),.19);
-  for(let h=0;h<8;h++){const chance=(h%2===0)?.82:.64;if(random()<chance)add(drums,hat,t(bar,h*.5),.38+(random()*.12))}
+  for(let h=0;h<8;h++){const chance=r.arrangement.hat_probability[h%2];if(random()<chance)add(drums,hat,t(bar,h*.5),.38+(random()*.12))}
   if(variation===2){for(let h=6;h<8;h++)add(drums,hat,t(bar,h*.5),.3)}
   if(bar%2===1)add(drums,openHat,t(bar,1.5),.35);
   if(variation===3)add(drums,perc,t(bar,3.5),.48);
