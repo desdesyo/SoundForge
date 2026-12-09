@@ -1,5 +1,5 @@
 {
-  "catalog_version": "1.4.0",
+  "catalog_version": "1.5.0",
   "policy": "Only enabled templates may render. No implicit fallback.",
   "templates": [
     {
@@ -445,7 +445,7 @@
       "id": "drill_beat_v1",
       "status": "enabled",
       "kind": "procedural_music_group",
-      "description": "Re-arranged dark atmospheric Drill: soft electric guitar motif with dotted echo, F-minor chord movement, prominent 808 bass groove, structured drums and clear section development.",
+      "description": "Genre-constrained UK/New York Drill generator: 138–145 BPM half-time, minor-key motif, syncopated kick, swung triplet hats, monophonic true-glide 808, vocal-safe sparse melody and fixed section architecture.",
       "operations": [
         "render_group"
       ],
@@ -457,7 +457,7 @@
       ],
       "recipe": {
         "engine": "drill_synth_v1",
-        "bpm": 146,
+        "bpm": 142,
         "bars": 32,
         "meter": "4/4",
         "key": "F minor",
@@ -511,16 +511,12 @@
               ]
             }
           ],
-          "structure": "146 BPM half-time Drill with a deliberate 8-bar F-minor guitar motif, warm sustained chord progression, syncopated 808 bassline, kick/snare pocket, controlled 16th hat rolls, sparse intro, full drop, breakdown and outro.",
+          "structure": "142 BPM UK/New York Drill, 4/4 half-time, F minor. Sparse two-note guitar phrases with gaps, syncopated kick, triplet/swing hats, half-time snare, monophonic 808 with two or more controlled glides per four bars, clear intro/verse/breakdown/hook/variation/outro, and reserved vocal space.",
           "root_notes": [
             29,
-            25,
-            32,
+            24,
             27,
-            29,
-            25,
-            32,
-            27
+            32
           ],
           "pluck_notes": [
             68,
@@ -566,8 +562,8 @@
             75,
             72,
             68,
-            67,
-            65
+            70,
+            68
           ],
           "pad_chords": [
             [
@@ -690,13 +686,15 @@
             "duration": 1.35,
             "fill_duration": 0.75,
             "source_duration": 1.6,
-            "slide_seconds": 0.105,
+            "slide_seconds": 0.16,
             "slide_semitone_ratio": 0.12,
             "attack_seconds": 0.012,
             "decay": 1.55,
             "harmonic2": 0.16,
             "drive": 1.8,
-            "level": 1.05
+            "level": 1.05,
+            "glide_enabled": true,
+            "monophonic": true
           },
           "pluck": {
             "duration": 0.9,
@@ -747,6 +745,35 @@
             "drive": 1.35,
             "level": 0.23
           }
+        },
+        "genre_rules": {
+          "style": "uk_new_york_drill",
+          "tempo_min": 138,
+          "tempo_max": 145,
+          "half_time": true,
+          "key_mode": "minor",
+          "bass_monophonic": true,
+          "bass_glide": true,
+          "bass_slides_per_4_bars_min": 2,
+          "hat_grid": "triplet_swing",
+          "hat_swing_percent": [
+            15,
+            25
+          ],
+          "syncopated_kick_required": true,
+          "vocal_space_required": true,
+          "melody_sparse": true,
+          "melody_scale": "natural_minor",
+          "required_sections": [
+            "intro",
+            "main",
+            "breakdown",
+            "drop",
+            "variation",
+            "outro"
+          ],
+          "mix_low_end_separation": true,
+          "licensed_samples_only": true
         }
       },
       "acceptance": {
