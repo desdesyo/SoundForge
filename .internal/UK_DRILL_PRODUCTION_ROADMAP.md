@@ -32,11 +32,11 @@
 
 Goal: SoundForge writes an intentional composition with interacting parts, not a loop with extra sounds.
 
-- [x] Build a chord-aware phrase engine: chord-tone awareness, deterministic natural-minor passing tones, controlled pickups and final resolution. (Tension-note vocabulary and full voice-leading refinements remain for a later P0 refinement.)
+- [ ] Complete the chord-aware phrase engine: chord-tone awareness, deterministic natural-minor passing tones, explicit tension-note vocabulary and stronger voice-leading. (First chord-aware/passing-tone pass is implemented; tension handling and full voice-leading remain open.)
 - [x] Replace the fixed two-position lead motif with authored intro/hook/verse/hook-B/outro phrase families and deterministic 4-bar variants.
 - [x] Add an independent lower-register counter-melody with its own rhythm/contour, answering lead gaps rather than doubling it.
 - [x] Add separated harmonic roles: chord bed, upper lead, lower counter-line, piano answers and hook-only strings, with register/density limits.
-- [x] Create section-specific intro, hook, reduced verse, developed hook-B and resolved outro transformations. (Bridge contrast is not applicable to the current 32-bar template and remains open.)
+- [ ] Complete section-specific transformations: intro, hook, reduced verse, developed hook-B, bridge contrast and resolved outro. (Intro/hook/verse/hook-B/outro are implemented; bridge contrast remains open.)
 - [x] Add independent call-and-response timing and intentional gaps; verse counter-line is sparse and the manifest records vocal-space policy.
 - [x] Add bar-end pickups/turnarounds into the next chord and a final tonic resolution.
 - [x] Add a composition manifest recording chord progression, lead events/phrase IDs, counter events, section transformations, turnarounds and vocal-space policy.
