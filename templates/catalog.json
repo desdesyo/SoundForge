@@ -1466,6 +1466,14 @@
       },
       "releases": [
         {
+          "version": "1.9",
+          "status": "available_for_listening",
+          "description": "Same guitar melody and metallic string character as v1.8, but the guitar sits slightly farther back and lower in level. Direct note level reduced from 0.235 to 0.17; stereo delay sends reduced substantially, reverb feedback/taps softened, and the smooth release adjusted to 4.8 seconds so notes retain sustain without building into a dense overlapping wash. Piano, bass, harmony, drums and note arrangement remain unchanged.",
+          "instrument_variant": "expressive_electric_guitar",
+          "release_version": "1.9",
+          "seed": 912604
+        },
+        {
           "version": "1.8",
           "status": "available_for_listening",
           "description": "Preserves the complete v1.7 sparse intro, four three-note melodic contours, phrase spacing, background piano and approved v1.1 harmony, bass and drums. Adds a subtle steel-string character through quiet inharmonic upper partials and a short natural pick transient (not a bright bell layer), plus a smooth 6.2-second exponential note release and restrained 2.8-second stereo reverb. No tail tremolo.",
