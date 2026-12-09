@@ -52,7 +52,8 @@ export function renderDrillProject(template,seed=1462026){
  for(const s of stems)files.push({name:"stems/"+s.name+".wav",data:encodeWav(s.data,sr,1,24)});
  for(const s of sources)files.push({name:"sounds/"+s.name+".wav",data:encodeWav(s.data,sr,1,24)});
  const manifest={project:"SoundForge · Dark Drill 146",bpm,bars,key:"F minor",meter:"4/4",sample_rate:sr,master:"Drill_146_BPM.wav",stems:stems.map(s=>s.name+".wav"),individual_sounds:sources.map(s=>s.name+".wav"),duration_seconds:Number(duration.toFixed(3)),seed};
- files.push({name:"project.json",data:JSON.stringify(manifest,null,2)});\n files.push({name:"task.json",data:JSON.stringify(task,null,2)});
+ files.push({name:"project.json",data:JSON.stringify(manifest,null,2)});
+ files.push({name:"task.json",data:JSON.stringify(task,null,2)});
  files.push({name:"report.json",data:JSON.stringify({status:"rendered_pending_listening",engine:"SoundForge Drill DSP 1.0",bpm,bars,duration_seconds:Number(duration.toFixed(3)),sample_rate:sr,master_channels:2,master_bit_depth:24,stem_channels:1,stem_bit_depth:24,peak_dbfs:Number((20*Math.log10(Math.max(1e-9,masterPeak))).toFixed(3)),clipping:false,seed,listening_status:"pending_listening",notes:"Procedural original synthesis; perceptual acceptance requires user listening."},null,2)});
  return{blob:zip(files),manifest,files:files.map(f=>f.name),duration,peak:masterPeak};
 }
