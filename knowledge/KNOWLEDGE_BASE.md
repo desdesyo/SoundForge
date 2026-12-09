@@ -168,3 +168,25 @@ Mandatory learned corrections for subsequent Sexy Drill generations:
 - Measure kick-to-music, bass-to-lead, pad RMS and lead RMS; a technically present stem is not enough if it is effectively silent.
 - Preserve the user's subjective correction as a regression requirement. Do not erase it when starting a new seed or track.
 - This record captures a specific user-approved direction only after future listening confirms it; current technical render still requires the user's next listening review.
+
+
+## User feedback learning record — Sexy Drill iteration 1.11.0 (2026-12-09)
+
+New listening feedback: the 808 has no audible slides; the guitar timbre is wrong and the part is too sparse; Afro percussion is missing, although it is central to the user's desired identity; the track lacks atmosphere and emotional impact. Target mood: powerful, emotional night-time vibe. The track is too short and must run 2:30–3:00. The flow does not change enough. User confirms the previous iteration is substantially better overall, so preserve the earlier kick control, warmer bass balance, audible pad, and instrument-forward mix while extending the composition.
+
+Research synthesis (public production references; transferable principles, not copied compositions or sounds):
+- Drill 808: sustained root, deliberate empty space, then short, clearly audible glides to chord tones such as fifth/octave. Mono/cut-itself behavior, tuned pitch, short intentional slide phrases. Sources: Tracklib, "How to Make a Drill Beat From Scratch" (https://www.tracklib.com/blog/drill-beat); Songen, "How to make drill 808 slides" (https://songen.app/blog/drill-808-slides/); Avid, "How to Make 808s" (https://www.avid.com/pro-tools/learn/drum-programming/808s).
+- Afro groove overlay: swung shaker pulse, shekere/rattle, conga and bongo interlocking around kick gaps; hand percussion answers the kick rather than doubling it. Keep the 142 BPM Sexy Drill foundation and use Afro percussion as a hybrid layer, not a tempo/genre replacement. Sources: ColabLoop, "How to make Afrobeats" (https://www.colabloop.com/guides/how-to-make-afrobeats); UpcomingSounds, "Afrobeats: Producing the Sounds Running Nigeria" (https://upcomingsounds.com/blog/en-ng/afrobeats-producing-the-sounds-running-nigeria-lagos).
+- Night atmosphere: emotionally coherent minor/add9/sus harmony, dark sustained pad, one memorable motif, foreground/midground/background depth, slow modulation, delayed guitar and restrained textures. Source: Alec Forshag, "A Step-by-Step Guide to Building a Cinematic Track in Your DAW" (https://alecforshag.com/a-step-by-step-guide-to-building-a-cinematic-track-in-your-daw/).
+- Flow: full-song development through section-specific density, melodic register/rhythm changes, fills, dropouts and returns; do not loop a 32-bar phrase unchanged. Sources: Tracklib above; ColabLoop arrangement section.
+
+New mandatory Sexy Drill constraints:
+- Full composition is 90–108 bars, and computed duration must be 150–180 seconds (2:30–3:00); current recipe target is 96 bars at 142 BPM (~2:42).
+- Keep the existing controlled kick and warm instrument-forward mix. Do not restore kick dominance to create energy.
+- 808 needs audible, counted slide events: at least two intentional slides per four bars, with sustained roots, space, and clear glides to chord tones/fifths/octaves. A validator flag alone is not enough; report slide count and test rendered audio metrics.
+- Dedicated Afro-percussion bus and stem required: shaker, shekere, conga, bongo, woodblock. Their rhythms interlock, swing, and answer kick gaps. Keep them audible without masking the lead.
+- Guitar is a named melodic/strummed role with a plucked string-like timbre, recurring chord strums and a counter-line; not a one-time accent.
+- Night atmosphere is mandatory: extended minor/add9 harmony, sustained dark pad, strings and carefully placed depth/delay. Preserve a clear main hook.
+- Flow variation must be structural: intro, verse, pre-hook, hook, second verse with changed phrase/rhythm, breakdown, short Jersey/Afro switch, final hook variation, outro.
+- Preserve earlier accepted improvements: controlled kick, improved warm 808 tone, sustained pad, instrument-forward balance. Do not regress these while fixing new issues.
+- Every future user listening note must be recorded, diagnosed, turned into a genre-scoped rule and automated test, then applied to the renderer. Technical checks do not prove emotional impact; keep listening status pending until the user accepts the sound.
