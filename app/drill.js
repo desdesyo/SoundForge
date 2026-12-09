@@ -268,7 +268,7 @@ function addStereoRoom(music,fx,sr,n,delayL=.105,delayR=.147){
 }
 export function renderSexyDrillProject(template,seed=731904,task={}){
  const validation=validateSexyDrillTemplate(template),r=template.recipe,sr=r.sample_rate,bpm=r.bpm,beat=60/bpm,bars=r.bars,duration=bars*4*beat,n=Math.ceil(duration*sr),p=r.dsp;
- const drums=new Float32Array(n),afroPerc=new Float32Array(n),bass=new Float32Array(n),harmony=new Float32Array(n),lead=new Float32Array(n),pad=new Float32Array(n),atmosphere=new Float32Array(n),texture=new Float32Array(n),fx=new Float32Array(n),kickBus=new Float32Array(n),random=rng(seed);
+ const drums=new Float32Array(n),afroPerc=new Float32Array(n),bass=new Float32Array(n),harmony=new Float32Array(n),lead=new Float32Array(n),soulMotif=new Float32Array(n),retroSynth=new Float32Array(n),powerStabs=new Float32Array(n),pad=new Float32Array(n),atmosphere=new Float32Array(n),texture=new Float32Array(n),fx=new Float32Array(n),kickBus=new Float32Array(n),random=rng(seed);
  const kick=makeKick(sr,p.kick),snare=makeSnare(sr,p.snare),hat=makeHat(sr,false,p.hat),rollHat=makeHat(sr,false,{closed:{...p.hat.closed,duration:.052}}),openHat=makeHat(sr,true,p.hat),clap=makeClap(sr,p.clap),perc=makePerc(sr,p.percussion),riser=makeRiser(sr,p.riser),crash=makeCrash(sr,p.crash);
  const chords=r.arrangement.chords,roots=r.arrangement.root_notes,sections=r.arrangement.sections;
  const guitarNotes=r.arrangement.guitar_notes, guitar=guitarNotes.map((m,i)=>makeNightGuitar(sr,m,p.guitar.duration*1.45,p.guitar,seed+i*17));
@@ -278,6 +278,9 @@ export function renderSexyDrillProject(template,seed=731904,task={}){
  const padPatches=chords.map(ch=>makeWarmPad(sr,[...ch.map(m=>m+12),ch[0]+26],beat*4.35,.17));
  const padLiftPatches=chords.map(ch=>makeWarmPad(sr,[...ch.map((m,i)=>m+(i===1?19:24)),ch[0]+31],beat*4.35,.115));
  const nightAirSource=makeNightAir(sr,beat*32,.11,seed+59);
+ const soulPlucks=chords.map((ch,ci)=>ch.map((m,i)=>makeSoulPluck(sr,m+12+(i===2?12:0),.46,.16,seed+211+ci*17+i)));
+ const analogPatches=chords.map(ch=>makeAnalogLead(sr,[ch[0]+12,ch[1]+12,ch[2]+12],beat*2.8,.105));
+ const powerPatches=chords.map(ch=>makePowerStab(sr,ch.map(m=>m+12),.42,.12));
  const strings=r.arrangement.string_notes.map(m=>makeWarmString(sr,m,beat*4.5,p.strings));
  const vocal=r.arrangement.vocal_notes.map(m=>makeVowelTexture(sr,m,p.vocal.duration,p.vocal));
  const leadNotes=r.arrangement.lead_notes;
@@ -300,6 +303,11 @@ export function renderSexyDrillProject(template,seed=731904,task={}){
    if(v===1||v===3||preHook||hook)add(lead,makeRhodes(sr,notes[phrase[2]],beat*.76,p.rhodes,.8),t(bar,phraseBeats[2]),hook?.46:.34);
    if(cycle%2===1||hook&&v===3){const passing=notes[(rotation+2)%3]+(hook&&cycle>=4?12:0);add(lead,makeRhodes(sr,passing,beat*.34,p.arp,.72),t(bar,3.55),hook?.34:.22)}
    melodicVariationEvents++;
+   // Original soulful ornamental counter-melody; note order and rests change every four bars.
+   const ornament=cycle%4,pluckOrder=verse2?[2,0,1,2]:hook?[1,2,0,1]:[0,2,1,2],pluckSteps=hook?(cycle%2?[.25,1.5,2.75]:[.75,2.0,3.25]):verse2?(cycle%2?[.5,1.75,3.0]:[.25,1.25,2.5]):[.5,1.75,3.0];
+   for(let pi=0;pi<3;pi++){const ix=pluckOrder[(pi+ornament)%4];if(pi!==1||cycle%2===0)addEcho(soulMotif,soulPlucks[v][ix],t(bar,pluckSteps[pi]),hook?.72:.56);if(pi===1&&cycle%4===3)add(soulMotif,makeSoulPluck(sr,chords[v][ix]+11,.18,.075,seed+bar*7+pi),t(bar,pluckSteps[pi]-.12),.5)}
+   if(cycle%4===3)add(soulMotif,soulPlucks[v][2],t(bar,3.55),.32);
+   if(hook||preHook||verse2&&cycle%4===0){add(retroSynth,analogPatches[v],start,hook?.82:preHook?.62:.42);if(hook&&cycle%4===2)add(powerStabs,powerPatches[v],t(bar,0),.88)}
    // Picked guitar chord strums and a melodic answer: a real foreground role, not a rare accent.
    const strum=guitarChords[v];for(let q=0;q<strum.length;q++)add(lead,strum[q],start+.035*q,hook?.34:verse2?.29:.25);
    addEcho(lead,guitar[(bar+v+(verse2?1:0))%guitar.length],t(bar,hook?3.0:2.75),hook?.48:.38);
