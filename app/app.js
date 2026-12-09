@@ -1,5 +1,5 @@
 import{encodeWav,technicalReport,createLiveSynth,renderFmNote,createLiveGuitarSynth,renderGuitarNote,createLiveFluteSynth,renderFluteNote}from"./engine.js";
-import{renderSexyDrillProject}from"./drill.js?v=sexy-drill-mix-v8";
+import{renderSexyDrillProject}from"./drill.js?v=sexy-drill-mix-v9";
 const $=id=>document.getElementById(id);
 let catalog=null,fmSynth=null,guitarSynth=null,fluteSynth=null,active=new Map(),octave=3,selectedMidi=57,lastBlobUrl=null,drillContext=null,drillSource=null,drillMasterBuffer=null,drillStartedAt=0,drillOffset=0,drillPlaying=false;
 const keys=[{n:0,k:"C",black:false},{n:1,k:"C♯",black:true},{n:2,k:"D",black:false},{n:3,k:"D♯",black:true},{n:4,k:"E",black:false},{n:5,k:"F",black:false},{n:6,k:"F♯",black:true},{n:7,k:"G",black:false},{n:8,k:"G♯",black:true},{n:9,k:"A",black:false},{n:10,k:"A♯",black:true},{n:11,k:"B",black:false},{n:12,k:"C",black:false}];
@@ -71,7 +71,7 @@ async function ensureDrillAudio(){
  const task={schema_version:"1.0",task_id:"sf-drill-preview-"+Date.now().toString(36),operation:"preview",template_id:"sexy_drill_beat_v1",seed:731904,output:{sample_rate:48000,channels:2,subtype:"PCM_24"}};
  const result=renderSexyDrillProject(template,task.seed,task);
  drillMasterBuffer=buildDrillBuffer(result);
- $("drillStatus").textContent="Готов к прослушиванию · Sexy Drill · 54,1 сек · 142 BPM · F minor.";
+ $("drillStatus").textContent="Готов к прослушиванию · Sexy Drill · "+result.manifest.duration_seconds+" сек · "+result.manifest.bars+" тактов · "+result.manifest.bpm+" BPM · "+result.manifest.key+".";
 }
 async function playDrill(){
  const b=$("drillPlay");
@@ -95,11 +95,11 @@ function stopDrill(){
  drillPlaying=false;drillOffset=0;$("drillPlay").textContent="▶ Прослушать";state("Остановлено · Sexy Drill");
 }
 async function exportDrill(){
- const b=$("drillExport"),status=$("drillStatus");b.disabled=true;b.textContent="Создаю проект…";status.textContent="Синтезирую Sexy Drill: 32 такта, мастер, stems и отдельные исходные звуки…";
+ const b=$("drillExport"),status=$("drillStatus");b.disabled=true;b.textContent="Создаю проект…";status.textContent="Синтезирую полный Sexy Drill: мастер, stems и отдельные исходные звуки…";
  try{
   releaseAll();await new Promise(resolve=>setTimeout(resolve,60));
   const template=catalog.templates.find(t=>t.id==="sexy_drill_beat_v1"&&t.status==="enabled");if(!template)throw Error("Шаблон Sexy Drill не активирован в каталоге");
-  const task={schema_version:"1.0",task_id:"sf-drill-142-"+Date.now().toString(36),operation:"render_group",template_id:"sexy_drill_beat_v1",description:"Original Sexy Drill / R&B Drill beat, 142 BPM, F minor, warm Rhodes hook, soft electric guitar, chord-tone arp, warm sliding 808, swung Drill drums and a restrained Jersey Club switch; export master, stems and individual synthesized source sounds.",seed:731904,environment:"none",playback:"sequence",output:{sample_rate:48000,channels:2,subtype:"PCM_24"}};
+  const task={schema_version:"1.0",task_id:"sf-drill-142-"+Date.now().toString(36),operation:"render_group",template_id:"sexy_drill_beat_v1",description:"Original Sexy Drill / R&B Drill beat, 142 BPM, F minor, evolving multi-phrase lead, varied hi-hat rolls, audible sliding 808 transitions, Afro percussion, night atmosphere and frequency-separated mix; export master, stems and individual synthesized source sounds.",seed:731904,environment:"none",playback:"sequence",output:{sample_rate:48000,channels:2,subtype:"PCM_24"}};
   const result=renderSexyDrillProject(template,task.seed,task);
   if(!drillMasterBuffer){if(!drillContext){const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)throw Error("Браузер не поддерживает Web Audio");drillContext=new Ctx({sampleRate:48000})}drillMasterBuffer=buildDrillBuffer(result)}
   const zipBlob=new Blob([result.data],{type:"application/zip"}),url=URL.createObjectURL(zipBlob),a=document.createElement("a");a.href=url;a.download="SoundForge_Sexy_Drill_142BPM.zip";a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
