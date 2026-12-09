@@ -88,3 +88,21 @@ I. Автономное кеширование/PWA, GitHub sync и провер�
 ## Генератор музыкальных групп Drill (1.4.0)
 
 Шаблон `drill_beat_v1` — локальный browser-DSP генератор оригинального Dark Drill. Текущий рецепт: 146 BPM, 4/4, F minor, 32 такта (около 52.6 секунды), секции intro/main/breakdown/drop/variation/outro. Слои: синтезированный kick, snare, closed/open hats, clap, низкая перкуссия, 808 с pitch-slide, минорный pluck, pad, riser и crash. Seed обеспечивает воспроизводимую вариацию. Экспортный ZIP содержит стереомастер WAV, четыре моно stem WAV, 14 отдельных звуков WAV, `project.json`, `task.json` и `report.json`. WAV PCM 24-bit, 48 kHz. Техническая проверка включает целостность ZIP CRC, RIFF/WAVE заголовки, формат мастера, длительность и отсутствие цифрового клиппинга. Технический тест не заменяет прослушивание: `listening_status` остаётся `pending_listening` до оценки пользователем.
+
+
+## Drill production doctrine (1.5.0) — mandatory, not advisory
+
+The Drill generator is deliberately constrained to a coherent UK/New York Drill hybrid. These are implementation invariants, not prompt suggestions:
+- Session: 138–145 BPM, 4/4, half-time feel; current default 142 BPM.
+- Harmony: natural-minor basis; choose the key first and tune every bass note to the scale.
+- Bass: mono/one-note-at-a-time 808, controlled portamento between named pitches (not a one-shot upward pitch wobble), sustained notes with space for kick, at least two intentional pitch slides in each four-bar phrase; do not slide every note.
+- Drums: beat-3 half-time snare anchor, syncopated kick with offbeat placements, triplet-capable hats with swing, velocity accents/ghost notes, short dry snare and restrained percussion.
+- Melody: one sparse motif (piano, strings, bell, guitar or licensed sample) in a minor scale; use silence and short phrases, avoid continuous chord/melody stacking, preserve a clear vocal lane.
+- Form: intro, main/verse, breakdown/transition, drop/hook, variation, outro. Use dropouts and returns (especially bass and drums) rather than generic risers on every transition.
+- Mix: separate sub from kick transient, keep melodic layers out of the low end, apply restrained sidechain/ducking and saturation only where it improves translation to small speakers.
+- Regional coherence: the current template uses a UK/New York hybrid pocket. Chicago patterns are a separate future template, not randomly blended into this one.
+- Sampling: no copying article examples or commercial records. Only original synthesis or user-provided/approved samples with documented usage rights.
+
+Sources used as production references (summarized, not copied): Tracklib, “How to Make a Drill Beat From Scratch” (https://www.tracklib.com/blog/drill-beat); WavGrind, “How To Produce Drill Beats” (https://wavgrind.com/blogs/music-production/how-to-produce-drill-beats); PushMusic, “Как сделать дрилл-бит” (https://push-music.ru/blog/kak-sdelat-drill-bit); eMastered, “How to Make a Drill Beat” (https://emastered.com/blog/how-to-make-a-drill-beat).
+
+Implementation boundary: code-level guard `validateDrillTemplate` rejects any Drill recipe that violates the tempo, meter, minor-mode, bass glide, drum-pocket, hat-grid, or arrangement contract. This is a deterministic genre-structure check, not an AI model trained on audio and not proof of subjective quality. Every exported track remains `pending_listening` until heard and accepted.
