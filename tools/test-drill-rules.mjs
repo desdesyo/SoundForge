@@ -171,6 +171,16 @@ const guitarV15=mod.renderReferenceBeatProject(referenceTemplate,912604,{operati
 const guitarV16=mod.renderReferenceBeatProject(referenceTemplate,912604,{operation:"preview",instrument_variant:"expressive_electric_guitar",release_version:"1.6"});
 const guitarV17=mod.renderReferenceBeatProject(referenceTemplate,912604,{operation:"preview",instrument_variant:"expressive_electric_guitar",release_version:"1.7"});
 const guitarV18=mod.renderReferenceBeatProject(referenceTemplate,912604,{operation:"preview",instrument_variant:"expressive_electric_guitar",release_version:"1.8"});
+const guitarV19=mod.renderReferenceBeatProject(referenceTemplate,912604,{operation:"preview",instrument_variant:"expressive_electric_guitar",release_version:"1.9"});
+assert.equal(guitarV19.manifest.version,"1.9");
+assert.equal(guitarV19.metrics.guitar_note_release_seconds,4.8);
+assert.equal(guitarV19.metrics.guitar_reverb_seconds,2.2);
+assert.equal(guitarV19.metrics.guitar_metallic_partials,guitarV18.metrics.guitar_metallic_partials);
+assert.equal(guitarV19.metrics.lead_notes,guitarV18.metrics.lead_notes,"v1.9 must not change guitar notes");
+assert.equal(guitarV19.metrics.intro_lead_notes,guitarV18.metrics.intro_lead_notes);
+assert.ok(guitarV19.manifest.mix.includes("prevent a dense wash"));
+assert.ok(guitarV19.masterAudio.every(Number.isFinite));
+assert.ok(guitarV19.peak>0.1&&guitarV19.peak<=0.892);
 assert.equal(guitarV18.manifest.version,"1.8");
 assert.equal(guitarV18.metrics.guitar_note_release_seconds,6.2);
 assert.equal(guitarV18.metrics.guitar_reverb_seconds,2.8);
