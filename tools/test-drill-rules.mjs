@@ -47,6 +47,8 @@ for(const mutate of [
  t=>{t.recipe.genre_rules.afro_percussion_required=false},
  t=>{t.recipe.genre_rules.night_atmosphere_required=false},
  t=>{t.recipe.genre_rules.flow_variation_required=false},
+ t=>{t.recipe.genre_rules.bass_slides_per_4_bars_min=1},
+ t=>{t.recipe.dsp.afro_percussion.shaker_level=0},
  t=>{t.recipe.bars=32},
  t=>{t.recipe.genre_rules.jersey_switch_required=false},
  t=>{t.recipe.dsp.bass.monophonic=false},
