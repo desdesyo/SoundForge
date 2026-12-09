@@ -34,54 +34,99 @@ export function validateDrillTemplate(template){
 }
 export function renderDrillProject(template,seed=1462026,task={}){
  validateDrillTemplate(template);
- const r=template.recipe,sr=r.sample_rate,bpm=r.bpm,beat=60/bpm,bars=r.bars,duration=bars*4*beat,n=Math.ceil(duration*sr),drums=new Float32Array(n),bass=new Float32Array(n),music=new Float32Array(n),fx=new Float32Array(n),p=r.dsp;
- const kick=makeKick(sr,p.kick),snare=makeSnare(sr,p.snare),hat=makeHat(sr,false,p.hat),openHat=makeHat(sr,true,p.hat),clap=makeClap(sr,p.clap),perc=makePerc(sr,p.percussion),pluck=makePluck(sr,68,p.pluck),guitarNotes=r.arrangement.guitar_notes||[65,68,72,75,72,68,67,65],guitars=guitarNotes.map(note=>makeSoftElectricGuitar(sr,note,p.guitar)),pads=r.arrangement.pad_chords||[[53,56,60],[49,53,56],[56,60,63],[51,55,58]],padVoices=pads.map(chord=>makePad(sr,chord,p.pad_chord_seconds,p.pad)),riser=makeRiser(sr,p.riser),crash=makeCrash(sr,p.crash);
- const roots=r.arrangement.root_notes,kickPatterns=r.arrangement.kick_patterns,random=rng(seed),guitarPattern=[[0,2.5],[0.75,3],[0,2],[1,3]];
+ const r=template.recipe,sr=r.sample_rate,bpm=r.bpm,beat=60/bpm,bars=r.bars,duration=bars*4*beat,n=Math.ceil(duration*sr);
+ const drums=new Float32Array(n),bass=new Float32Array(n),music=new Float32Array(n),fx=new Float32Array(n),p=r.dsp;
+ const kick=makeKick(sr,p.kick),snare=makeSnare(sr,p.snare),hat=makeHat(sr,false,p.hat),openHat=makeHat(sr,true,p.hat),clap=makeClap(sr,p.clap),perc=makePerc(sr,p.percussion);
+ const guitarNotes=r.arrangement.guitar_notes||[65,68,72,68],guitars=guitarNotes.map(note=>makeSoftElectricGuitar(sr,note,p.guitar));
+ const chords=r.arrangement.pad_chords||r.arrangement.pad_chords||r.arrangement.pad_chords;
+ const padChords=r.arrangement.pad_chords||r.arrangement.pad_chords||[[53,56,60],[49,53,56],[56,60,63],[51,55,58]];
+ const pads=padChords.map(chord=>makePad(sr,chord,beat*2.15,p.pad));
+ const riser=makeRiser(sr,p.riser),crash=makeCrash(sr,p.crash),random=rng(seed);
  const t=(bar,beatNo,offset=0)=>(bar*4+beatNo+offset)*beat;
- const full=(bar)=>bar>=4&&bar<12||bar>=16&&bar<28;
+ const sectionAt=bar=>r.arrangement.sections.find(s=>bar>=s.bars[0]&&bar<=s.bars[1])?.name||"main";
+ const roots=r.arrangement.root_notes,kickPatterns=r.arrangement.kick_patterns;
+ // One repeatable four-bar melodic sentence: same rhythm, chord-aware note choices.
+ const motifA=[0.5,2.5],motifB=[1,3],motifNotes=[[0,1],[1,2],[2,1],[1,0]];
  for(let bar=0;bar<bars;bar++){
-  const guitar=guitars[bar%guitars.length],pad=padVoices[bar%padVoices.length];
-  const section=r.arrangement.sections.find(s=>bar>=s.bars[0]&&bar<=s.bars[1])?.name||"main";
-  if(section==="intro"){if(bar>=r.arrangement.intro_hats_from_bar){for(let h=0;h<8;h++)if(h%2===1)add(drums,hat,t(bar,h*.5),.55)}add(music,pad,t(bar,0),.55);if(bar===2)add(music,pluck,t(bar,2),.65);continue}
-  if(section==="breakdown"){add(music,pad,t(bar,0),.85);if(bar%2===0)add(music,pluck,t(bar,1),.7);if(bar===15)add(fx,riser,t(bar,2),.9);continue}
-  if(section==="outro"){if(bar===28)add(fx,riser,t(bar,0),.6);add(music,pad,t(bar,0),.48);if(bar%2===0)add(music,pluck,t(bar,2),.35);continue}
-  const variation=bar%4;
-  const dropBoost=section==="drop"||section==="variation"?1:0.88;
-  const kicks=kickPatterns[variation];
-  for(const k of kicks)add(drums,kick,t(bar,k),dropBoost*(.9+(random()*.06)));
-  add(drums,snare,t(bar,r.arrangement.snare_beat),.78);if(variation===3)add(drums,clap,t(bar,2),.45);
-  if(variation===1||variation===3)add(drums,snare,t(bar,3.75),.19);
-  const tripletGrid=[0,.333,.667,1,1.333,1.667,2,2.333,2.667,3,3.333,3.667];for(let h=0;h<tripletGrid.length;h++){const chance=r.arrangement.hat_probability[h%2],accent=h%3===0,velocity=accent?.38:.22+random()*.14,swing=(h%3===2?beat*.035:0);if(random()<chance)add(drums,hat,t(bar,tripletGrid[h])+swing,velocity)}
-  // Controlled 16th-note hat rolls at the end of selected bars.
-  if(variation===3||bar%8===7){for(const step of [3.5,3.625,3.75,3.875])add(drums,hat,t(bar,step),.22)}
-  if(variation===2){for(let h=6;h<8;h++)add(drums,hat,t(bar,h*.5),.3)}
-  if(bar%2===1)add(drums,openHat,t(bar,1.5),.35);
-  if(variation===3)add(drums,perc,t(bar,3.5),.48);
-  const root=roots[(bar-4)%roots.length],nextRoot=roots[(bar-3)%roots.length],hasSlide=(bar%4===1||bar%4===3),baseDuration=Math.min(p.bass.duration,beat*1.65),bassNote=make808(sr,root,baseDuration,p.bass,hasSlide?root+(nextRoot-root||3):null);add(bass,bassNote,t(bar,0),1.12);
-  if(variation===1||variation===3){add(bass,make808(sr,nextRoot,Math.min(p.bass.fill_duration,beat*.72),p.bass),t(bar,1.75),.76);add(bass,make808(sr,root,Math.min(p.bass.fill_duration,beat*.58),p.bass),t(bar,3.25),.58)}
-  else if(variation===2)add(bass,make808(sr,nextRoot,Math.min(p.bass.fill_duration,beat*.68),p.bass),t(bar,2.75),.66);
-  const phrase=guitarPattern[variation];for(let j=0;j<phrase.length;j++){const note=guitars[(bar+j)%guitars.length];addEcho(music,note,t(bar,phrase[j]),j===0?.78:.48)}
-  if(bar%4===0)add(music,pad,t(bar,0),.28);
-  if(bar===4||bar===16||bar===24)add(fx,riser,t(bar,0),.85);
-  if(bar===11||bar===27)add(fx,crash,t(bar,3.1),.45);
+  const section=sectionAt(bar),v=bar%4,barStart=t(bar,0),chord=pads[v];
+  const intro=section==="intro",breakdown=section==="breakdown",outro=section==="outro",drop=section==="drop"||section==="variation";
+  const sparseOutro=outro&&bar>=30;
+  // Harmonic bed changes once per bar and overlaps gently, avoiding abrupt empty holes.
+  add(music,chord,barStart,intro?.58:breakdown?.68:outro?.42:.52);
+  const phrase=bar%8<4?motifA:motifB,notes=motifNotes[v];
+  if(!sparseOutro){
+   addEcho(music,guitars[notes[0]],t(bar,phrase[0]),intro?.52:breakdown?.56:outro?.35:.62);
+   if(!breakdown||v===1||v===3)addEcho(music,guitars[notes[1]],t(bar,phrase[1]),intro?.38:outro?.22:.43);
+  }
+  // Intro builds in layers; breakdown removes the kick but retains pulse and motif;
+  // outro thins deliberately rather than cutting all musical content.
+  if(intro){
+   if(bar>=2){for(let h=0;h<8;h+=2)add(drums,hat,t(bar,h*.5),.18)}
+   if(bar>=2)add(bass,make808(sr,roots[(bar-2)%4],.82,p.bass),barStart,.62);
+   continue;
+  }
+  if(outro&&bar>=30){
+   if(bar===30)add(drums,snare,t(bar,2),.28);
+   continue;
+  }
+  const pattern=kickPatterns[v];
+  if(!breakdown){
+   for(const k of pattern)add(drums,kick,t(bar,k),drop?.64:.55);
+   if(drop&&v===3)add(drums,kick,t(bar,3.5),.28);
+   add(drums,snare,t(bar,r.arrangement.snare_beat),.43);
+   if(v===3)add(drums,clap,t(bar,2),.16);
+   if(v===1||v===3)add(drums,snare,t(bar,3.75),.11);
+  }else if(v===1||v===3){
+   add(drums,snare,t(bar,2),.22);
+  }
+  // A stable eighth-note hat pulse, with restrained triplet fills and humanized velocity.
+  for(let h=0;h<8;h++){
+   const off=h*.5,swing=h%2===1?beat*.035:0,accent=h%4===0;
+   const level=(accent?.19:.115)+(random()*.018);
+   add(drums,hat,t(bar,off)+swing,level*(breakdown?.72:1));
+  }
+  if((v===3||bar%8===7)&&!breakdown){
+   for(const step of [3.25,3.5,3.75])add(drums,hat,t(bar,step),.13);
+  }
+  if(drop&&v===1)add(drums,openHat,t(bar,3),.15);
+  if(drop&&v===3)add(drums,perc,t(bar,3.5),.16);
+  // Strictly non-overlapping 808 notes: long root, then an optional short response.
+  if(!(outro&&bar>=29)&&!(breakdown&&v<2)){
+   const root=roots[(bar-(intro?2:4)+4)%4],next=roots[(bar-(intro?2:4)+5)%4];
+   const leadDuration=.88,slide=(bar%2===0)?next:null;
+   add(bass,make808(sr,root,leadDuration,p.bass,slide),barStart,breakdown?.66:.88);
+   if(v===1||v===3)add(bass,make808(sr,next,.48,p.bass),t(bar,2.5),.48);
+  }
+  if((bar===4||bar===16||bar===24)&&!breakdown)add(fx,riser,t(bar,0),.24);
+  if(bar===11||bar===27)add(fx,crash,t(bar,3.1),.18);
  }
- // Short reverse-style swells and transition accents, kept separate for editing.
- for(const b of [3,11,15,23,27])add(fx,riser,t(b,2),b===15?1:.62);
- // Keep the kick transient and melodic bus out of the 808 sub range.
- highpassInPlace(drums,sr,30);highpassInPlace(music,sr,180);
- // Apply a gentle shared peak ceiling while retaining headroom.
- let peak=0;for(let i=0;i<n;i++){const x=drums[i]+bass[i]+music[i]+fx[i];peak=Math.max(peak,Math.abs(x))}
- const gain=Math.min(1,.88/Math.max(.0001,peak));for(const a of [drums,bass,music,fx])for(let i=0;i<n;i++)a[i]*=gain;
- const left=new Float32Array(n*2);let masterPeak=0;for(let i=0;i<n;i++){const d=drums[i],b=bass[i],m=music[i],f=fx[i],duck=1-.18*Math.min(1,Math.abs(d)*2),l=Math.tanh((d+b*duck+m*.94+f*.9)*1.12)*.88,rr=Math.tanh((d+b*duck+m*1.06+f*1.1)*1.12)*.88;left[i*2]=l;left[i*2+1]=rr;masterPeak=Math.max(masterPeak,Math.abs(l),Math.abs(rr))}
- const stems=[{name:"drums",data:drums},{name:"808_bass",data:bass},{name:"dark_melody_pad",data:music},{name:"transitions_fx",data:fx}];
- const sources=[{name:"kick",data:kick},{name:"snare",data:snare},{name:"closed_hat",data:hat},{name:"open_hat",data:openHat},{name:"clap",data:clap},{name:"low_percussion",data:perc},{name:"808_sub",data:make808(sr,29,p.bass.source_duration,p.bass)},{name:"minor_pad_chord",data:padVoices[0]},{name:"transition_riser",data:riser},{name:"crash_hat",data:crash}];
+ // Remove sub rumble from non-bass buses; keep guitar/pad body audible.
+ highpassInPlace(drums,sr,28);highpassInPlace(music,sr,125);highpassInPlace(fx,sr,180);
+ // Build a restrained stereo field: centered drums/bass, short asymmetric melodic reflections.
+ const delayL=Math.floor(sr*.115),delayR=Math.floor(sr*.173),left=new Float32Array(n*2);
+ let peak=0;
+ for(let i=0;i<n;i++){
+  const d=drums[i],b=bass[i],m=music[i],f=fx[i];
+  const ml=m+(i>delayL?music[i-delayL]*.105:0),mr=m+(i>delayR?music[i-delayR]*.13:0);
+  const l=d*.78+b*.74+ml*.66+f*.42,rh=d*.78+b*.74+mr*.66+f*.48;
+  left[i*2]=l;left[i*2+1]=rh;peak=Math.max(peak,Math.abs(l),Math.abs(rh));
+ }
+ // Linear peak normalization leaves a real -1 dBFS ceiling; no hard clipping or heavy tanh distortion.
+ const gain=Math.min(1,0.891/Math.max(.000001,peak));
+ for(let i=0;i<left.length;i++)left[i]*=gain;
+ for(const a of [drums,bass,music,fx])for(let i=0;i<a.length;i++)a[i]*=gain;
+ let masterPeak=0;for(let i=0;i<left.length;i++)masterPeak=Math.max(masterPeak,Math.abs(left[i]));
+ const stems=[{name:"drums",data:drums},{name:"808_bass",data:bass},{name:"melody_and_space",data:music},{name:"transitions_fx",data:fx}];
+ const sources=[{name:"kick",data:kick},{name:"snare",data:snare},{name:"closed_hat",data:hat},{name:"open_hat",data:openHat},{name:"clap",data:clap},{name:"low_percussion",data:perc},{name:"808_sub",data:make808(sr,29,p.bass.source_duration,p.bass)},{name:"minor_pad_chord",data:pads[0]},{name:"transition_riser",data:riser},{name:"crash_hat",data:crash}];
  for(let i=0;i<guitars.length;i++)sources.push({name:"soft_electric_guitar_"+(i+1),data:guitars[i]});
  const files=[{name:"Drill_142_BPM.wav",data:encodeWav(left,sr,2,24)}];
  for(const s of stems)files.push({name:"stems/"+s.name+".wav",data:encodeWav(s.data,sr,1,24)});
  for(const s of sources)files.push({name:"sounds/"+s.name+".wav",data:encodeWav(s.data,sr,1,24)});
- const genreValidation=validateDrillTemplate(template),slideCount=Array.from({length:bars},(_,bar)=>bar).filter(bar=>bar>=4&&bar<28&&(bar%4===1||bar%4===3)).length;const manifest={project:"SoundForge · Constrained Drill",genre_validation:genreValidation,drill_rules:"UK/New York Drill only · half-time · minor key · triplet/swing hats · syncopated kick · monophonic sliding 808 · sparse vocal-safe melody · structured sections",bpm,bars,key:r.key,meter:"4/4",sample_rate:sr,lead:"sparse minor-key soft electric guitar motif",bass:{monophonic:true,glide_enabled:true,slide_count:slideCount},master:"Drill_142_BPM.wav",stems:stems.map(s=>s.name+".wav"),individual_sounds:sources.map(s=>s.name+".wav"),duration_seconds:Number(duration.toFixed(3)),seed};
+ const genreValidation=validateDrillTemplate(template),slideCount=Array.from({length:bars},(_,bar)=>bar).filter(bar=>bar>=4&&bar<28&&bar%2===0).length;
+ const manifest={project:"SoundForge · UK Drill",genre_validation:genreValidation,drill_rules:"UK Drill · half-time · minor key · stable repeating four-bar motif · swung hats · syncopated kick · monophonic sliding 808 · vocal-safe space · controlled stereo depth",bpm,bars,key:r.key,meter:"4/4",sample_rate:sr,master_channels:2,master_bit_depth:24,lead:"repeating four-bar soft electric guitar motif",bass:{monophonic:true,glide_enabled:true,slide_count:slideCount},master:"Drill_142_BPM.wav",stems:stems.map(s=>s.name+".wav"),individual_sounds:sources.map(s=>s.name+".wav"),duration_seconds:Number(duration.toFixed(3)),seed};
  files.push({name:"project.json",data:JSON.stringify(manifest,null,2)});
  files.push({name:"task.json",data:JSON.stringify(task,null,2)});
- files.push({name:"report.json",data:JSON.stringify({status:"rendered_pending_listening",engine:"SoundForge Drill DSP 1.0",bpm,bars,duration_seconds:Number(duration.toFixed(3)),sample_rate:sr,master_channels:2,master_bit_depth:24,stem_channels:1,stem_bit_depth:24,peak_dbfs:Number((20*Math.log10(Math.max(1e-9,masterPeak))).toFixed(3)),clipping:false,seed,listening_status:"pending_listening",notes:"Procedural original synthesis; perceptual acceptance requires user listening."},null,2)});
+ files.push({name:"report.json",data:JSON.stringify({status:"rendered_pending_listening",engine:"SoundForge Drill DSP 1.1",bpm,bars,duration_seconds:Number(duration.toFixed(3)),sample_rate:sr,master_channels:2,master_bit_depth:24,peak_dbfs:Number((20*Math.log10(Math.max(1e-9,masterPeak))).toFixed(3)),true_peak_ceiling_dbfs:-1,clipping:false,normalization:"linear peak normalization; no hard clipping",listening_status:"pending_listening",notes:"Arrangement uses a repeated four-bar motif, continuous section transitions, restrained stereo reflections and -1 dBFS peak ceiling. Perceptual acceptance requires user listening."},null,2)});
  return{data:zip(files),manifest,genreValidation,files:files.map(f=>f.name),duration,peak:masterPeak,masterAudio:left};
 }
+
