@@ -997,7 +997,7 @@
               "transitions_fx",
               "night_atmosphere"
             ],
-            "individual_sounds": "mono PCM-24 WAV: kick, snare, hats, Afro shaker, shekere, conga, bongo, woodblock, 808, Rhodes, night guitar, warm pad, night-air atmosphere, strings, synthesized vocal texture and transitions",
+            "individual_sounds": "mono PCM-24 WAV: kick, snare, closed hats, short hi-hat roll, open hat, Afro shaker, shekere, conga, bongo, woodblock, 808, Rhodes, night guitar, warm pad, night-air atmosphere, strings, synthesized vocal texture and transitions",
             "project_json": true,
             "technical_report": true
           },
