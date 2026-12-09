@@ -445,7 +445,7 @@
       "id": "drill_beat_v1",
       "status": "enabled",
       "kind": "procedural_music_group",
-      "description": "Genre-constrained UK/New York Drill generator: 138–145 BPM half-time, minor-key motif, syncopated kick, swung triplet hats, monophonic true-glide 808, vocal-safe sparse melody and fixed section architecture.",
+      "description": "Genre-constrained UK Drill generator: 138–145 BPM half-time, minor-key motif, syncopated kick, swung triplet hats, monophonic true-glide 808, vocal-safe sparse melody and fixed section architecture.",
       "operations": [
         "render_group"
       ],
@@ -511,7 +511,7 @@
               ]
             }
           ],
-          "structure": "142 BPM UK/New York Drill, 4/4 half-time, F minor. Sparse two-note guitar phrases with gaps, syncopated kick, triplet/swing hats, half-time snare, monophonic 808 with two or more controlled glides per four bars, clear intro/verse/breakdown/hook/variation/outro, and reserved vocal space.",
+          "structure": "142 BPM UK Drill, 4/4 half-time, F minor. Sparse two-note guitar phrases with gaps, syncopated kick, triplet/swing hats, half-time snare, monophonic 808 with two or more controlled glides per four bars, clear intro/verse/breakdown/hook/variation/outro, and reserved vocal space.",
           "root_notes": [
             29,
             24,
@@ -747,7 +747,7 @@
           }
         },
         "genre_rules": {
-          "style": "uk_new_york_drill",
+          "style": "uk_drill",
           "tempo_min": 138,
           "tempo_max": 145,
           "half_time": true,
