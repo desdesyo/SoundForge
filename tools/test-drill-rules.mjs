@@ -59,10 +59,10 @@ for(const mutate of [
 ]){const bad=structuredClone(sexyTemplate);mutate(bad);assert.throws(()=>mod.validateSexyDrillTemplate(bad))}
 const sexy=mod.renderSexyDrillProject(sexyTemplate,731904,{operation:"test"});
 assert.equal(sexy.genreValidation.valid,true);
-assert.equal(sexy.manifest.project,"SoundForge · Sexy Drill / Night Afro Drill");
-assert.equal(sexy.manifest.production_profile,"soulful_cinematic_rap_hybrid_v1");
-assert.ok(sexy.manifest.production_axes.includes("soulful piano harmony")&&sexy.manifest.production_axes.includes("retro analog synth motion"));
-assert.equal(sexy.manifest.jersey_club_switch,true);
+assert.equal(sexy.manifest.project,"SoundForge · Sexy Drill / New Motif v18");
+assert.equal(sexy.manifest.production_profile,"stable_flow_new_motif_relief_v1");
+assert.ok(sexy.manifest.production_axes.includes("new C-sharp-minor soul motif")&&sexy.manifest.production_axes.includes("single fixed drill drum groove"));
+assert.equal(sexy.manifest.jersey_club_switch,false);
 assert.equal(sexy.manifest.bass.monophonic,true);
 assert.equal(sexy.manifest.bass.warm,true);
 assert.ok(sexy.manifest.duration_seconds>=150&&sexy.manifest.duration_seconds<=180,"Sexy Drill duration must be 2:30–3:00");
