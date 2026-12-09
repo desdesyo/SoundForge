@@ -71,7 +71,7 @@ async function ensureDrillAudio(){
  const task={schema_version:"1.0",task_id:"sf-drill-preview-"+Date.now().toString(36),operation:"preview",template_id:"drill_beat_v1",seed:1462026,output:{sample_rate:48000,channels:2,subtype:"PCM_24"}};
  const result=renderDrillProject(template,task.seed,task);
  drillMasterBuffer=buildDrillBuffer(result);
- $("drillStatus").textContent="Готов к прослушиванию · 52,6 сек · 142 BPM · F minor.";
+ $("drillStatus").textContent="Готов к прослушиванию · 54,1 сек · 142 BPM · F minor.";
 }
 async function playDrill(){
  const b=$("drillPlay");
