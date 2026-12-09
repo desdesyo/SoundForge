@@ -143,8 +143,8 @@ export function validateSexyDrillTemplate(template){
  if(g?.style!=="sexy_drill_rnb"||g.warm_rnb_palette!==true||g.swing_required!==true||g.vocal_space_required!==true||g.licensed_samples_only!==true||g.jersey_switch_required!==true||g.sparse_hook_motif!==true)throw Error("Sexy Drill: не выполнен отдельный жанровый контракт");
  if(a?.snare_beat!==2||!Array.isArray(a.sections)||required.some(name=>!a.sections.some(s=>s.name===name))||!Array.isArray(a.kick_patterns)||a.kick_patterns.length<4)throw Error("Sexy Drill: отсутствует грув или структура секций");
  if(!b||b.glide_enabled!==true||b.monophonic!==true||b.warm!==true||b.slide_seconds<0.12)throw Error("Sexy Drill: нужен тёплый монофонический 808 с контролируемым glide");
- const minor=[0,2,3,5,7,8,10],roots=a.root_notes||[];
- if(roots.length<4||roots.some(n=>!minor.includes(((n%12)+12)%12)))throw Error("Sexy Drill: 808 выходит за пределы минорной гаммы");
+ const minor=[0,2,3,5,7,8,10],roots=a.root_notes||[],keyName=String(r.key).match(/^[A-G](?:#|b)?/i)?.[0]||"C",pitchClass={C:0,"C#":1,Db:1,D:2,"D#":3,Eb:3,E:4,F:5,"F#":6,Gb:6,G:7,"G#":8,Ab:8,A:9,"A#":10,Bb:10,B:11}[keyName]??0;
+ if(roots.length<4||roots.some(n=>!minor.includes((((n%12)-pitchClass)+12)%12)))throw Error("Sexy Drill: 808 выходит за пределы минорной гаммы");
  return{valid:true,style:g.style,tempo:r.bpm,key:r.key,bars:r.bars,required_sections:required};
 }
 function makeRhodes(sr,midi,duration,p,velocity=1){
