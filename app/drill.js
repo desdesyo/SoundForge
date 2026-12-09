@@ -423,7 +423,7 @@ export function validateReferenceBeatTemplate(template){
  return{valid:true,style:g.style,key:r.key,tempo:r.bpm,bars:r.bars,sections:required,scale:"D major / B natural minor"};
 }
 export function renderReferenceBeatProject(template,seed=912604,task={}){
- const validation=validateReferenceBeatTemplate(template),r=template.recipe,a=r.arrangement,sr=r.sample_rate,bpm=r.bpm,beat=60/bpm,bars=r.bars,duration=bars*4*beat,n=Math.ceil(duration*sr),random=rng(seed),instrumentVariant=task.instrument_variant==="warm_analog_pluck"?"warm_analog_pluck":"original";
+ const validation=validateReferenceBeatTemplate(template),r=template.recipe,a=r.arrangement,sr=r.sample_rate,bpm=r.bpm,beat=60/bpm,bars=r.bars,duration=bars*4*beat,n=Math.ceil(duration*sr),random=rng(seed),instrumentVariant=task.instrument_variant==="modern_electric_guitar"?"modern_electric_guitar":task.instrument_variant==="warm_analog_pluck"?"warm_analog_pluck":"original";
  const drums=new Float32Array(n),bass=new Float32Array(n),harmony=new Float32Array(n),lead=new Float32Array(n),atmosphere=new Float32Array(n);
  const t=(bar,b)=>((bar*4+b)*beat),sectionAt=bar=>a.sections.find(s=>bar>=s.bars[0]&&bar<=s.bars[1])?.name||"verse";
  const kick=makeKick(sr,{duration:.42,base_hz:48,sweep_hz:92,sweep_decay:22,decay:15,level:.78,transient_seconds:.012,transient_gain:.15});
@@ -461,15 +461,42 @@ export function renderReferenceBeatProject(template,seed=912604,task={}){
   }
   return out;
  };
+ // Modern clean electric guitar: picked string partials, a short pick transient, mild amp saturation,
+ // cabinet filtering and restrained delayed vibrato. This is intentionally not the old sine-led guitar voice.
+ const modernElectricGuitarNote=(midi,len,level=.145,salt=0)=>{
+  const count=Math.max(1,Math.floor(sr*len)),out=new Float32Array(count),f=440*Math.pow(2,(midi-69)/12),rnd=rng(seed+midi*7919+salt);
+  let phase=0,body=0,pickLp=0,peak=0;
+  for(let i=0;i<count;i++){
+   const sec=i/sr,attack=1-Math.exp(-sec*430),env=attack*Math.exp(-sec*1.38);
+   const vibrato=sec<.085?0:Math.sin(2*Math.PI*4.6*(sec-.085))*.00115;
+   phase+=2*Math.PI*f*(1+vibrato)/sr;
+   const string= Math.sin(phase)
+    +.31*Math.sin(phase*2.003+.025)
+    +.19*Math.sin(phase*3.008+.06)
+    +.105*Math.sin(phase*4.018+.11)
+    +.052*Math.sin(phase*5.035+.16)
+    +.022*Math.sin(phase*6.06+.21);
+   const pickNoise=i<sr*.016?rnd()*Math.exp(-sec*185)*.16:0;
+   pickLp+=.32*(pickNoise-pickLp);
+   const raw=string*env+pickLp;
+   body+=.29*(raw-body);
+   const amp=Math.tanh(body*1.72)/Math.tanh(1.72);
+   const sample=amp*level;
+   out[i]=sample;peak=Math.max(peak,Math.abs(sample));
+  }
+  const scale=.82/Math.max(.0001,peak);
+  for(let i=0;i<count;i++)out[i]*=scale;
+  return out;
+ };
  const chordPatches=a.chords.map((ch,ci)=>{const out=new Float32Array(Math.floor(sr*beat*3.85));for(let j=0;j<ch.length;j++){const v=note(ch[j],beat*3.85,.052,1.35,"keys",ci*11+j);for(let i=0;i<v.length;i++)out[i]+=v[i]}return out});
- const leadPatches=a.lead_phrases.map((phrase,ci)=>phrase.map((m,j)=>note(m,instrumentVariant==="warm_analog_pluck" ? .58 : .72,instrumentVariant==="warm_analog_pluck" ? .19 : .15,instrumentVariant==="warm_analog_pluck"?2.45:3.8,instrumentVariant==="warm_analog_pluck"?"analog_pluck":"guitar",ci*31+j)));
+ const leadPatches=a.lead_phrases.map((phrase,ci)=>phrase.map((m,j)=>instrumentVariant==="modern_electric_guitar"?modernElectricGuitarNote(m,.78,.145,ci*31+j):note(m,instrumentVariant==="warm_analog_pluck" ? .58 : .72,instrumentVariant==="warm_analog_pluck" ? .19 : .15,instrumentVariant==="warm_analog_pluck"?2.45:3.8,instrumentVariant==="warm_analog_pluck"?"analog_pluck":"guitar",ci*31+j)));
  const bassNote=(midi,len,level=.32)=>{const count=Math.floor(sr*len),out=new Float32Array(count),f=440*Math.pow(2,(midi-69)/12);let ph=0;for(let i=0;i<count;i++){const sec=i/sr;ph+=2*Math.PI*f/sr;const env=Math.min(1,sec/.009)*Math.exp(-sec*2.2);out[i]=(Math.sin(ph)+.055*Math.sin(ph*2.001))*env*level}return out};
  const addKick=(bar,b,gain)=>add(drums,kick,t(bar,b),gain);
  let verseGrooveHits=0,dropGrooveHits=0,hatRolls=0,leadNotes=0,bassNotes=0;
  for(let bar=0;bar<bars;bar++){
   const section=sectionAt(bar),v=bar%4,start=t(bar,0),intro=section==="intro",verse=section==="verse"||section==="verse_2",pre=section==="pre_hook",drop=section==="drop"||section==="final_drop",breakdown=section==="breakdown",outro=section==="outro";
   // A single, diatonic four-chord cycle. The voicings are stable; the arrangement changes around them.
-  add(harmony,chordPatches[v],start,intro?.82:verse?.46:breakdown?.38:outro?.28:drop?.66:.52);
+  add(harmony,chordPatches[v],start,(intro?.82:verse?.46:breakdown?.38:outro?.28:drop?.66:.52)*(instrumentVariant==="modern_electric_guitar"?.78:1));
   // Vocal verses leave whole beats and bars clear: no continuous upper-register ostinato.
   if(drop||pre||intro&&bar>=4||breakdown&&bar%2===0){
    const phrase=leadPatches[v],cycle=bar%4;
@@ -523,13 +550,13 @@ export function renderReferenceBeatProject(template,seed=912604,task={}){
  for(const bus of [drums,bass,harmony,lead,atmosphere])for(let i=0;i<bus.length;i++)bus[i]*=gain;
  const rms=x=>Math.sqrt(x.reduce((sum,v)=>sum+v*v,0)/Math.max(1,x.length));
  const metrics={master_rms:Number(rms(stereo).toFixed(6)),master_peak:Number((peak*gain).toFixed(6)),drums_rms:Number(rms(drums).toFixed(6)),bass_rms:Number(rms(bass).toFixed(6)),kick_to_bass_db:Number((20*Math.log10(Math.max(1e-9,rms(drums))/Math.max(1e-9,rms(bass)))).toFixed(3)),harmony_rms:Number(rms(harmony).toFixed(6)),lead_rms:Number(rms(lead).toFixed(6)),atmosphere_rms:Number(rms(atmosphere).toFixed(6)),verse_groove_hits:verseGrooveHits,drop_groove_hits:dropGrooveHits,hat_rolls:hatRolls,lead_notes:leadNotes,bass_notes:bassNotes};
- const stems=[{name:"drums_verse_and_drop",data:drums},{name:"chord_harmony",data:harmony},{name:instrumentVariant==="warm_analog_pluck"?"warm_analog_pluck_hook":"melodic_guitar_hook",data:lead},{name:"musical_bass",data:bass},{name:"night_atmosphere",data:atmosphere}];
- const manifest={project:instrumentVariant==="warm_analog_pluck"?"SoundForge · Night Drive Melodic Rap v1.2 · Warm Analog Pluck":"SoundForge · Night Drive Melodic Rap v1.1",version:instrumentVariant==="warm_analog_pluck"?"1.2":"1.1",lead_instrument:instrumentVariant==="warm_analog_pluck"?"Warm Analog Pluck · rounded low-pass synth, soft pitch bloom, short decay":"Soft electric guitar",production_profile:"melodic_rap_reference_v1",reference_dna:["ANDRO: melodic warmth and emotional phrasing","Palagin / Slava Marlow: modern synth and beat arrangement","HammAli & Navai: melodic minor-key emotion and vocal-first space","Cakeboy / GONE.Fludd: contemporary rap bounce and sound-design restraint","Баста: soulful chord movement and memorable instrumental motifs","Bugatti Music / Black Star: polished, confident, danceable commercial energy"],key:r.key,scale:"D major / B natural minor",chord_progression:"Bm7 – Gmaj7 – Dadd9 – Aadd9",bpm,bars,meter:"4/4",sample_rate:sr,master_channels:2,master_bit_depth:24,duration_seconds:Number(duration.toFixed(3)),arrangement:a.sections,drum_grooves:{verse:"restrained quarter-note hat, sparse kick, half-time snare",drop:"four-on-the-bar syncopated kick pattern, denser eighth-note hats, phrase-end fills"},vocal_space:"Sparse verse accompaniment with intentional rests and no continuous high-register ostinato.",bass:"Chord-root and fifth movement with syncopation, phrase rests, earlier first-beat entry, faster transient and reduced pressure; no continuous glide.",bass_timing:{drop_entry_beats:0.02,verse_entry_beats:0.06,intro_entry_beats:0.08,breakdown_entry_beats:0.12,attack_seconds:0.009,master_mix_gain:0.68},mix:"Warm low-harmonic keys and guitar, softened noise hats, centered low end, restrained atmosphere, -1 dBFS peak ceiling.",validation,metrics,stems:stems.map(x=>x.name+".wav"),seed};
- const files=[{name:instrumentVariant==="warm_analog_pluck"?"Night_Drive_Melodic_Rap_v1_2_104BPM.wav":"Night_Drive_Melodic_Rap_104BPM.wav",data:encodeWav(stereo,sr,2,24)}];
+ const stems=[{name:"drums_verse_and_drop",data:drums},{name:"background_piano_harmony",data:harmony},{name:instrumentVariant==="modern_electric_guitar"?"modern_electric_guitar_hook":instrumentVariant==="warm_analog_pluck"?"warm_analog_pluck_hook":"melodic_guitar_hook",data:lead},{name:"musical_bass",data:bass},{name:"night_atmosphere",data:atmosphere}];
+ const manifest={project:instrumentVariant==="modern_electric_guitar"?"SoundForge · Night Drive Melodic Rap v1.3 · Modern Electric Guitar":instrumentVariant==="warm_analog_pluck"?"SoundForge · Night Drive Melodic Rap v1.2 · Warm Analog Pluck":"SoundForge · Night Drive Melodic Rap v1.1",version:instrumentVariant==="modern_electric_guitar"?"1.3":instrumentVariant==="warm_analog_pluck"?"1.2":"1.1",lead_instrument:instrumentVariant==="modern_electric_guitar"?"Modern clean electric guitar · picked string harmonics, mild amp saturation, cabinet tone and subtle vibrato":"Warm Analog Pluck · rounded low-pass synth, soft pitch bloom, short decay",background_instrument:instrumentVariant==="modern_electric_guitar"?"Soft piano chord bed · retained behind the guitar hook":"Soft chord keys",background_piano_role:instrumentVariant==="modern_electric_guitar"?"Background harmony only; reduced level to leave the electric guitar hook in front":"Chord harmony",production_profile:"melodic_rap_reference_v1",reference_dna:["ANDRO: melodic warmth and emotional phrasing","Palagin / Slava Marlow: modern synth and beat arrangement","HammAli & Navai: melodic minor-key emotion and vocal-first space","Cakeboy / GONE.Fludd: contemporary rap bounce and sound-design restraint","Баста: soulful chord movement and memorable instrumental motifs","Bugatti Music / Black Star: polished, confident, danceable commercial energy"],key:r.key,scale:"D major / B natural minor",chord_progression:"Bm7 – Gmaj7 – Dadd9 – Aadd9",bpm,bars,meter:"4/4",sample_rate:sr,master_channels:2,master_bit_depth:24,duration_seconds:Number(duration.toFixed(3)),arrangement:a.sections,drum_grooves:{verse:"restrained quarter-note hat, sparse kick, half-time snare",drop:"four-on-the-bar syncopated kick pattern, denser eighth-note hats, phrase-end fills"},vocal_space:"Sparse verse accompaniment with intentional rests and no continuous high-register ostinato.",bass:"Chord-root and fifth movement with syncopation, phrase rests, earlier first-beat entry, faster transient and reduced pressure; no continuous glide.",bass_timing:{drop_entry_beats:0.02,verse_entry_beats:0.06,intro_entry_beats:0.08,breakdown_entry_beats:0.12,attack_seconds:0.009,master_mix_gain:0.68},mix:"Warm low-harmonic keys and guitar, softened noise hats, centered low end, restrained atmosphere, -1 dBFS peak ceiling.",validation,metrics,stems:stems.map(x=>x.name+".wav"),seed};
+ const files=[{name:instrumentVariant==="modern_electric_guitar"?"Night_Drive_Melodic_Rap_v1_3_Modern_Electric_Guitar_104BPM.wav":instrumentVariant==="warm_analog_pluck"?"Night_Drive_Melodic_Rap_v1_2_104BPM.wav":"Night_Drive_Melodic_Rap_104BPM.wav",data:encodeWav(stereo,sr,2,24)}];
  for(const stem of stems)files.push({name:"stems/"+stem.name+".wav",data:encodeWav(stem.data,sr,1,24)});
- const sources=[{name:"soft_kick",data:kick},{name:"warm_snare",data:snare},{name:"soft_hat",data:hat},{name:instrumentVariant==="warm_analog_pluck"?"warm_analog_pluck":"warm_chord",data:instrumentVariant==="warm_analog_pluck"?leadPatches[0][0]:chordPatches[0]},{name:"warm_bass",data:bassNote(a.bass_roots[0],1.2,.3)}];
+ const sources=[{name:"soft_kick",data:kick},{name:"warm_snare",data:snare},{name:"soft_hat",data:hat},{name:instrumentVariant==="modern_electric_guitar"?"modern_electric_guitar":instrumentVariant==="warm_analog_pluck"?"warm_analog_pluck":"warm_chord",data:instrumentVariant==="modern_electric_guitar"?leadPatches[0][0]:instrumentVariant==="warm_analog_pluck"?leadPatches[0][0]:chordPatches[0]},{name:"warm_bass",data:bassNote(a.bass_roots[0],1.2,.3)}];
  for(const source of sources)files.push({name:"sounds/"+source.name+".wav",data:encodeWav(source.data,sr,1,24)});
- files.push({name:"project.json",data:JSON.stringify(manifest,null,2)},{name:"task.json",data:JSON.stringify(task,null,2)},{name:"report.json",data:JSON.stringify({status:"rendered_pending_user_listening",engine:instrumentVariant==="warm_analog_pluck"?"Independent Melodic Rap DSP 1.2":"Independent Melodic Rap DSP 1.1",version:instrumentVariant==="warm_analog_pluck"?"1.2":"1.1",lead_instrument:instrumentVariant==="warm_analog_pluck"?"warm_analog_pluck":"soft_electric_guitar",clipping:false,peak_ceiling_dbfs:-1,bass_timing:{drop_entry_beats:0.02,attack_seconds:0.009,master_mix_gain:0.68},perceptual_acceptance:"pending_user_listening",metrics},null,2)});
+ files.push({name:"project.json",data:JSON.stringify(manifest,null,2)},{name:"task.json",data:JSON.stringify(task,null,2)},{name:"report.json",data:JSON.stringify({status:"rendered_pending_user_listening",engine:instrumentVariant==="modern_electric_guitar"?"Independent Melodic Rap DSP 1.3":instrumentVariant==="warm_analog_pluck"?"Independent Melodic Rap DSP 1.2":"Independent Melodic Rap DSP 1.1",version:manifest.version,lead_instrument:instrumentVariant==="modern_electric_guitar"?"modern_clean_electric_guitar":instrumentVariant==="warm_analog_pluck"?"warm_analog_pluck":"soft_electric_guitar",background_instrument:manifest.background_instrument,clipping:false,peak_ceiling_dbfs:-1,bass_timing:{drop_entry_beats:0.02,attack_seconds:0.009,master_mix_gain:0.68},perceptual_acceptance:"pending_user_listening",metrics},null,2)});
  const data=task.operation==="preview"?null:zip(files);
  return{data,manifest,validation,files:files.map(x=>x.name),duration,peak:peak*gain,metrics,masterAudio:stereo};
 }
