@@ -692,6 +692,19 @@
             "filter_sweep": 0.22,
             "rise_power": 1.8,
             "level": 0.3
+          },
+          "crash": {
+            "duration": 1.15,
+            "lowpass": 0.19,
+            "metallic_hz": [
+              6800,
+              9100,
+              12400
+            ],
+            "metallic_gain": 0.07,
+            "noise_gain": 0.72,
+            "decay": 3.4,
+            "level": 0.38
           }
         }
       },
