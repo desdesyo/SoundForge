@@ -1,6 +1,6 @@
 # SoundForge — база знаний и обязательные правила
 
-Версия: 1.5.0. Статус: браузерная архитектура утверждена; доступны FM-, гитарный и флейтовый синтезаторы, а также генератор оригинальных музыкальных групп Drill.
+Версия: 1.7.0. Статус: браузерная архитектура утверждена; доступны FM-, гитарный и флейтовый синтезаторы, а также генератор оригинальных музыкальных групп Drill.
 
 ## Назначение
 SoundForge — автономная среда создания звуков по естественно-языковому описанию. Пользователь описывает результат; оператор переводит запрос в JSON по утверждённой схеме и выбирает зарегистрированный шаблон. Движок создаёт звук локально в браузере. Результат можно прослушать, скачать и сохранить в библиотеку проекта.
@@ -126,3 +126,12 @@ Reference added: Afroplug, “How to Make Sexy Drill Beats like Cash Cobain” (
 The current drill_beat_v1 remains a constrained Dark/UK Drill recipe at 142 BPM in F minor. Do not silently reinterpret its output as Sexy Drill and do not weaken its UK Drill validator to accommodate this doctrine. Sexy Drill requires its own registered recipe/validator and explicit mode selection before the engine may generate it. Until that separate implementation exists, Sexy Drill is a documented production target, not an enabled render mode. A future implementation may retain the Drill rhythmic foundation while replacing the dark melody palette with R&B/soul harmony, warmer 808 treatment, more sensual textures and additional vocal space.
 
 Source: Afroplug, “How to Make Sexy Drill Beats like Cash Cobain” (https://afroplug.com/blog/sexy-drill/). Supporting cross-check: Splice, “REIMAGINED SEXY DRILL” (https://splice.com/sounds/packs/jazzfeezy/reimagined-sexy-drill-james-penley/story). These are summarized production principles, not copied presets, MIDI, samples or arrangements.
+
+
+## Методика «Школа Битмейкинга» (1.7.0)
+
+Добавлена отдельная рабочая база `knowledge/BEATMAKING_SCHOOL_METHOD.md` по публичным материалам Станислава Меляшова (garfprod). Она включает подтверждённую программу официального курса, доступные темы канала и разбор таймкодов видео SEXY DRILL. SoundForge обязан применять эти принципы при планировании мелодий, аккордов, арпеджио, баса, тембров и аранжировки.
+
+Ключевой переносимый процесс: сначала жанровая задача и главная мелодическая идея; затем контрастные второстепенные партии/арпеджио; после этого бас и драм-партия; затем вокальные/текстурные акценты и переходы; в конце — структура, баланс и проверка относительно референса. Каждый слой обязан иметь отдельную музыкальную функцию. Вариации должны развивать узнаваемый мотив, а не заменять его случайными нотами.
+
+Границы достоверности: VK-ролик SEXY DRILL доступен по описанию и таймкодам, но не был полностью прослушан/транскрибирован этим проходом. Официальная программа курса подтверждает тематику уроков, но не все конкретные настройки и решения. Не приписывать автору неподтверждённые ноты, MIDI, пресеты или числовые параметры. Индекс остальных видео — рабочая очередь, не заявление о полном просмотре 492 видео канала. Sexy Drill остаётся отдельным жанровым режимом и не смешивается с текущим UK Drill.
