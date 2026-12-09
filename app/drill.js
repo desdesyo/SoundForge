@@ -66,7 +66,7 @@ function zip(files){
 }
 export function validateDrillTemplate(template){
  const r=template?.recipe, a=r?.arrangement, g=r?.genre_rules, b=r?.dsp?.bass;
- const required=["intro","hook","verse","hook_b","outro"];
+ const required=["intro","hook","verse","bridge","hook_b","outro"];
  if(template?.id!=="drill_beat_v1"||template.status!=="enabled")throw Error("Drill: разрешён только активный шаблон drill_beat_v1");
  if(!r||r.bpm<138||r.bpm>145||r.meter!=="4/4"||r.bars!==32||!String(r.key).toLowerCase().includes("minor"))throw Error("Drill: нарушены обязательные параметры темпа, размера, тональности или длины");
  if(!g||g.style!=="uk_drill"||g.half_time!==true||g.tempo_min!==138||g.tempo_max!==145||g.bass_monophonic!==true||g.bass_glide!==true||g.bass_slides_per_4_bars_min<2||g.canon_version!=="uk_drill_production_v1"||g.regional_profile!=="uk_drill"||g.profile_required!==true||g.snare_map!=="beat_3_plus_optional_late_counter_snare"||g.hat_pattern_family!=="uk_drill_1_2_2_broken_16th_triplet"||g.hat_velocity_variation_required!==true||g.hat_rolls_per_4_bars_min<2||g.hats_must_not_be_constant_eighths!==true||g.bass_glide_events_per_4_bars_min<2||g.bass_slide_must_be_audible!==true||g.kick_808_interlock_required!==true||g.dark_minor_melody_required!==true||g.melodic_density!=="sparse_with_phrase_variation"||g.vocal_midrange_space_required!==true||g.mono_sub_required!==true||g.kick_808_separation_required!==true||g.dropout_transitions_required!==true||g.glass_bell_default_forbidden!==true||g.supporting_layers_required!==true||g.dynamic_velocity_required!==true||g.instrument_roles_min<3||g.role_separation_required!==true)throw Error("Drill: обязательный UK Drill production canon не выполнен");
@@ -97,6 +97,7 @@ export function renderDrillProject(template,seed=1462026,task={}){
   intro:[[1.25,0]],
   hook:[[.5,0],[1.75,2],[2.75,1]],
   verse:[[1.25,1],[3.25,0]],
+  bridge:[[.75,0],[2.75,1]],
   hook_b:[[.25,2],[1.5,1],[2.5,0],[3.5,2]],
   outro:[[1,0]]
  };
@@ -107,17 +108,20 @@ export function renderDrillProject(template,seed=1462026,task={}){
  const scaleStep=(note,direction)=>{let x=note;for(let i=0;i<3;i++){x+=direction;if(minorScale.has(((x%12)+12)%12))return x}return note};
  for(let bar=0;bar<bars;bar++){
   const section=sectionAt(bar),v=bar%4,barStart=t(bar,0),padVoice=pads[v];
-  const intro=section==="intro",breakdown=section==="verse",outro=section==="outro",drop=section==="hook"||section==="hook_b";
+  const intro=section==="intro",bridge=section==="bridge",breakdown=section==="verse"||bridge,outro=section==="outro",drop=section==="hook"||section==="hook_b";
   const sparseOutro=outro&&bar>=30;
   // Harmonic bed changes once per bar and overlaps gently, avoiding abrupt empty holes.
-  const padVelocity=(intro?.48:breakdown?.34:outro?.25:drop?.42:.32)*(.82+random()*.32);
+  const padVelocity=(intro?.48:bridge?.26:breakdown?.34:outro?.25:drop?.42:.32)*(.82+random()*.32);
   add(music,padVoice,barStart,padVelocity);
   const chord=padChords[v],leadTones=chord.map(note=>note+12<65?note+24:note+12),phrase=sectionPhrases[section]||sectionPhrases.verse;
   const phraseVariant=(Math.floor(bar/4)+(section==="hook_b"?1:0))%4;
   if(!sparseOutro){
    // Chord-aware lead: phrase rhythm changes by section; notes are drawn from the active chord.
    const phraseGain=(intro?.48:breakdown?.35:outro?.25:drop?.43:.36)*(.78+random()*.34);
-   const phraseEvents=phrase.map((event,index)=>{const target=leadTones[(event[1]+phraseVariant+(index===2&&bar%8===7?1:0))%leadTones.length];const previous=leadTones[(phrase[Math.max(0,index-1)][1]+phraseVariant)%leadTones.length];const passing=index===1&&(bar+phraseVariant)%2===0?scaleStep(previous,target>=previous?1:-1):target;return{beat:event[0],pitch:passing,kind:passing===target?"chord_tone":"diatonic_passing_tone"}});
+   const phraseEvents=bridge?[
+    {beat:.75,pitch:scaleStep(leadTones[0],1),kind:"tension_note"},
+    {beat:2.75,pitch:leadTones[1],kind:"tension_resolution"}
+   ]:phrase.map((event,index)=>{const target=leadTones[(event[1]+phraseVariant+(index===2&&bar%8===7?1:0))%leadTones.length];const previous=leadTones[(phrase[Math.max(0,index-1)][1]+phraseVariant)%leadTones.length];const passing=index===1&&(bar+phraseVariant)%2===0?scaleStep(previous,target>=previous?1:-1):target;return{beat:event[0],pitch:passing,kind:passing===target?"chord_tone":"diatonic_passing_tone"}});
    if(section==="hook_b"&&bar%4===3)phraseEvents.push({beat:3.75,pitch:leadTones[(phraseVariant+2)%leadTones.length]});
    if(section==="verse"&&bar%4===0)phraseEvents.splice(1);
    if(section==="intro"&&bar%2===1)phraseEvents.length=0;
@@ -128,8 +132,8 @@ export function renderDrillProject(template,seed=1462026,task={}){
    }
    // Independent lower counter-line: different rhythm, contour and note density; it answers lead gaps.
    if(!intro&&!outro&&(drop||bar%2===1)){
-    const counterPattern=section==="hook_b"?[1,2,3]:section==="verse"?[2.25]:[0,2.25,3.5];
-    const counterDegrees=section==="hook_b"?[1,0,2]:section==="verse"?[2]:[2,0,1];
+    const counterPattern=section==="bridge"?[1.5,3.25]:section==="hook_b"?[1,2,3]:section==="verse"?[2.25]:[0,2.25,3.5];
+    const counterDegrees=section==="bridge"?[0,2]:section==="hook_b"?[1,0,2]:section==="verse"?[2]:[2,0,1];
     for(let ci=0;ci<counterPattern.length;ci++){
      const beatNo=counterPattern[ci];
      if(compositionEvents.lead.some(e=>e.bar===bar+1&&Math.abs(e.beat-beatNo)<.42))continue;
@@ -147,7 +151,7 @@ export function renderDrillProject(template,seed=1462026,task={}){
    // Sustained upper strings enter only in hooks, reinforcing the chord without crowding the verse.
    if(drop&&(bar%4===0||bar%4===2))add(strings,stringVoices[v],barStart,.36+random()*.12);
   }
-  compositionEvents.sections.push({bar:bar+1,name:section,phrase_family:section,variant:phraseVariant,vocal_space:breakdown?"wide":drop?"moderate":"wide"});
+  compositionEvents.sections.push({bar:bar+1,name:section,phrase_family:section,variant:phraseVariant,vocal_space:breakdown?"wide":drop?"moderate":"wide",transformation:bridge?"harmonic_tension_breakdown":section==="hook_b"?"developed_hook":section==="verse"?"reduced_vocal_space":"section_phrase"});
   if(bar%4===3&&!outro){
    const nextChord=padChords[(v+1)%4],pickup=nextChord[0]+12<65?nextChord[0]+24:nextChord[0]+12;
    if(!compositionEvents.lead.some(e=>e.bar===bar+1&&Math.abs(e.beat-3.75)<.2)){
@@ -174,17 +178,20 @@ export function renderDrillProject(template,seed=1462026,task={}){
    add(drums,snare,t(bar,r.arrangement.snare_beat),.34+random()*.12);
    if(v===3)add(drums,clap,t(bar,2),.16);
    if(bar%2===1)add(drums,snare,t(bar,3.5),.13);
+  }else if(bridge){
+   // Four-bar bridge drops the kick, thins the hats and lets the tension phrase breathe.
+   add(drums,snare,t(bar,2),.14+random()*.025);
   }else{
-   if(v===0||v===2){const a0=t(bar,pattern[0]),a1=t(bar,pattern[pattern.length-1]);kickEvents.push(a0,a1);add(drums,kick,a0,.24);add(drums,kick,a1,.18)}
+   if(v===0||v===2){const a0=t(bar,pattern[0]),a1=t(bar,pattern[pattern.length-1]);kickEvents.push(a0,a1);add(drums, kick,a0,.24);add(drums,kick,a1,.18)}
    add(drums,snare,t(bar,2),.22+random()*.07);
   }
   // UK Drill broken 1-2-2 / 3+3+2-derived groups; change the pocket every two bars.
-  const hatPattern=hatPatterns[(Math.floor(bar/2)+(section==="hook_b"?1:0))%hatPatterns.length];
+  const hatPattern=bridge?[0,1.5,3.5]:hatPatterns[(Math.floor(bar/2)+(section==="hook_b"?1:0))%hatPatterns.length];
   for(let h=0;h<hatPattern.length;h++){
    const off=hatPattern[h],accent=(h===0||h===2||h===hatPattern.length-1);
    const micro=off%0.5!==0?beat*.012:0;
    const velocity=(accent?.17:.095)+(random()*.035);
-   add(drums,hat,t(bar,off)+micro,velocity*(breakdown?.62:1));
+   add(drums,hat,t(bar,off)+micro,velocity*(bridge?.42:breakdown?.62:1));
   }
   // Triplet bursts are phrase punctuation, not a constant machine-gun roll.
   if((bar%4===3||bar%8===7)&&!breakdown){
@@ -195,9 +202,9 @@ export function renderDrillProject(template,seed=1462026,task={}){
   // Strictly non-overlapping 808 notes: long root, then an optional short response.
   if(!(outro&&bar>=29)){
    const root=roots[(bar-(intro?2:4)+4)%4],next=roots[(bar-(intro?2:4)+5)%4];
-   const leadDuration=bar%4===0?.82:bar%4===2?.94:.78,slide=(bar%2===0)?next:null;
-   add(bass,make808(sr,root,leadDuration,p.bass,slide),barStart,(breakdown?.61:.79)*(.91+random()*.15));
-   if(v===1||v===3){
+   const leadDuration=bridge?1.18:bar%4===0?.82:bar%4===2?.94:.78,slide=!bridge&&bar%2===0?next:null;
+   add(bass,make808(sr,root,leadDuration,p.bass,slide),barStart,(bridge?.43:breakdown?.61:.79)*(.91+random()*.15));
+   if(!bridge&&(v===1||v===3)){
     const response=r.arrangement.bass_response_beats[(bar+v)%r.arrangement.bass_response_beats.length];
     add(bass,make808(sr,next,.42,p.bass),t(bar,response),.46);
    }
