@@ -137,7 +137,7 @@ Source: Afroplug, “How to Make Sexy Drill Beats like Cash Cobain” (https://a
 Границы достоверности: VK-ролик SEXY DRILL доступен по описанию и таймкодам, но не был полностью прослушан/транскрибирован этим проходом. Официальная программа курса подтверждает тематику уроков, но не все конкретные настройки и решения. Не приписывать автору неподтверждённые ноты, MIDI, пресеты или числовые параметры. Индекс остальных видео — рабочая очередь, не заявление о полном просмотре 492 видео канала. Sexy Drill остаётся отдельным жанровым режимом и не смешивается с текущим UK Drill.
 
 
-## Sexy Drill renderer 1.8.0 — implemented, separate from UK Drill
+## Sexy Drill renderer 1.9.0 — dedicated mix and master chain
 
 A dedicated enabled template `sexy_drill_beat_v1` and renderer `renderSexyDrillProject` are now implemented. It has its own validator; the existing `drill_beat_v1` UK Drill contract is unchanged and cannot pass the Sexy Drill validator.
 
@@ -146,3 +146,8 @@ Current deterministic recipe: 142 BPM, 4/4, F minor, 32 bars; Fm–Db–Ab–Eb 
 The browser player now previews and exports this dedicated Sexy Drill mode. ZIP deliverables include a stereo PCM-24 master, six mono stems (drums, 808, Rhodes/strings, lead/guitar/arp, vocal texture, transitions), individual synthesized source WAVs, and project/task/report JSON. The CI suite validates genre separation, required arrangement and palette, Jersey switch, 808 constraints, stereo/duration/finite samples, master headroom, stems and unexplained silent gaps.
 
 The vowel-like accent is an original procedural synth texture, not a human recording or cleared vocal sample. The renderer is technically implemented; perceptual acceptance remains `pending_listening` until the user listens. The recipe is an original interpretation of the documented Sexy Drill production workflow, not a copy of the creator's MIDI, presets, samples or arrangement.
+
+
+### Sexy Drill mix revision 1.9.0
+
+User listening feedback identified two production failures: instruments were masked and the 808 dominated the arrangement; peak normalization alone was not mastering. The renderer now uses instrument-forward gain staging, reduced 808 level, low-pass control on the mono bass, kick-triggered sidechain attenuation on bass and melodic buses, a gentle master-bus compressor, soft saturation and a final -1 dBFS peak ceiling. The master report includes objective bus RMS and bass-to-lead level metrics. Stems are exported as premaster bus stems with the revised balance. Subjective approval still requires user listening; do not label this as professionally mastered or final until reviewed.
