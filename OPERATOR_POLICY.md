@@ -51,3 +51,34 @@ The `drill_beat_v1` generator is not a general-purpose beat generator. Every ren
 
 ## 14. Sexy Drill is a separate target, not an alias for the enabled UK Drill recipe
 When a user requests Sexy Drill / R&B Drill, consult the Sexy Drill doctrine in knowledge/KNOWLEDGE_BASE.md. Do not pass that request through drill_beat_v1 as though it were the same genre, and do not relax or bypass the existing UK Drill validation contract. Until a dedicated Sexy Drill template, catalog entry, renderer behavior and validation tests exist, mark the request as documented-but-not-enabled and identify the missing implementation. Preserve the style's warm R&B/soul palette, restrained swung Drill bounce, smooth controlled 808, subtle textures and deliberate vocal space when designing that future template. Use only original or rights-cleared source material.
+
+
+## 15. Beatmaking School production method 1.7.0
+
+For every music-generation request, consult `knowledge/BEATMAKING_SCHOOL_METHOD.md` and apply the transferable production workflow associated with Stanislav Melyashov (garfprod), while preserving the explicitly requested genre.
+
+Mandatory composition workflow:
+1. Establish genre conventions, emotional target, tempo/key and reference role.
+2. Write or select one clear main motif / chord-loop first.
+3. Add a secondary arpeggio or counter-line only when it has a distinct rhythmic/register function.
+4. Add further synth/string/guitar layers only to fill a defined musical role; never stack layers merely to make the arrangement sound busy.
+5. Fit bass to the harmony and rhythm; keep the 808 in key and leave transient space for the kick.
+6. Build drums to support the established motif and intended pocket.
+7. Add vocal chops, samples and ear-candy only when they strengthen the hook or transitions; use original, user-provided or licensed sources only.
+8. Create variation by changing rhythm, density, register, articulation or orchestration of an established motif. Preserve its identity.
+9. Use fills and genre switches selectively at phrase/section boundaries.
+10. Arrange the complete track from the loop using purposeful entrances, dropouts, returns and transitions.
+11. Balance and compare against a reference at matched loudness; do not equate peak level with quality.
+
+Synthesizer-specific translation:
+- Choose a patch for its musical role (lead, chord bed, arp, counter-line, bass, strings or transition), not at random.
+- Give layers distinct envelopes, register, articulation, spectral density and stereo placement.
+- Establish the dry musical part before adding effects. Use filtering, saturation, delay, reverb and widening only when supported by the active DSP implementation and when they improve clarity.
+- Preserve the lead motif and vocal space. Remove any layer that masks the hook or duplicates another layer without adding a meaningful function.
+- These are production rules derived from the documented workflow and public lesson outline, not claims that the author used specific undisclosed ADSR values, frequencies, MIDI notes or plugin presets.
+
+Source-confidence rule:
+- Distinguish a fully watched/transcribed lesson from a page description, timestamp list or official course syllabus.
+- The SEXY DRILL video is currently indexed from its description and timestamps; do not claim a full audiovisual analysis until the actual video/audio is accessible.
+- The public channel has hundreds of videos. The methodology index is a staged study queue, not proof that all videos have been watched. Add each analyzed video with URL, title, evidence level, transferable principles and a SoundForge regression/listening test.
+- Apply genre-specific methods only to the matching genre. In particular, Sexy Drill / R&B Drill remains separate from the current UK Drill renderer and requires its own template, renderer and validator before it can be generated as that mode.
