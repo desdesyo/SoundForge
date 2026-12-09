@@ -154,6 +154,20 @@ assert.equal(reference.masterAudio.length%2,0,"Reference master must be stereo")
 const referenceFrames=reference.masterAudio.length/2;
 assert.ok(Math.abs(referenceFrames/48000-(72*4*60/104))<0.01,"Reference beat duration must match 72 bars");
 assert.equal(reference.data,null,"Preview must not allocate a large export archive");
+
+const analogPreview=mod.renderReferenceBeatProject(referenceTemplate,912604,{operation:"preview",instrument_variant:"warm_analog_pluck"});
+assert.equal(analogPreview.manifest.project,"SoundForge · Night Drive Melodic Rap v1.2 · Warm Analog Pluck");
+assert.equal(analogPreview.manifest.version,"1.2");
+assert.equal(analogPreview.manifest.lead_instrument,"Warm Analog Pluck · rounded low-pass synth, soft pitch bloom, short decay");
+assert.ok(analogPreview.files.includes("stems/warm_analog_pluck_hook.wav"),"v1.2 must export its distinct lead stem");
+assert.ok(analogPreview.files.includes("sounds/warm_analog_pluck.wav"),"v1.2 must export its individual lead source");
+assert.equal(analogPreview.manifest.chord_progression,reference.manifest.chord_progression,"v1.2 must preserve the approved harmony");
+assert.equal(analogPreview.manifest.bass_timing.drop_entry_beats,reference.manifest.bass_timing.drop_entry_beats,"v1.2 must preserve v1.1 bass timing");
+assert.ok(analogPreview.masterAudio.every(Number.isFinite),"v1.2 master must contain only finite samples");
+assert.ok(analogPreview.peak>0.1&&analogPreview.peak<=0.892,"v1.2 master must retain -1 dBFS ceiling");
+assert.equal(analogPreview.data,null,"v1.2 preview must not allocate an export archive");
+console.log("Night Drive v1.2 warm analog pluck variant checks passed; v1.1 remains unchanged.");
+
 assert.ok(reference.files.includes("Night_Drive_Melodic_Rap_104BPM.wav"));
 assert.ok(reference.files.includes("stems/melodic_guitar_hook.wav"));
 assert.ok(reference.files.includes("stems/musical_bass.wav"));
