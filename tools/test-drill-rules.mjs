@@ -60,6 +60,10 @@ assert.ok(composition.counter_melody.independent&&composition.counter_melody.eve
 assert.ok(composition.counter_events.every(e=>e.midi<65),"Counter-melody must occupy its own lower register, not double the lead");
 assert.ok(composition.section_transformations.some(x=>x.name==="verse"&&x.vocal_space==="wide"),"Verse must preserve vocal space");
 assert.ok(composition.section_transformations.some(x=>x.name==="hook_b"),"Second hook must have its own development");
+assert.ok(composition.turnarounds.length>=6,"Phrase endings must lead into the next harmonic bar");
+assert.ok(composition.lead_events.some(e=>e.kind==="diatonic_passing_tone"),"P0 must use controlled minor-scale passing tones");
+assert.ok(composition.lead_events.some(e=>e.kind==="pickup"),"Phrase turnarounds must include pickups");
+assert.ok(composition.lead_events.some(e=>e.kind==="resolution"&&e.bar===32),"The outro must resolve the composition");
 assert.ok(rendered.files.includes("stems/independent_counter_melody.wav"),"Counter-melody stem must be exported");
 assert.ok(rendered.manifest.hat_programming.phrase_rolls,"phrase-end triplet rolls are mandatory");
 const preview=mod.renderDrillProject(template,12345,{operation:"preview"});
