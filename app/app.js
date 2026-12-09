@@ -69,7 +69,7 @@ async function ensureDrillAudio(){
  $("drillStatus").textContent="Синтезирую бит для прослушивания…";
  await new Promise(resolve=>setTimeout(resolve,30));
  const template=catalog.templates.find(t=>t.id==="melodic_rap_reference_v1"&&t.status==="enabled");if(!template)throw Error("Шаблон Melodic Rap не активирован");
- const task={schema_version:"1.0",task_id:"sf-melodic-rap-preview-"+variant+"-"+Date.now().toString(36),operation:"preview",template_id:"melodic_rap_reference_v1",instrument_variant:variant==="v1.5"||variant==="v1.4"?"expressive_electric_guitar":variant==="v1.3"?"modern_electric_guitar":variant==="v1.2"?"warm_analog_pluck":"original",seed:912604,output:{sample_rate:48000,channels:2,subtype:"PCM_24"}};
+ const task={schema_version:"1.0",task_id:"sf-melodic-rap-preview-"+variant+"-"+Date.now().toString(36),operation:"preview",template_id:"melodic_rap_reference_v1",instrument_variant:variant==="v1.5"||variant==="v1.4"?"expressive_electric_guitar":variant==="v1.3"?"modern_electric_guitar":variant==="v1.2"?"warm_analog_pluck":"original",release_version:variant==="v1.5"?"1.5":variant==="v1.4"?"1.4":undefined,seed:912604,output:{sample_rate:48000,channels:2,subtype:"PCM_24"}};
  const result=renderReferenceBeatProject(template,task.seed,task);
  drillMasterBuffer=buildDrillBuffer(result);drillBufferVariant=variant;
  $("drillStatus").textContent="Готово к прослушиванию · "+result.manifest.project+" · ведущий инструмент: "+result.manifest.lead_instrument+" · "+result.manifest.duration_seconds+" сек.";
