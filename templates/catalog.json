@@ -1,5 +1,5 @@
 {
-  "catalog_version": "1.7.0",
+  "catalog_version": "1.8.0",
   "policy": "Only enabled templates may render. No implicit fallback.",
   "templates": [
     {
@@ -445,7 +445,7 @@
       "id": "drill_beat_v1",
       "status": "enabled",
       "kind": "procedural_music_group",
-      "description": "Constrained UK Drill generator with a repeating four-bar guitar motif, sustained chord crossfades, diffuse stereo room reflections, balanced 808, stable swung drum pocket and a -1 dBFS master ceiling.",
+      "description": "Mandatory UK Drill profile: authentic half-time pocket, displaced snare, syncopated kick, uneven 1-2-2 / triplet hat programming, monophonic sliding 808, sparse dark minor melody, vocal space and regional-style validation.",
       "operations": [
         "render_group"
       ],
@@ -476,30 +476,23 @@
               ]
             },
             {
-              "name": "main",
+              "name": "hook",
               "bars": [
                 4,
                 11
               ]
             },
             {
-              "name": "breakdown",
+              "name": "verse",
               "bars": [
                 12,
-                15
+                19
               ]
             },
             {
-              "name": "drop",
+              "name": "hook_b",
               "bars": [
-                16,
-                23
-              ]
-            },
-            {
-              "name": "variation",
-              "bars": [
-                24,
+                20,
                 27
               ]
             },
@@ -511,7 +504,7 @@
               ]
             }
           ],
-          "structure": "142 BPM UK Drill, 4/4 half-time, F minor. Repeating four-bar guitar motif over crossfaded chord changes; stable eighth-note hat pulse with restrained triplet fills; syncopated kick; half-time snare; strictly non-overlapping monophonic 808 with controlled glides; consistent section transitions and vocal space.",
+          "structure": "UK Drill canon v1: 142 BPM, 4/4 half-time; kick and 808 interlock; displaced beat-3 snare with occasional late counter-snare; broken 1-2-2 / triplet hat groups with velocity variation; monophonic audible 808 glides; sparse dark minor piano/string/pluck motif with phrase changes; hook/verse contrast and real dropouts; vocal space.",
           "root_notes": [
             29,
             24,
@@ -586,6 +579,56 @@
               55,
               58
             ]
+          ],
+          "hat_patterns_beats": [
+            [
+              0,
+              0.75,
+              1.5,
+              2.25,
+              2.75,
+              3.5
+            ],
+            [
+              0,
+              0.5,
+              1.25,
+              2,
+              2.75,
+              3.25,
+              3.75
+            ],
+            [
+              0,
+              0.75,
+              1.5,
+              2,
+              2.75,
+              3.5,
+              3.75
+            ],
+            [
+              0,
+              0.5,
+              1.5,
+              2.25,
+              3,
+              3.5
+            ]
+          ],
+          "hat_roll_beats": [
+            1.5,
+            1.8333333333,
+            2.1666666667,
+            3,
+            3.3333333333,
+            3.6666666667
+          ],
+          "bass_response_beats": [
+            2.5,
+            1.75,
+            3,
+            2.25
           ]
         },
         "sound_sources": [
@@ -686,29 +729,29 @@
             "duration": 1.35,
             "fill_duration": 0.75,
             "source_duration": 1.6,
-            "slide_seconds": 0.16,
+            "slide_seconds": 0.19,
             "slide_semitone_ratio": 0.12,
-            "attack_seconds": 0.012,
+            "attack_seconds": 0.006,
             "decay": 1.55,
             "harmonic2": 0.16,
-            "drive": 1.8,
-            "level": 0.96,
+            "drive": 2.1,
+            "level": 0.92,
             "glide_enabled": true,
             "monophonic": true
           },
           "pluck": {
-            "duration": 0.9,
-            "decay": 4.8,
-            "harmonic2": 0.34,
-            "harmonic3": 0.13,
-            "level": 0.19
+            "duration": 0.72,
+            "decay": 5.2,
+            "harmonic2": 0.22,
+            "harmonic3": 0.06,
+            "level": 0.12
           },
           "pad": {
             "fade_in": 0.3,
             "fade_out": 0.55,
             "detune": 0.002,
             "harmonic2": 0.24,
-            "level": 0.15
+            "level": 0.105
           },
           "pad_chord": [
             53,
@@ -743,7 +786,7 @@
             "harmonic3": 0.09,
             "lowpass": 0.22,
             "drive": 1.35,
-            "level": 0.34
+            "level": 0.2
           }
         },
         "genre_rules": {
@@ -773,7 +816,25 @@
             "outro"
           ],
           "mix_low_end_separation": true,
-          "licensed_samples_only": true
+          "licensed_samples_only": true,
+          "canon_version": "uk_drill_production_v1",
+          "regional_profile": "uk_drill",
+          "profile_required": true,
+          "snare_map": "beat_3_plus_optional_late_counter_snare",
+          "hat_pattern_family": "uk_drill_1_2_2_broken_16th_triplet",
+          "hat_velocity_variation_required": true,
+          "hat_rolls_per_4_bars_min": 2,
+          "hats_must_not_be_constant_eighths": true,
+          "bass_glide_events_per_4_bars_min": 2,
+          "bass_slide_must_be_audible": true,
+          "kick_808_interlock_required": true,
+          "dark_minor_melody_required": true,
+          "melodic_density": "sparse_with_phrase_variation",
+          "vocal_midrange_space_required": true,
+          "mono_sub_required": true,
+          "kick_808_separation_required": true,
+          "dropout_transitions_required": true,
+          "glass_bell_default_forbidden": true
         }
       },
       "acceptance": {
@@ -781,7 +842,10 @@
         "must_not_clip": true,
         "master_and_stems_required": true,
         "individual_sources_required": true,
-        "perceptual_status": "pending_listening"
+        "perceptual_status": "pending_listening",
+        "genre_authenticity_gate": "pending_listening",
+        "must_report_hat_pattern_variation": true,
+        "must_report_808_slide_events": true
       }
     },
     {
@@ -1701,5 +1765,108 @@
   ],
   "composition_policy": {
     "new_work_rule": "Every new beat must be independently composed. Do not copy, reuse, paraphrase, transpose, or lightly vary prior melodies, basslines, drum patterns, chord progressions, motifs, phrase contours, arrangements, sound palettes, or signatures. Prior projects may inform engineering quality only. Each new composition must declare a distinct style, key, tempo, harmonic progression, rhythmic grid, lead motif, bassline, and section map. Run similarity checks against prior released compositions before publication."
+  },
+  "genre_knowledge_base": {
+    "version": "1.0.0",
+    "policy": "mandatory_before_every_genre_beat_generation",
+    "rule": "Genre is not a decorative label. Select a regional substyle, then enforce its tempo feel, drum pocket, bass behavior, melodic palette, arrangement and mix rules in the actual renderer. Never substitute a generic trap/EDM groove and call it drill.",
+    "shared_drill_identity": {
+      "meter": "4/4",
+      "feel": "half_time",
+      "core": "sparse dark minor-key top line; punchy syncopated kick; characteristic displaced snare; rolling or uneven hi-hat subdivisions; bassline with intentional rhythmic and pitch movement; negative space for rap vocal",
+      "mix": "mono controlled sub; kick and 808 must not mask each other; transient clarity; hats crisp but not harsh; melody cut/arranged to leave low end and vocal midrange open; master must not clip",
+      "arrangement": "clear intro, hook, verse, contrast/breakdown and outro; remove elements or use short dropouts at transitions instead of filling every gap",
+      "prohibitions": [
+        "Do not use a generic straight trap beat with a drill label.",
+        "Do not force a glass bell or novelty lead as the default drill identity.",
+        "Do not fill every subdivision with hats.",
+        "Do not let kick and 808 sustain fight for the same low-frequency space.",
+        "Do not copy an existing artist's exact melody, drum loop, bassline or arrangement."
+      ]
+    },
+    "profiles": {
+      "uk_drill": {
+        "tempo_bpm": [
+          138,
+          145
+        ],
+        "feel": "fast grid with half-time head-nod",
+        "drums": "syncopated punchy kick; displaced half-time snare around beat 3, with occasional late counter-snare; percussion step / 1-2-2 accents; hats alternate uneven 8th/16th groupings and triplet rolls with velocity variation",
+        "bass": "prominent tuned 808; monophonic legato pitch glides; short and long notes mixed; slides used as phrase punctuation and melodic movement, not on every note",
+        "melody": "dark minor piano, orchestral strings, pizzicato, vocal chops or restrained dark synth; short 1-2 bar motif with variations and silence; no mandatory bell",
+        "arrangement": "4-8 bar intro; 8-16 bar hook; 16 bar verse; use dropouts and thinner verse versions; return hook with a drum or hat variation",
+        "groove": "uneven hat spacing and syncopation create bounce; do not impose generic heavy shuffle on every lane"
+      },
+      "brooklyn_ny_drill": {
+        "tempo_bpm": [
+          140,
+          150
+        ],
+        "feel": "half-time with harder, bouncier forward push",
+        "drums": "harder punch, assertive kick/snare, energetic hats and occasional rapid rolls",
+        "bass": "heavier, more saturated 808; controlled slides; kick/808 call-and-response",
+        "melody": "sample-flip or sparse dissonant minor motif; leave strong vocal space",
+        "arrangement": "hook-forward, strong drops and concise transitions"
+      },
+      "chicago_drill": {
+        "tempo_bpm": [
+          130,
+          140
+        ],
+        "feel": "slower, heavy and stark",
+        "drums": "sparser trap-derived kick/snare, less busy hat programming, blunt accents",
+        "bass": "heavy low end with shorter or more deliberate movement; slides are not mandatory",
+        "melody": "minimal ominous synth, brass-like stabs or sparse minor-key loop",
+        "arrangement": "stark repetition, tension through space and blunt section changes"
+      }
+    },
+    "execution": {
+      "required_fields": [
+        "regional_profile",
+        "tempo",
+        "meter",
+        "key_mode",
+        "snare_map",
+        "kick_patterns",
+        "hat_pattern_family",
+        "hat_velocity_map",
+        "808_voice",
+        "808_glide_events",
+        "melodic_palette",
+        "melodic_density",
+        "section_map",
+        "vocal_space",
+        "mix_checks"
+      ],
+      "validation": "The renderer must reject a drill template if its regional profile, drum grid, bass behavior, arrangement or mix constraints are absent or contradicted.",
+      "listening_gate": "Technical tests cannot certify genre authenticity. Perceptual approval remains pending until the rendered master is auditioned."
+    },
+    "sources": [
+      {
+        "title": "DJ Mag — The evolving sound of UK drill",
+        "url": "https://djmag.com/longreads/evolving-sound-uk-drill",
+        "use": "Producer interviews: percussion step 1-2-2, punchy kicks, sliding bass, tempo evolution and genre cross-pollination."
+      },
+      {
+        "title": "Native Instruments — M1onTheBeat builds a UK drill track",
+        "url": "https://www.youtube.com/watch?v=l3dd_cLaKs8",
+        "use": "Producer workflow: melody, sliding 808, percussion, strings, kick programming and arrangement."
+      },
+      {
+        "title": "Tracklib — Drill Beat Production Guide",
+        "url": "https://www.tracklib.com/blog/drill-beat",
+        "use": "Regional differences between UK, Chicago and Brooklyn drill; 808, melody and hat contrasts."
+      },
+      {
+        "title": "Image-Line FL Studio Piano Roll manual",
+        "url": "https://www.image-line.com/fl-studio-learning-content/fl-studio-online-manual/html/pianoroll.htm",
+        "use": "Technical note-slide behavior and overlapping-note requirements for pitch glides."
+      },
+      {
+        "title": "Complex — Finesse Foreva producer interview",
+        "url": "https://www.complex.com/music/a/joseph-jp-patterson/finesse-forever-producers-interview",
+        "use": "UK drill's syncopated hats, dark 808 patterns, heavy kicks and evolving melodic palette."
+      }
+    ]
   }
 }
