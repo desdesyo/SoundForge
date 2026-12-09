@@ -55,8 +55,11 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden){releaseAll
 boot();
 
 function buildDrillBuffer(result){
- const ctx=drillContext,buffer=ctx.createBuffer(2,result.manifest.sample_rate,result.masterAudio.length/2),left=buffer.getChannelData(0),right=buffer.getChannelData(1);
- for(let i=0;i<left.length;i++){left[i]=result.masterAudio[i*2];right[i]=result.masterAudio[i*2+1]}
+ const sampleRate=Number(result?.manifest?.sample_rate),frames=result?.masterAudio?.length/2;
+ if(!Number.isInteger(sampleRate)||sampleRate<3000||sampleRate>768000)throw Error("Некорректная частота аудио: "+sampleRate);
+ if(!Number.isInteger(frames)||frames<1||result.masterAudio.length%2!==0)throw Error("Некорректная длина стереобуфера");
+ const ctx=drillContext,buffer=ctx.createBuffer(2,frames,sampleRate),left=buffer.getChannelData(0),right=buffer.getChannelData(1);
+ for(let i=0;i<frames;i++){left[i]=result.masterAudio[i*2];right[i]=result.masterAudio[i*2+1]}
  return buffer;
 }
 async function ensureDrillAudio(){
