@@ -557,7 +557,8 @@
             0.82,
             0.64
           ],
-          "seeded_micro_variation": true
+          "seeded_micro_variation": true,
+          "intro_hats_from_bar": 2
         },
         "sound_sources": [
           "kick",
