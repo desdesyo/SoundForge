@@ -36,7 +36,7 @@ Goal: SoundForge writes an intentional composition with interacting parts, not a
 - [x] Replace the fixed two-position lead motif with authored intro/hook/verse/hook-B/outro phrase families and deterministic 4-bar variants.
 - [x] Add an independent lower-register counter-melody with its own rhythm/contour, answering lead gaps rather than doubling it.
 - [x] Add separated harmonic roles: chord bed, upper lead, lower counter-line, piano answers and hook-only strings, with register/density limits.
-- [ ] Complete section-specific transformations: intro, hook, reduced verse, developed hook-B, bridge contrast and resolved outro. (Intro/hook/verse/hook-B/outro are implemented; bridge contrast remains open.)
+- [x] Complete section-specific transformations: intro, hook, reduced verse, developed hook-B, four-bar bridge contrast and resolved outro. (Bridge uses a kick dropout, reduced hats/bass, a distinct tension phrase and a resolving chord-tone answer; automated structural checks added. Listening approval remains pending.)
 - [x] Add independent call-and-response timing and intentional gaps; verse counter-line is sparse and the manifest records vocal-space policy.
 - [x] Add bar-end pickups/turnarounds into the next chord and a final tonic resolution.
 - [x] Add a composition manifest recording chord progression, lead events/phrase IDs, counter events, section transformations, turnarounds and vocal-space policy.
@@ -127,7 +127,7 @@ For every task:
 ## Status ledger
 
 - Current active phase: **P0 — Composition and musical writing system**
-- P0: IN PROGRESS — composition engine, phrase families, independent counter-line, section transformations, pickups/turnarounds, manifest and structural tests implemented; dedicated listening review and remaining refinement/acceptance items are open.
+- P0: IN PROGRESS — composition engine, phrase families, independent counter-line, section transformations including a four-bar tension bridge, pickups/turnarounds, manifest and structural tests implemented; chord-tension vocabulary/voice-leading refinement, dedicated render inspection and listening review remain open.
 - P1: BLOCKED
 - P2: BLOCKED
 - P3: BLOCKED
