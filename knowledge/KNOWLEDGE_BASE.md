@@ -151,3 +151,20 @@ The vowel-like accent is an original procedural synth texture, not a human recor
 ### Sexy Drill mix revision 1.9.0
 
 User listening feedback identified two production failures: instruments were masked and the 808 dominated the arrangement; peak normalization alone was not mastering. The renderer now uses instrument-forward gain staging, reduced 808 level, low-pass control on the mono bass, kick-triggered sidechain attenuation on bass and melodic buses, a gentle master-bus compressor, soft saturation and a final -1 dBFS peak ceiling. The master report includes objective bus RMS and bass-to-lead level metrics. Stems are exported as premaster bus stems with the revised balance. Subjective approval still requires user listening; do not label this as professionally mastered or final until reviewed.
+
+
+## User feedback learning record — Sexy Drill iteration 1.10.0
+
+User listening feedback (2026-12-09): the kick was too strong; 808 became more pleasant, but the arrangement was perceived as mostly hi-hats, percussion, vocal texture and a marimba-like part. Other instruments were effectively absent and the beat felt primitive, centered on one kick and one marimba-like timbre.
+
+Root-cause review of the renderer: the chord bed was almost entirely short, bright Rhodes; guitar answers were sparse and low; strings were selective; no independent sustained synth-pad bus existed. The kick event levels were also high relative to the perceived melodic bed.
+
+Mandatory learned corrections for subsequent Sexy Drill generations:
+- Never rely on a single bright/percussive keyboard patch as the entire harmonic identity.
+- A sustained warm pad must carry chord body independently from the Rhodes; export it as its own stem.
+- A contrasting counter-line / guitar response must be audible and have a defined phrase role, not merely exist in code.
+- Keep at least four audible musical roles across the arrangement: chord bed, sustained pad, lead/counter-line, bass, with strings/textures as selective additions.
+- Reduce kick prominence when the user reports kick dominance; do not compensate by simply turning every melodic bus up and clipping the master.
+- Measure kick-to-music, bass-to-lead, pad RMS and lead RMS; a technically present stem is not enough if it is effectively silent.
+- Preserve the user's subjective correction as a regression requirement. Do not erase it when starting a new seed or track.
+- This record captures a specific user-approved direction only after future listening confirms it; current technical render still requires the user's next listening review.
