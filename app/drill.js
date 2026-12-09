@@ -214,7 +214,7 @@ function makeAfroHandDrum(sr,midi=60,duration=.22,level=.32,seed=93){
  }
  return a;
 }
-function makeNightAir(sr,duration,level=.11,seed=59){const n=Math.floor(sr*duration),a=new Float32Array(n),r=rng(seed);let lp=0;for(let i=0;i<n;i++){const t=i/sr,fade=Math.min(1,t/1.8)*Math.min(1,(duration-t)/1.4),swell=.58+.42*Math.sin(2*Math.PI*.075*t-Math.PI/2),w=r();lp+=.018*(w-lp);const shimmer=.2*Math.sin(2*Math.PI*440*t)+.13*Math.sin(2*Math.PI*659.25*t)+.08*Math.sin(2*Math.PI*880*t);a[i]=(lp*.22+shimmer)*Math.max(0,fade)*swell*level}return a}
+function makeNightAir(sr,duration,level=.11,seed=59){const n=Math.floor(sr*duration),a=new Float32Array(n),r=rng(seed);let lp=0;for(let i=0;i<n;i++){const t=i/sr,fade=Math.min(1,t/1.8)*Math.min(1,(duration-t)/1.4),swell=.58+.42*Math.sin(2*Math.PI*.075*t-Math.PI/2),w=r();lp+=.018*(w-lp);const airNoise=w-lp,shimmer=.2*Math.sin(2*Math.PI*440*t)+.13*Math.sin(2*Math.PI*659.25*t)+.08*Math.sin(2*Math.PI*880*t);a[i]=(airNoise*.22+shimmer)*Math.max(0,fade)*swell*level}return a}
 function makeWarmPad(sr,midis,duration,level=.14){
  const n=Math.floor(sr*duration),a=new Float32Array(n);let lp=0;
  for(let i=0;i<n;i++){
