@@ -59,7 +59,7 @@ for(const mutate of [
 ]){const bad=structuredClone(sexyTemplate);mutate(bad);assert.throws(()=>mod.validateSexyDrillTemplate(bad))}
 const sexy=mod.renderSexyDrillProject(sexyTemplate,731904,{operation:"test"});
 assert.equal(sexy.genreValidation.valid,true);
-assert.equal(sexy.manifest.project,"SoundForge · Sexy Drill / Night City v20");
+assert.equal(sexy.manifest.project,"SoundForge · Sexy Drill / Night City v21");
 assert.equal(sexy.manifest.production_profile,"night_city_commercial_drill_v1");
 assert.ok(sexy.manifest.production_axes.includes("new G-sharp-minor neon hook")&&sexy.manifest.production_axes.includes("hard punchy drill drums"));
 assert.equal(sexy.manifest.jersey_club_switch,false);
