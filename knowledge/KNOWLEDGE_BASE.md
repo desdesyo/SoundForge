@@ -106,3 +106,23 @@ The Drill generator is deliberately constrained to a coherent UK Drill. These ar
 Sources used as production references (summarized, not copied): Tracklib, “How to Make a Drill Beat From Scratch” (https://www.tracklib.com/blog/drill-beat); WavGrind, “How To Produce Drill Beats” (https://wavgrind.com/blogs/music-production/how-to-produce-drill-beats); PushMusic, “Как сделать дрилл-бит” (https://push-music.ru/blog/kak-sdelat-drill-bit); eMastered, “How to Make a Drill Beat” (https://emastered.com/blog/how-to-make-a-drill-beat).
 
 Implementation boundary: code-level guard `validateDrillTemplate` rejects any Drill recipe that violates the tempo, meter, minor-mode, bass glide, drum-pocket, hat-grid, or arrangement contract. This is a deterministic genre-structure check, not an AI model trained on audio and not proof of subjective quality. Every exported track remains `pending_listening` until heard and accepted.
+
+
+## Sexy Drill / R&B Drill doctrine (1.6.0) — separate subgenre, not a replacement for UK Drill
+
+Reference added: Afroplug, “How to Make Sexy Drill Beats like Cash Cobain” (https://afroplug.com/blog/sexy-drill/). The article describes Sexy Drill as a smoother, intimate and flirtatious branch that keeps Drill's rhythmic identity while shifting the melodic palette and emotional tone toward R&B. This is a separate production target; it must not be collapsed into the existing Dark/UK Drill recipe.
+
+### Core sound and writing rules
+- Mood: sensual, confident, late-night, playful and warm; retain rhythmic bite without defaulting to ominous/horror textures or aggressive street-drill mood.
+- Melody: deliberately minimal, usually one or two complementary sources. Prefer filtered soul/R&B material, soft electric piano/Rhodes/Wurlitzer, smooth or slightly detuned synths, airy pads, gentle guitar and short hypnotic motifs. Do not overcrowd the loop.
+- Groove: swing and pocket are essential. Use swung hats, deliberate space, restrained kick density and expressive snare/rimshot/percussion placement. Percussion may replace a conventional snare in selected moments, but preserve a recognisable Drill bounce.
+- Bass: warm, smooth 808 with controlled glide; it should speak clearly without excessive distortion or over-compression. Preserve space around kick transients.
+- Arrangement: write around a potential rapper/singer. Leave vocal pockets; create movement by muting the melody, removing the kick for a few beats, or briefly thinning the drums/bass. Avoid filling every gap with risers or layers.
+- Texture: subtle reversed vocal fragments, quiet whispers/ad-libs, low-level ambience/vinyl texture, soft reverb and delay can add intimacy. Such vocal content must be original, user-provided, or properly licensed; never fabricate a claim that a commercial vocal sample is cleared.
+- Mix: warm/soft-edged but punchy; keep kick, snare and bass focused/centered, widen melodic ambience carefully, use saturation for tone rather than loudness, and avoid harsh highs or muddy low mids.
+- Guiding test: if a part does not improve the bounce, mood, hook or vocal space, remove it.
+
+### Relationship to the existing UK Drill generator
+The current drill_beat_v1 remains a constrained Dark/UK Drill recipe at 142 BPM in F minor. Do not silently reinterpret its output as Sexy Drill and do not weaken its UK Drill validator to accommodate this doctrine. Sexy Drill requires its own registered recipe/validator and explicit mode selection before the engine may generate it. Until that separate implementation exists, Sexy Drill is a documented production target, not an enabled render mode. A future implementation may retain the Drill rhythmic foundation while replacing the dark melody palette with R&B/soul harmony, warmer 808 treatment, more sensual textures and additional vocal space.
+
+Source: Afroplug, “How to Make Sexy Drill Beats like Cash Cobain” (https://afroplug.com/blog/sexy-drill/). Supporting cross-check: Splice, “REIMAGINED SEXY DRILL” (https://splice.com/sounds/packs/jazzfeezy/reimagined-sexy-drill-james-penley/story). These are summarized production principles, not copied presets, MIDI, samples or arrangements.
