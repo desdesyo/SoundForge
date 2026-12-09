@@ -164,7 +164,8 @@ export function renderDrillProject(template,seed=1462026,task={}){
 
 
 
-/* Dedicated Sexy Drill renderer. It intentionally does not reuse the UK Drill validator. */
+/* UK Drill Canon v1 is enforced by validateDrillTemplate/renderDrillProject above.
+   Dedicated Sexy Drill renderer remains isolated and intentionally does not reuse that validator. */
 export function validateSexyDrillTemplate(template){
  const r=template?.recipe,a=r?.arrangement,g=r?.genre_rules,b=r?.dsp?.bass,ap=r?.dsp?.afro_percussion;
  const required=["intro","verse","pre_hook","breakdown","hook","instrumental_lift","outro"];
