@@ -38,12 +38,16 @@ const sexyValidation=mod.validateSexyDrillTemplate(sexyTemplate);
 assert.equal(sexyValidation.valid,true);
 assert.equal(sexyValidation.style,"sexy_drill_rnb");
 assert.equal(sexyValidation.tempo,142);
-assert.equal(sexyValidation.bars,32);
+assert.equal(sexyValidation.bars,96);
 assert.throws(()=>mod.validateSexyDrillTemplate(template),"UK Drill template must not pass Sexy Drill validation");
 for(const mutate of [
  t=>{t.recipe.genre_rules.warm_rnb_palette=false},
  t=>{t.recipe.genre_rules.sustained_pad_required=false},
  t=>{t.recipe.genre_rules.counter_melody_required=false},
+ t=>{t.recipe.genre_rules.afro_percussion_required=false},
+ t=>{t.recipe.genre_rules.night_atmosphere_required=false},
+ t=>{t.recipe.genre_rules.flow_variation_required=false},
+ t=>{t.recipe.bars=32},
  t=>{t.recipe.genre_rules.jersey_switch_required=false},
  t=>{t.recipe.dsp.bass.monophonic=false},
  t=>{t.recipe.arrangement.sections=t.recipe.arrangement.sections.filter(s=>s.name!=="hook")}
@@ -54,17 +58,25 @@ assert.equal(sexy.manifest.project,"SoundForge · Sexy Drill / R&B Drill");
 assert.equal(sexy.manifest.jersey_club_switch,true);
 assert.equal(sexy.manifest.bass.monophonic,true);
 assert.equal(sexy.manifest.bass.warm,true);
+assert.ok(sexy.manifest.duration_seconds>=150&&sexy.manifest.duration_seconds<=180,"Sexy Drill duration must be 2:30–3:00");
+assert.ok(sexy.manifest.bass.slide_events>=48,"Sexy Drill must contain at least two deliberate bass slides per four bars");
+assert.ok(sexy.manifest.afro_percussion.includes("conga")&&sexy.manifest.afro_percussion.includes("shekere"),"Afro percussion stack required");
+assert.ok(sexy.manifest.flow_variation,"section-to-section flow variation required");
 console.log("Sexy Drill mix metrics:",JSON.stringify(sexy.mixMetrics));
 assert.ok(sexy.mixMetrics.bass_to_lead_db<0,"808 RMS must not dominate the lead instrument bus");
 assert.ok(sexy.mixMetrics.pad_rms>0.0005,"sustained synth pad must be audibly present");
+assert.ok(sexy.mixMetrics.afro_percussion_rms>0.0005,"Afro percussion bus must be audibly present");
+assert.ok(sexy.mixMetrics.bass_slide_events>=48,"audible bass slides must be rendered");
 assert.ok(sexy.mixMetrics.lead_rms>0.0005,"lead instrument bus must be audibly present");
 assert.ok(sexy.mixMetrics.kick_to_music_db<8,"kick must not dominate the melodic music bus");
 assert.ok(sexy.files.includes("stems/warm_synth_pad.wav"),"dedicated sustained pad stem required");
+assert.ok(sexy.files.includes("stems/afro_percussion.wav"),"dedicated Afro percussion stem required");
+assert.ok(sexy.files.includes("sounds/night_guitar.wav"),"new night guitar source required");
 assert.ok(sexy.peak>0.1&&sexy.peak<=0.892,"Sexy Drill master must retain -1 dBFS ceiling");
 assert.ok(sexy.masterAudio.every(Number.isFinite),"Sexy Drill master must not contain NaN/Infinity");
 assert.equal(sexy.masterAudio.length%2,0,"Sexy Drill master must be stereo interleaved");
 const sexyFrames=sexy.masterAudio.length/2;
-assert.ok(Math.abs(sexyFrames/48000-(32*4*60/142))<0.01,"Sexy Drill duration must match 32 bars");
+assert.ok(Math.abs(sexyFrames/48000-(96*4*60/142))<0.01,"Sexy Drill duration must match 96 bars (2:30–3:00)");
 assert.ok(sexy.files.some(x=>x.includes("rhodes_and_strings")),"Rhodes/strings stem required");
 assert.ok(sexy.files.some(x=>x.includes("lead_guitar_and_arp")),"Lead/guitar/arp stem required");
 assert.ok(sexy.files.some(x=>x.includes("vocal_texture")),"Original vocal texture stem required");
