@@ -210,8 +210,8 @@ export function renderSexyDrillProject(template,seed=731904,task={}){
   // Original synthesized vowel-like accents, not uncleared commercial vocal samples.
   if([7,15,23,27].includes(bar))add(texture,vocal[v%vocal.length],t(bar,3),.52);
   if(intro){
-   if(bar>=2)for(let h=0;h<8;h+=2)add(drums,hat,t(bar,h*.5),.15);
-   if(bar>=2)add(bass,make808(sr,roots[(bar+2)%4],.86,p.bass),start,.52);
+   for(let h=0;h<8;h+=2)add(drums,hat,t(bar,h*.5),bar<2?.105:.15);
+   add(bass,make808(sr,roots[(bar+2)%4],.86,p.bass),start,bar<2?.34:.52);
    continue;
   }
   if(sparse){for(let h=0;h<8;h++)add(drums,hat,t(bar,h*.5),.072);if(bar===30)add(drums,kick,t(bar,0),.16);if(bar===31)add(drums,snare,t(bar,2),.18);add(bass,make808(sr,roots[v],.72,p.bass),start,.32);continue}
