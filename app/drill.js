@@ -246,7 +246,7 @@ export function renderSexyDrillProject(template,seed=731904,task={}){
  }
  highpassInPlace(drums,sr,28);highpassInPlace(harmony,sr,105);highpassInPlace(lead,sr,125);highpassInPlace(texture,sr,220);highpassInPlace(fx,sr,180);
  // Gain staging: instruments lead the mix; the 808 is deliberately restrained.
- for(let i=0;i<n;i++){drums[i]*=.84;bass[i]*=.24;harmony[i]*=1.32;lead[i]*=1.62;texture[i]*=.9;fx[i]*=.62;kickBus[i]*=.84}
+ for(let i=0;i<n;i++){drums[i]*=.62;bass[i]*=.12;harmony[i]*=2.2;lead[i]*=3.0;texture[i]*=1.35;fx[i]*=.62;kickBus[i]*=.84}
  // Kick-triggered sidechain: short attack, musical release. Duck only the low end and music bus.
  let kickEnv=0;const attack=Math.exp(-1/(sr*.004)),release=Math.exp(-1/(sr*.115));
  for(let i=0;i<n;i++){const target=Math.abs(kickBus[i]);kickEnv=target>kickEnv?attack*kickEnv+(1-attack)*target:release*kickEnv+(1-release)*target;const duck=Math.min(.46,kickEnv*.52);bass[i]*=1-duck;harmony[i]*=1-duck*.32;lead[i]*=1-duck*.22;texture[i]*=1-duck*.16}
