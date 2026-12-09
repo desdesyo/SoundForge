@@ -486,6 +486,13 @@
               "name": "verse",
               "bars": [
                 12,
+                15
+              ]
+            },
+            {
+              "name": "bridge",
+              "bars": [
+                16,
                 19
               ]
             },
@@ -504,7 +511,7 @@
               ]
             }
           ],
-          "structure": "UK Drill canon v1: 142 BPM, 4/4 half-time; kick and 808 interlock; displaced beat-3 snare with occasional late counter-snare; broken 1-2-2 / triplet hat groups with velocity variation; monophonic audible 808 glides; sparse dark minor piano/string/pluck motif with phrase changes; hook/verse contrast and real dropouts; vocal space.",
+          "structure": "UK Drill canon v1: 142 BPM, 4/4 half-time; kick and 808 interlock; displaced beat-3 snare with occasional late counter-snare; broken 1-2-2 / triplet hat groups with velocity variation; monophonic audible 808 glides; sparse dark minor piano/string/pluck motif with phrase changes; hook/verse contrast, a four-bar harmonic-tension bridge with kick dropout, and real dropouts; vocal space.",
           "root_notes": [
             29,
             24,
