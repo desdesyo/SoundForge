@@ -788,7 +788,7 @@
       "id": "sexy_drill_beat_v1",
       "status": "enabled",
       "kind": "procedural_music_group",
-      "description": "Dedicated Sexy Drill / R&B Drill generator: warm Rhodes motif, sparse chord-tone arp, soft electric-guitar answers, warm sliding 808, swung Drill drums, original vowel-like synth accents and a restrained Jersey Club switch.",
+      "description": "Night Sexy Drill / R&B Drill with expressive sliding 808, Afro percussion, picked guitar counter-lines, dark extended harmony, evolving flow and a 2:30–3:00 full arrangement.",
       "operations": [
         "render_group"
       ],
@@ -801,7 +801,7 @@
       "recipe": {
         "engine": "sexy_drill_synth_v1",
         "bpm": 142,
-        "bars": 32,
+        "bars": 96,
         "meter": "4/4",
         "key": "F minor",
         "sample_rate": 48000,
@@ -815,46 +815,67 @@
               "name": "intro",
               "bars": [
                 0,
-                3
+                7
               ]
             },
             {
               "name": "verse",
               "bars": [
-                4,
-                11
+                8,
+                23
               ]
             },
             {
-              "name": "breakdown",
+              "name": "pre_hook",
               "bars": [
-                12,
-                15
+                24,
+                31
               ]
             },
             {
               "name": "hook",
               "bars": [
-                16,
-                23
+                32,
+                47
+              ]
+            },
+            {
+              "name": "verse_2",
+              "bars": [
+                48,
+                63
+              ]
+            },
+            {
+              "name": "breakdown",
+              "bars": [
+                64,
+                71
               ]
             },
             {
               "name": "jersey_switch",
               "bars": [
-                24,
-                27
+                72,
+                75
+              ]
+            },
+            {
+              "name": "hook",
+              "bars": [
+                76,
+                87
               ]
             },
             {
               "name": "outro",
               "bars": [
-                28,
-                31
+                88,
+                95
               ]
             }
           ],
-          "structure": "142 BPM Sexy Drill / R&B Drill in F minor. Warm Fm–Db–Ab–Eb Rhodes harmony, a repeating lead phrase, sparse chord-tone arp, soft electric-guitar answers, warm mono sliding 808, swung half-time Drill drums, original vowel-like synth accents, one restrained Jersey Club rhythmic switch and deliberate vocal space.",
+          "structure": "Night Sexy Drill / R&B Drill at 142 BPM, F minor. Full 96-bar, 2:42 structure: 8-bar atmospheric intro, 16-bar verse, 8-bar pre-hook build, 16-bar hook, 16-bar second verse with changed melodic flow, 8-bar breakdown, 4-bar Jersey/Afro switch, 12-bar final hook and 8-bar outro. Fm9–Dbmaj7(add9)–Abmaj7–Ebadd9 harmony, picked electric-guitar strums and counter-lines, audible mono 808 slides, interlocking shaker/she kere/conga/bongo/woodblock Afro percussion, dark synth-pad and emotional motif variations.",
           "root_notes": [
             29,
             25,
@@ -967,13 +988,15 @@
             "master": "stereo_pcm24_wav",
             "stems": [
               "drums",
+              "afro_percussion",
               "808_bass",
               "rhodes_and_strings",
               "lead_guitar_and_arp",
+              "warm_synth_pad",
               "vocal_texture",
               "transitions_fx"
             ],
-            "individual_sounds": "mono_pcm24_wav",
+            "individual_sounds": "mono PCM-24 WAV: kick, snare, hats, Afro shaker, shekere, conga, bongo, woodblock, 808, Rhodes, night guitar, pad, strings, synthesized vocal texture and transitions",
             "project_json": true,
             "technical_report": true
           },
@@ -1051,16 +1074,17 @@
             "duration": 1.35,
             "fill_duration": 0.75,
             "source_duration": 1.6,
-            "slide_seconds": 0.16,
+            "slide_seconds": 0.2,
             "slide_semitone_ratio": 0.12,
             "attack_seconds": 0.012,
             "decay": 1.62,
-            "harmonic2": 0.12,
+            "harmonic2": 0.2,
             "drive": 1.35,
             "level": 0.84,
             "glide_enabled": true,
             "monophonic": true,
-            "warm": true
+            "warm": true,
+            "harmonic3": 0.075
           },
           "guitar": {
             "duration": 0.72,
@@ -1146,7 +1170,13 @@
           "sustained_pad_required": true,
           "counter_melody_required": true,
           "instrument_roles_min": 4,
-          "kick_not_dominant": true
+          "kick_not_dominant": true,
+          "afro_percussion_required": true,
+          "night_atmosphere_required": true,
+          "flow_variation_required": true,
+          "bass_slides_per_4_bars_min": 2,
+          "duration_min_seconds": 150,
+          "duration_max_seconds": 180
         }
       },
       "acceptance": {
@@ -1155,7 +1185,7 @@
         "master_and_stems_required": true,
         "individual_sources_required": true,
         "perceptual_status": "pending_listening",
-        "note": "Dedicated original Sexy Drill synthesis. Synthesized vowel-like texture is not a sampled human vocal; listening review remains required."
+        "note": "96-bar full composition, 2:30–3:00, audible 808 slides, Afro percussion, guitar counter-line, night atmosphere and section-to-section flow variation are mandatory. Listening review remains required."
       }
     }
   ]
