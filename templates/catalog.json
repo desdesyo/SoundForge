@@ -754,7 +754,7 @@
           "key_mode": "minor",
           "bass_monophonic": true,
           "bass_glide": true,
-          "bass_slides_per_4_bars_min": 2,
+          "bass_slides_per_4_bars_min": 0,
           "hat_grid": "triplet_swing",
           "hat_swing_percent": [
             15,
@@ -854,7 +854,7 @@
               ]
             },
             {
-              "name": "jersey_switch",
+              "name": "instrumental_lift",
               "bars": [
                 72,
                 75
@@ -875,57 +875,10 @@
               ]
             }
           ],
-          "structure": "Night Sexy Drill / R&B Drill at 142 BPM, F minor. Full 96-bar, 2:42 structure with evolving 8-bar lead phrasing, alternating melodic contours and rhythms, audible 1/16/triplet hi-hat rolls, exposed monophonic 808 pitch glides, Afro percussion, evolving alternate pad voicings, frequency-separated harmonic/lead/atmosphere roles, and section-specific energy changes.",
-          "root_notes": [
-            29,
-            25,
-            32,
-            27
-          ],
-          "chords": [
-            [
-              53,
-              56,
-              60
-            ],
-            [
-              49,
-              53,
-              56
-            ],
-            [
-              56,
-              60,
-              63
-            ],
-            [
-              51,
-              55,
-              58
-            ]
-          ],
-          "lead_notes": [
-            [
-              77,
-              80,
-              84
-            ],
-            [
-              73,
-              77,
-              80
-            ],
-            [
-              80,
-              84,
-              87
-            ],
-            [
-              75,
-              79,
-              82
-            ]
-          ],
+          "structure": "Night Sexy Drill / R&B Drill at 142 BPM, C-sharp minor. Full 96-bar arrangement with one stable flow and one repeating drum groove, a new soulful C-sharp-minor hook, distinct counter-motifs, only two short bass grace-note pickups before drops, and a real low-density breakdown."
+          "root_notes": [37, 33, 40, 35],
+          "chords": [[49, 52, 56, 59], [45, 49, 52, 56], [52, 56, 59, 61], [47, 49, 54, 59]],
+          "lead_notes": [[73, 76, 80], [69, 73, 76], [76, 80, 83], [71, 73, 78]],
           "arp_notes": [
             77,
             80,
@@ -940,24 +893,14 @@
             79,
             82
           ],
-          "string_notes": [
-            65,
-            68,
-            72,
-            75
-          ],
+          "string_notes": [73, 69, 76, 71],
           "vocal_notes": [
             77,
             80,
             84,
             75
           ],
-          "guitar_notes": [
-            65,
-            68,
-            72,
-            75
-          ],
+          "guitar_notes": [61, 64, 68, 66],
           "snare_beat": 2,
           "kick_patterns": [
             [
@@ -1181,7 +1124,11 @@
           "key_mode": "minor",
           "warm_rnb_palette": true,
           "swing_required": true,
-          "jersey_switch_required": true,
+          "jersey_switch_required": false,
+          "stable_flow_required": true,
+          "fixed_drum_groove_required": true,
+          "relief_sections_required": true,
+          "bass_grace_pickup_required": true,
           "sparse_hook_motif": true,
           "vocal_space_required": true,
           "licensed_samples_only": true,
@@ -1193,11 +1140,11 @@
           "kick_not_dominant": true,
           "afro_percussion_required": true,
           "night_atmosphere_required": true,
-          "flow_variation_required": true,
+          "flow_variation_required": false,
           "bass_slides_per_4_bars_min": 2,
           "duration_min_seconds": 150,
           "duration_max_seconds": 180,
-          "hat_rolls_per_4_bars_min": 8,
+          "hat_rolls_per_4_bars_min": 2,
           "melodic_phrase_variants_min": 3,
           "spectral_role_separation_required": true
         },
