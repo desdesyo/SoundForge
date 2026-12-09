@@ -167,6 +167,17 @@ assert.ok(analogPreview.masterAudio.every(Number.isFinite),"v1.2 master must con
 assert.ok(analogPreview.peak>0.1&&analogPreview.peak<=0.892,"v1.2 master must retain -1 dBFS ceiling");
 assert.equal(analogPreview.data,null,"v1.2 preview must not allocate an export archive");
 const expressivePreview=mod.renderReferenceBeatProject(referenceTemplate,912604,{operation:"preview",instrument_variant:"expressive_electric_guitar"});
+const guitarV15=mod.renderReferenceBeatProject(referenceTemplate,912604,{operation:"preview",instrument_variant:"expressive_electric_guitar",release_version:"1.5"});
+assert.equal(guitarV15.manifest.version,"1.5");
+assert.ok(guitarV15.manifest.mix.includes("3.6-second stereo feedback reverb"));
+assert.ok(guitarV15.manifest.lead_instrument.includes("long natural release"));
+assert.equal(guitarV15.metrics.guitar_note_release_seconds,3.4);
+assert.equal(guitarV15.metrics.guitar_reverb_seconds,3.6);
+assert.equal(guitarV15.metrics.guitar_phrase_patterns,4);
+assert.ok(guitarV15.metrics.lead_notes>100,"v1.5 must use a developed multi-note guitar phrase, not one note per bar");
+assert.ok(guitarV15.metrics.lead_rms>guitarV15.metrics.harmony_rms,"v1.5 guitar must remain foreground over background piano");
+assert.ok(guitarV15.masterAudio.every(Number.isFinite),"v1.5 master must contain finite samples");
+assert.ok(guitarV15.peak>0.1&&guitarV15.peak<=0.892,"v1.5 master must retain -1 dBFS ceiling");
 assert.equal(expressivePreview.manifest.version,"1.4");
 assert.ok(expressivePreview.manifest.lead_instrument.includes("sustained bends"));
 assert.ok(expressivePreview.manifest.mix.includes("multi-tap reverb"));
