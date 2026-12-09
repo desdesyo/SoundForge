@@ -39,3 +39,7 @@ The enabled template `fm_synth_voice_v1` uses only its catalogued presets and pa
 
 ## 11. Guitar plucked-string engine 1.2.0
 The enabled template `guitar_pluck_v1` uses the catalogued Karplus–Strong plucked-string model and exactly five presets: steel-string acoustic, nylon classical, clean electric, overdriven electric, and 12-string acoustic. Use the selected preset and its catalog values; never silently substitute an FM patch. These are procedural approximations, not recordings or validated replicas of specific guitars. Keep perceptual status pending until actual listening review. The public player exposes the five guitar choices in the same timbre selector and exports the selected note as WAV.
+
+
+## 12. Original Drill music group 1.4.0
+The enabled template `drill_beat_v1` supports browser-local `render_group` / `sequence` generation from its registered recipe only. The recipe controls BPM, bars, key, arrangement sections, drum patterns, note sets, synthesis parameters, output formats and seed policy. The renderer exports one stereo PCM-24 master, four mono PCM-24 stems, each individual synthesized source sound, and project/task/technical-report JSON files in one ZIP. Do not claim perceptual acceptance from technical validity; `listening_status` remains `pending_listening` until the user listens. Keep rendering local in the browser; do not use Python, paid APIs, hosted generation, GitHub Actions or a server renderer.
