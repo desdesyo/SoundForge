@@ -32,7 +32,7 @@
 
 Goal: SoundForge writes an intentional composition with interacting parts, not a loop with extra sounds.
 
-- [ ] Complete the chord-aware phrase engine: chord-tone awareness, deterministic natural-minor passing tones, explicit tension-note vocabulary and stronger voice-leading. (First chord-aware/passing-tone pass is implemented; tension handling and full voice-leading remain open.)
+- [ ] Complete the chord-aware phrase engine: chord-tone awareness, deterministic natural-minor passing tones, explicit tension-note vocabulary and stronger voice-leading. (Chord tones, natural-minor passing tones, bridge tension/resolution and nearest-chord-tone correction for large authored leaps are implemented; broader tension vocabulary and full phrase-to-phrase voice-leading refinement remain open.)
 - [x] Replace the fixed two-position lead motif with authored intro/hook/verse/hook-B/outro phrase families and deterministic 4-bar variants.
 - [x] Add an independent lower-register counter-melody with its own rhythm/contour, answering lead gaps rather than doubling it.
 - [x] Add separated harmonic roles: chord bed, upper lead, lower counter-line, piano answers and hook-only strings, with register/density limits.
@@ -127,7 +127,7 @@ For every task:
 ## Status ledger
 
 - Current active phase: **P0 — Composition and musical writing system**
-- P0: IN PROGRESS — composition engine, phrase families, independent counter-line, section transformations including a four-bar tension bridge, pickups/turnarounds, manifest and structural tests implemented; chord-tension vocabulary/voice-leading refinement, dedicated render inspection and listening review remain open.
+- P0: IN PROGRESS — composition engine, phrase families, independent counter-line, section transformations including a four-bar tension bridge, pickups/turnarounds, manifest and structural tests implemented; broader chord-tension vocabulary and phrase-to-phrase voice-leading refinement, dedicated render inspection and listening review remain open.
 - P1: BLOCKED
 - P2: BLOCKED
 - P3: BLOCKED
