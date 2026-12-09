@@ -1534,6 +1534,172 @@
           "seed": 912604
         }
       ]
+    },
+    {
+      "id": "uk_garage_glass_arcade_v1",
+      "status": "enabled",
+      "kind": "procedural_music_group",
+      "description": "Independent UK garage / 2-step instrumental composition. New F-sharp minor harmony, syncopated sub line, shuffled broken-beat drums and original FM glass-mallet hook; no inherited Night Drive material.",
+      "operations": [
+        "render_group"
+      ],
+      "environments": [
+        "none"
+      ],
+      "playback": [
+        "sequence"
+      ],
+      "recipe": {
+        "engine": "independent_uk_garage_dsp_v1",
+        "bpm": 132,
+        "bars": 64,
+        "meter": "4/4",
+        "key": "F# minor",
+        "sample_rate": 48000,
+        "master_channels": 2,
+        "master_bit_depth": 24,
+        "arrangement": {
+          "sections": [
+            {
+              "name": "intro",
+              "bars": [
+                0,
+                3
+              ]
+            },
+            {
+              "name": "groove",
+              "bars": [
+                4,
+                15
+              ]
+            },
+            {
+              "name": "lift",
+              "bars": [
+                16,
+                19
+              ]
+            },
+            {
+              "name": "main",
+              "bars": [
+                20,
+                35
+              ]
+            },
+            {
+              "name": "groove_b",
+              "bars": [
+                36,
+                47
+              ]
+            },
+            {
+              "name": "bridge",
+              "bars": [
+                48,
+                51
+              ]
+            },
+            {
+              "name": "main_b",
+              "bars": [
+                52,
+                59
+              ]
+            },
+            {
+              "name": "outro",
+              "bars": [
+                60,
+                63
+              ]
+            }
+          ],
+          "chords": [
+            [
+              54,
+              57,
+              61,
+              64,
+              68
+            ],
+            [
+              50,
+              54,
+              57,
+              61
+            ],
+            [
+              45,
+              49,
+              52,
+              59
+            ],
+            [
+              52,
+              56,
+              59,
+              61
+            ]
+          ],
+          "bass_roots": [
+            30,
+            38,
+            33,
+            40
+          ],
+          "lead_phrases": [
+            [
+              80,
+              85,
+              83,
+              78
+            ],
+            [
+              76,
+              81,
+              80,
+              73
+            ],
+            [
+              83,
+              85,
+              81,
+              76
+            ],
+            [
+              78,
+              80,
+              85,
+              83
+            ]
+          ],
+          "harmony_name": "F#m9 – Dmaj7 – Aadd9 – E6",
+          "key_scale": "F-sharp natural minor"
+        },
+        "genre_rules": {
+          "style": "uk_garage_2step_original",
+          "original_composition_only": true,
+          "no_reference_reuse": true,
+          "two_step_drum_grid_required": true,
+          "shuffled_sixteenth_hats_required": true,
+          "independent_bassline_required": true,
+          "original_lead_motif_required": true,
+          "distinct_section_map_required": true
+        }
+      },
+      "acceptance": {
+        "must_decode": true,
+        "must_not_clip": true,
+        "tonal_coherence_required": true,
+        "original_composition_only": true,
+        "perceptual_status": "pending_user_listening"
+      }
     }
-  ]
+  ],
+  "composition_policy": {
+    "new_work_rule": "Every new beat must be independently composed. Do not copy, reuse, paraphrase, transpose, or lightly vary prior melodies, basslines, drum patterns, chord progressions, motifs, phrase contours, arrangements, sound palettes, or signatures. Prior projects may inform engineering quality only. Each new composition must declare a distinct style, key, tempo, harmonic progression, rhythmic grid, lead motif, bassline, and section map. Run similarity checks against prior released compositions before publication."
+  }
 }
