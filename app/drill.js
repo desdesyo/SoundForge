@@ -549,6 +549,21 @@ export function renderReferenceBeatProject(template,seed=912604,task={}){
    else if(verse&&bar%4===3)addPhrase([[2.5,0,.62],[3,1,.55],[3.5,2,.72]]);
    else if(breakdown&&bar%2===0)addPhrase([[.5,0,.62],[1.75,1,.7],[3,2,.76]]);
    else if(outro&&bar<71&&bar%2===0)addPhrase([[.5,0,.48],[2,1,.42]]);
+  }else if(instrumentVariant==="expressive_electric_guitar"&&releaseVersion==="1.5"){
+   const cycle=Math.floor(bar/4)%4;
+   const addPhrase=pattern=>{for(const [beatPos,noteIndex,velocity] of pattern){add(lead,leadPatches[v][noteIndex%leadPatches[v].length],t(bar,beatPos),velocity);leadNotes++}};
+   const hookPatterns=[
+    [[0,0,.92],[.5,1,.68],[1.25,2,.82],[2,1,.66],[2.5,3,.94],[3.25,2,.72]],
+    [[0,1,.88],[.75,2,.76],[1.5,3,.9],[2.25,2,.7],[3,1,.9],[3.5,0,.66]],
+    [[0,0,.92],[.5,2,.72],[1,1,.78],[1.75,3,.94],[2.75,2,.82],[3.5,1,.7]],
+    [[0,2,.88],[.5,1,.7],[1.25,0,.84],[2,3,.96],[2.75,1,.74],[3.5,2,.82]]
+   ];
+   if(drop)addPhrase(hookPatterns[cycle]);
+   else if(pre)addPhrase([[0,0,.68],[1,1,.72],[2,2,.82],[3,3,.9]]);
+   else if(intro&&bar>=4)addPhrase([[1,0,.58],[2.5,1,.54],[3.25,2,.62]]);
+   else if(verse&&bar%4===3)addPhrase([[2.5,0,.62],[3,1,.55],[3.5,2,.72]]);
+   else if(breakdown&&bar%2===0)addPhrase([[.5,0,.62],[1.75,1,.7],[3,2,.76]]);
+   else if(outro&&bar<71&&bar%2===0)addPhrase([[.5,0,.48],[2,1,.42]]);
 }else if(drop||pre||intro&&bar>=4||breakdown&&bar%2===0){
    const phrase=leadPatches[v],cycle=bar%4;
    if(drop){add(lead,phrase[cycle%2===0?0:1],t(bar,.5),instrumentVariant==="modern_electric_guitar"?1.25:.9);if(cycle===2||cycle===3)add(lead,phrase[2],t(bar,2.75),instrumentVariant==="modern_electric_guitar"?.82:.55);leadNotes+=cycle===2||cycle===3?2:1}
