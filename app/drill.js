@@ -181,7 +181,7 @@ function addStereoRoom(music,fx,sr,n,delayL=.105,delayR=.147){
 }
 export function renderSexyDrillProject(template,seed=731904,task={}){
  const validation=validateSexyDrillTemplate(template),r=template.recipe,sr=r.sample_rate,bpm=r.bpm,beat=60/bpm,bars=r.bars,duration=bars*4*beat,n=Math.ceil(duration*sr),p=r.dsp;
- const drums=new Float32Array(n),bass=new Float32Array(n),harmony=new Float32Array(n),lead=new Float32Array(n),texture=new Float32Array(n),fx=new Float32Array(n),random=rng(seed);
+ const drums=new Float32Array(n),bass=new Float32Array(n),harmony=new Float32Array(n),lead=new Float32Array(n),texture=new Float32Array(n),fx=new Float32Array(n),kickBus=new Float32Array(n),random=rng(seed);
  const kick=makeKick(sr,p.kick),snare=makeSnare(sr,p.snare),hat=makeHat(sr,false,p.hat),openHat=makeHat(sr,true,p.hat),clap=makeClap(sr,p.clap),perc=makePerc(sr,p.percussion),riser=makeRiser(sr,p.riser),crash=makeCrash(sr,p.crash);
  const guitarNotes=r.arrangement.guitar_notes, guitar=guitarNotes.map(m=>makeSoftElectricGuitar(sr,m,p.guitar));
  const chords=r.arrangement.chords,roots=r.arrangement.root_notes,sections=r.arrangement.sections;
@@ -244,10 +244,19 @@ export function renderSexyDrillProject(template,seed=731904,task={}){
   if([4,12,16,24].includes(bar))add(fx,riser,t(bar,0),.16);
   if([11,15,23,27].includes(bar))add(fx,crash,t(bar,3.05),.12);
  }
- highpassInPlace(drums,sr,30);highpassInPlace(harmony,sr,145);highpassInPlace(lead,sr,175);highpassInPlace(texture,sr,260);highpassInPlace(fx,sr,190);
- const music=new Float32Array(n);for(let i=0;i<n;i++)music[i]=harmony[i]*.82+lead[i]*.94+texture[i]*.52;
- const room=addStereoRoom(music,fx,sr,n),stereo=room.stereo;let mixPeak=0;
- for(let i=0;i<n;i++){const center=drums[i]*.72+bass[i]*.84;stereo[i*2]+=center;stereo[i*2+1]+=center;mixPeak=Math.max(mixPeak,Math.abs(stereo[i*2]),Math.abs(stereo[i*2+1]))}
+ highpassInPlace(drums,sr,28);highpassInPlace(harmony,sr,105);highpassInPlace(lead,sr,125);highpassInPlace(texture,sr,220);highpassInPlace(fx,sr,180);
+ // Gain staging: instruments lead the mix; the 808 is deliberately restrained.
+ for(let i=0;i<n;i++){drums[i]*=.82;bass[i]*=.34;harmony[i]*=1.24;lead[i]*=1.48;texture[i]*=.82;fx[i]*=.62;kickBus[i]*=.82}
+ // Kick-triggered sidechain: short attack, musical release. Duck only the low end and music bus.
+ let kickEnv=0;const attack=Math.exp(-1/(sr*.004)),release=Math.exp(-1/(sr*.115));
+ for(let i=0;i<n;i++){const target=Math.abs(kickBus[i]);kickEnv=target>kickEnv?attack*kickEnv+(1-attack)*target:release*kickEnv+(1-release)*target;const duck=Math.min(.34,kickEnv*.42);bass[i]*=1-duck*.9;harmony[i]*=1-duck*.28;lead[i]*=1-duck*.18;texture[i]*=1-duck*.12}
+ // Mono-compatible low-end: keep sub and kick centered, shave unnecessary bass harmonics.
+ let bassLp=0;for(let i=0;i<n;i++){bassLp+=.035*(bass[i]-bassLp);bass[i]=bassLp}
+ const music=new Float32Array(n);for(let i=0;i<n;i++)music[i]=harmony[i]*1.05+lead[i]*1.12+texture[i]*.72;
+ const room=addStereoRoom(music,fx,sr,n),stereo=room.stereo;
+ // Master bus: gentle peak compression followed by a transparent -1 dBFS ceiling.
+ let detector=0,mixPeak=0;const compAttack=Math.exp(-1/(sr*.006)),compRelease=Math.exp(-1/(sr*.09));
+ for(let i=0;i<n;i++){const l=stereo[i*2]+drums[i]+bass[i],rr=stereo[i*2+1]+drums[i]+bass[i],peak=Math.max(Math.abs(l),Math.abs(rr));detector=peak>detector?compAttack*detector+(1-compAttack)*peak:compRelease*detector+(1-compRelease)*peak;const over=Math.max(1,detector/.58),reduction=Math.pow(over,-.58);stereo[i*2]=Math.tanh(l*reduction*1.04)/Math.tanh(1.04);stereo[i*2+1]=Math.tanh(rr*reduction*1.04)/Math.tanh(1.04);mixPeak=Math.max(mixPeak,Math.abs(stereo[i*2]),Math.abs(stereo[i*2+1]))}
  const gain=.891/Math.max(.000001,mixPeak);
  for(let i=0;i<stereo.length;i++)stereo[i]*=gain;
  for(const a of [drums,bass,harmony,lead,texture,fx])for(let i=0;i<a.length;i++)a[i]*=gain;
