@@ -125,7 +125,7 @@ export function renderDrillProject(template,seed=1462026,task={}){
    // Independent lower counter-line: different rhythm, contour and note density; it answers lead gaps.
    if(!intro&&!outro&&(drop||bar%2===1)){
     const counterPattern=section==="hook_b"?[1,2,3]:section==="verse"?[2.25]:[0,2.25,3.5];
-    const counterDegrees=section==="hook_b"?[1,0,2]:[2,0];
+    const counterDegrees=section==="hook_b"?[1,0,2]:section==="verse"?[2]:[2,0,1];
     for(let ci=0;ci<counterPattern.length;ci++){
      const beatNo=counterPattern[ci];
      if(compositionEvents.lead.some(e=>e.bar===bar+1&&Math.abs(e.beat-beatNo)<.42))continue;
