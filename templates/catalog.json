@@ -733,7 +733,7 @@
           "key_mode": "minor",
           "bass_monophonic": true,
           "bass_glide": true,
-          "bass_slides_per_4_bars_min": 0,
+          "bass_slides_per_4_bars_min": 2,
           "hat_grid": "triplet_swing",
           "hat_swing_percent": [
             15,
