@@ -215,6 +215,25 @@ function makeAfroHandDrum(sr,midi=60,duration=.22,level=.32,seed=93){
  return a;
 }
 function makeNightAir(sr,duration,level=.11,seed=59){const n=Math.floor(sr*duration),a=new Float32Array(n),r=rng(seed);let lp=0;for(let i=0;i<n;i++){const t=i/sr,fade=Math.min(1,t/1.8)*Math.min(1,(duration-t)/1.4),swell=.58+.42*Math.sin(2*Math.PI*.075*t-Math.PI/2),w=r();lp+=.018*(w-lp);const airNoise=w-lp,shimmer=.2*Math.sin(2*Math.PI*440*t)+.13*Math.sin(2*Math.PI*659.25*t)+.08*Math.sin(2*Math.PI*880*t);a[i]=(airNoise*.22+shimmer)*Math.max(0,fade)*swell*level}return a}
+function makeSoulPluck(sr,midi=72,duration=.48,level=.18,seed=81){
+ const n=Math.floor(sr*duration),a=new Float32Array(n),r=rng(seed),f=440*Math.pow(2,(midi-69)/12);let phase=0,lp=0;
+ for(let i=0;i<n;i++){const t=i/sr,u=t/duration,decay=Math.exp(-t*7.5),bend=1+.012*Math.exp(-t*38),vib=1+.0012*Math.sin(2*Math.PI*5.4*t);phase+=2*Math.PI*f*bend*vib/sr;const body=Math.sin(phase)+.31*Math.sin(phase*2.003+.18)+.16*Math.sin(phase*3.997+.4)+.07*Math.sin(phase*6.01);const pick=i<sr*.008?r()*.18:0;lp+=.34*(body*decay+pick-lp);a[i]=Math.tanh(lp*1.35)*level*(1-.18*u)}
+ return a;
+}
+function makeAnalogLead(sr,midis,duration=.9,level=.1){
+ const n=Math.floor(sr*duration),a=new Float32Array(n);let lp=0;
+ for(let i=0;i<n;i++){const t=i/sr,fade=Math.min(1,t/.045)*Math.min(1,(duration-t)/.22),lfo=.5+.5*Math.sin(2*Math.PI*.19*t),filter=.08+.055*lfo;let sum=0;
+  for(let k=0;k<midis.length;k++){const f=440*Math.pow(2,(midis[k]-69)/12),detune=1+(k-1)*.0032,phase=2*Math.PI*f*detune*t;sum+=Math.sin(phase)+.38*Math.sin(phase*2)+.16*Math.sin(phase*3)+.06*Math.sin(phase*4)}
+  lp+=filter*(sum/midis.length-lp);a[i]=Math.tanh(lp*1.8)*Math.max(0,fade)*level}
+ return a;
+}
+function makePowerStab(sr,midis,duration=.42,level=.12){
+ const n=Math.floor(sr*duration),a=new Float32Array(n);let lp=0;
+ for(let i=0;i<n;i++){const t=i/sr,env=Math.min(1,t/.012)*Math.exp(-t*5.8),drop=1-.012*Math.exp(-t*18);let sum=0;
+  for(let k=0;k<midis.length;k++){const f=440*Math.pow(2,(midis[k]-69)/12)*drop;sum+=Math.sin(2*Math.PI*f*t)+.52*Math.sin(2*Math.PI*f*2*t)+.2*Math.sin(2*Math.PI*f*3*t)}
+  lp+=.19*(sum/midis.length-lp);a[i]=Math.tanh(lp*2.1)*env*level}
+ return a;
+}
 function makeWarmPad(sr,midis,duration,level=.14){
  const n=Math.floor(sr*duration),a=new Float32Array(n);let lp=0;
  for(let i=0;i<n;i++){
