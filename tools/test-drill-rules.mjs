@@ -75,6 +75,11 @@ assert.ok(sexy.mixMetrics.bass_to_lead_db<0&&sexy.mixMetrics.bass_to_lead_db>-13
 assert.ok(sexy.mixMetrics.pad_rms>0.0005,"sustained synth pad must be audibly present");
 assert.ok(sexy.mixMetrics.night_atmosphere_rms>0.0002,"evolving night-air atmosphere must have audible energy");
 assert.ok(sexy.files.includes("stems/night_atmosphere.wav"),"separate night atmosphere stem required");
+assert.ok(sexy.files.includes("stems/soulful_ornamental_motif.wav"),"soulful ornamental counter-melody stem required");
+assert.ok(sexy.files.includes("stems/retro_analog_synth.wav"),"retro analog synth stem required");
+assert.ok(sexy.files.includes("stems/cinematic_power_stabs.wav"),"cinematic power stabs stem required");
+assert.ok(sexy.mixMetrics.soul_motif_rms>0.00002,"soulful counter-melody must render audible energy");
+assert.ok(sexy.mixMetrics.retro_synth_rms>0.00002,"retro synth layer must render audible energy");
 assert.ok(sexy.files.includes("sounds/night_air.wav"),"night-air source export required");
 assert.ok(sexy.files.includes("sounds/hat_roll.wav"),"short hi-hat roll source export required");
 assert.ok(sexy.mixMetrics.afro_percussion_rms>0.0005,"Afro percussion bus must be audibly present");
