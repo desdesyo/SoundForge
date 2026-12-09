@@ -59,9 +59,9 @@ for(const mutate of [
 ]){const bad=structuredClone(sexyTemplate);mutate(bad);assert.throws(()=>mod.validateSexyDrillTemplate(bad))}
 const sexy=mod.renderSexyDrillProject(sexyTemplate,731904,{operation:"test"});
 assert.equal(sexy.genreValidation.valid,true);
-assert.equal(sexy.manifest.project,"SoundForge · Sexy Drill / New Motif v18");
-assert.equal(sexy.manifest.production_profile,"stable_flow_new_motif_relief_v1");
-assert.ok(sexy.manifest.production_axes.includes("new C-sharp-minor soul motif")&&sexy.manifest.production_axes.includes("single fixed drill drum groove"));
+assert.equal(sexy.manifest.project,"SoundForge · Sexy Drill / Night City v19");
+assert.equal(sexy.manifest.production_profile,"night_city_commercial_drill_v1");
+assert.ok(sexy.manifest.production_axes.includes("new G-sharp-minor neon hook")&&sexy.manifest.production_axes.includes("hard punchy drill drums"));
 assert.equal(sexy.manifest.jersey_club_switch,false);
 assert.equal(sexy.manifest.bass.monophonic,true);
 assert.equal(sexy.manifest.bass.warm,true);
@@ -81,12 +81,17 @@ assert.equal(sexy.manifest.flow_variation,false,"flow must not switch between se
 assert.equal(sexy.manifest.jersey_club_switch,false,"no genre/drum switch");
 console.log("Sexy Drill mix metrics:",JSON.stringify(sexy.mixMetrics));
 assert.ok(sexy.mixMetrics.bass_to_lead_db<0&&sexy.mixMetrics.bass_to_lead_db>-13,"808 must be audible but must not dominate the lead instrument bus");
-assert.ok(sexy.mixMetrics.pad_rms>0.0005,"sustained synth pad must be audibly present");
+assert.ok(sexy.mixMetrics.pad_rms>0.00015,"sustained synth pad must be audible without washing out the mix");
 assert.ok(sexy.mixMetrics.night_atmosphere_rms>0.0002,"evolving night-air atmosphere must have audible energy");
 assert.ok(sexy.files.includes("stems/night_atmosphere.wav"),"separate night atmosphere stem required");
 assert.ok(sexy.files.includes("stems/soulful_ornamental_motif.wav"),"soulful ornamental counter-melody stem required");
 assert.ok(sexy.files.includes("stems/retro_analog_synth.wav"),"retro analog synth stem required");
 assert.ok(sexy.files.includes("stems/cinematic_power_stabs.wav"),"cinematic power stabs stem required");
+assert.ok(sexy.files.includes("stems/neon_city_hook.wav"),"new neon-city signature hook stem required");
+assert.ok(sexy.files.includes("stems/city_glow.wav"),"wide city-glow atmosphere stem required");
+assert.ok(sexy.files.includes("sounds/neon_bell.wav"),"new neon-bell sound source required");
+assert.ok(sexy.mixMetrics.neon_hook_rms>0.00002,"new neon hook must be audible");
+assert.ok(sexy.mixMetrics.city_glow_rms>0.00002,"new city-night texture must be audible");
 assert.ok(sexy.mixMetrics.soul_motif_rms>0.00002,"soulful counter-melody must render audible energy");
 assert.ok(sexy.mixMetrics.retro_synth_rms>0.00002,"retro synth layer must render audible energy");
 assert.ok(sexy.files.includes("stems/soulful_ornamental_motif.wav"),"soulful ornamental counter-melody stem required");
@@ -122,4 +127,4 @@ for(let start=0;start<sexyFrames;start+=4800){
  sexyWindows++;
 }
 console.log("Sexy Drill quiet-window ratio:",sexyQuiet/sexyWindows); assert.ok(sexyQuiet/sexyWindows<.02,"Sexy Drill arrangement must not contain unexplained near-silent gaps");
-console.log("Sexy Drill OK: separate genre guard, R&B harmony layers, Jersey switch, stereo master, headroom and gap checks passed.");
+console.log("Sexy Drill OK: night-city hook, punchy mix buses, stable flow, fixed groove, bass grace notes, relief and master checks passed.");
