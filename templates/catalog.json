@@ -445,7 +445,7 @@
       "id": "drill_beat_v1",
       "status": "enabled",
       "kind": "procedural_music_group",
-      "description": "Constrained UK Drill generator with a repeating four-bar guitar motif, sustained chord crossfades, stable swung drum pocket, monophonic sliding 808, controlled stereo depth and a -1 dBFS master ceiling.",
+      "description": "Constrained UK Drill generator with a repeating four-bar guitar motif, sustained chord crossfades, diffuse stereo room reflections, balanced 808, stable swung drum pocket and a -1 dBFS master ceiling.",
       "operations": [
         "render_group"
       ],
@@ -692,7 +692,7 @@
             "decay": 1.55,
             "harmonic2": 0.16,
             "drive": 1.8,
-            "level": 1.05,
+            "level": 0.96,
             "glide_enabled": true,
             "monophonic": true
           },
@@ -708,7 +708,7 @@
             "fade_out": 0.55,
             "detune": 0.002,
             "harmonic2": 0.24,
-            "level": 0.105
+            "level": 0.15
           },
           "pad_chord": [
             53,
@@ -743,7 +743,7 @@
             "harmonic3": 0.09,
             "lowpass": 0.22,
             "drive": 1.35,
-            "level": 0.23
+            "level": 0.34
           }
         },
         "genre_rules": {
