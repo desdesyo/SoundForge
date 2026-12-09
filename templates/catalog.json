@@ -995,9 +995,12 @@
               "warm_synth_pad",
               "vocal_texture",
               "transitions_fx",
-              "night_atmosphere"
+              "night_atmosphere",
+              "soulful_ornamental_motif",
+              "retro_analog_synth",
+              "cinematic_power_stabs"
             ],
-            "individual_sounds": "mono PCM-24 WAV: kick, snare, closed hats, short hi-hat roll, open hat, Afro shaker, shekere, conga, bongo, woodblock, 808, Rhodes, night guitar, warm pad, night-air atmosphere, strings, synthesized vocal texture and transitions",
+            "individual_sounds": "mono PCM-24 WAV: kick, snare, closed hats, short hi-hat roll, open hat, Afro shaker, shekere, conga, bongo, woodblock, 808, Rhodes, night guitar, warm pad, night-air atmosphere, strings, synthesized vocal texture and transitions, soulful pluck, retro analog lead and cinematic power stab",
             "project_json": true,
             "technical_report": true
           },
@@ -1199,7 +1202,85 @@
           "spectral_role_separation_required": true
         },
         "duration_min_seconds": 150,
-        "duration_max_seconds": 180
+        "duration_max_seconds": 180,
+        "production_dna": {
+          "philosophy": "Original Russian melodic rap / soulful night trap hybrid. Borrow production principles, never melodies, MIDI, presets, samples or exact arrangements.",
+          "reference_axes": [
+            {
+              "reference": "ANDRO / Moon Flame / Jani Gipsy",
+              "traits": [
+                "eastern-colour ornamental plucked counter-melodies",
+                "warm romantic minor-key harmony",
+                "syncopated hand percussion",
+                "cinematic melodic identity"
+              ],
+              "implementation": "soul_pluck voice with grace-note approaches and changing chord-tone order"
+            },
+            {
+              "reference": "Баста",
+              "traits": [
+                "soulful piano-led emotional motif",
+                "nostalgic harmonic movement",
+                "warm string support",
+                "melody that carries emotion without vocal dependency"
+              ],
+              "implementation": "Rhodes-led chord bed and call-response piano/pluck counterline"
+            },
+            {
+              "reference": "Palagin / Bugatti Music / Black Star",
+              "traits": [
+                "bold immediately readable hook",
+                "high-impact low end",
+                "clean punchy transients",
+                "short memorable synth accents"
+              ],
+              "implementation": "controlled mono 808, punchy drum transients and cinematic power-stab layer"
+            },
+            {
+              "reference": "Slava Marlow",
+              "traits": [
+                "retro/analog synth colour",
+                "detuned electronic layers",
+                "psychedelic motion and contrast"
+              ],
+              "implementation": "detuned analog lead with slow filter movement and section entrances"
+            },
+            {
+              "reference": "HammAli & Navai",
+              "traits": [
+                "emotional minor-key chord movement",
+                "guitar/piano motif",
+                "wide spacious delays and restrained groove"
+              ],
+              "implementation": "guitar/Rhodes call-response and roomy stereo depth"
+            },
+            {
+              "reference": "Cakeboy / GONE.Fludd",
+              "traits": [
+                "colourful unconventional timbres",
+                "psychedelic texture",
+                "playful rhythmic/melodic surprises",
+                "layered sound design"
+              ],
+              "implementation": "ornamental pluck variations, warped analog texture and unexpected phrase fills"
+            }
+          ],
+          "arrangement_rules": [
+            "distinct 4- and 8-bar motif variations",
+            "hook uses a clear power accent without masking lead",
+            "verse drops back to soulful piano/pluck",
+            "breakdown exposes harmony and atmosphere",
+            "final hook adds upper analog counterline and power stabs"
+          ],
+          "mix_rules": [
+            "sub mono below 120 Hz",
+            "soul pluck 850 Hz–6.2 kHz",
+            "analog lead 420 Hz–4.2 kHz",
+            "power stabs 180 Hz–1.8 kHz",
+            "kick sidechain must preserve motif clarity",
+            "no blanket bus gain increases"
+          ]
+        }
       },
       "acceptance": {
         "must_decode": true,
@@ -1207,7 +1288,7 @@
         "master_and_stems_required": true,
         "individual_sources_required": true,
         "perceptual_status": "pending_listening",
-        "note": "96-bar full composition, 2:30–3:00, evolving multi-phrase melody, varied 1/16/triplet hi-hat rolls, exposed audible 808 slides, Afro percussion, guitar counter-line, evolving night-air atmosphere with dedicated stem, and separated frequency roles are mandatory. Listening review remains required."
+        "note": "Full 96-bar arrangement 2:30–3:00. Evolving multi-phrase melody, varied 1/16/triplet hi-hat rolls, exposed audible 808 slides, Afro percussion, guitar counter-line, dedicated night atmosphere, soulful ornamental pluck, retro analog synth responses, cinematic power stabs and separated frequency roles are mandatory. Listen for emotional hook, memorable motifs and no masking. Listening review remains required."
       }
     }
   ]
