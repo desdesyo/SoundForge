@@ -136,13 +136,14 @@ export function renderDrillProject(template,seed=1462026,task={}){
 
 /* Dedicated Sexy Drill renderer. It intentionally does not reuse the UK Drill validator. */
 export function validateSexyDrillTemplate(template){
- const r=template?.recipe,a=r?.arrangement,g=r?.genre_rules,b=r?.dsp?.bass;
+ const r=template?.recipe,a=r?.arrangement,g=r?.genre_rules,b=r?.dsp?.bass,ap=r?.dsp?.afro_percussion;
  const required=["intro","verse","pre_hook","breakdown","hook","jersey_switch","outro"];
  if(template?.id!=="sexy_drill_beat_v1"||template.status!=="enabled")throw Error("Sexy Drill: требуется отдельный активный шаблон");
- if(!r||r.bpm<138||r.bpm>145||r.meter!=="4/4"||r.bars<90||r.bars>108||!String(r.key).toLowerCase().includes("minor")||r.bars*4*60/r.bpm<150||r.bars*4*60/r.bpm>180)throw Error("Sexy Drill: неверные темп, размер, тональность или длительность 2:30–3:00");
+ if(!r||r.bpm<138||r.bpm>145||r.meter!=="4/4"||r.bars<90||r.bars>108||!String(r.key).toLowerCase().includes("minor")||r.bars*4*60/r.bpm<150||r.bars*4*60/r.bpm>180||r.bars*4*60/r.bpm<r.duration_min_seconds||r.bars*4*60/r.bpm>r.duration_max_seconds)throw Error("Sexy Drill: неверные темп, размер, тональность или длительность 2:30–3:00");
  if(g?.style!=="sexy_drill_rnb"||g.warm_rnb_palette!==true||g.swing_required!==true||g.vocal_space_required!==true||g.licensed_samples_only!==true||g.jersey_switch_required!==true||g.sparse_hook_motif!==true||g.sustained_pad_required!==true||g.counter_melody_required!==true||g.instrument_roles_min<4||g.kick_not_dominant!==true||g.afro_percussion_required!==true||g.night_atmosphere_required!==true||g.flow_variation_required!==true||g.bass_slides_per_4_bars_min<2)throw Error("Sexy Drill: не выполнен отдельный жанровый, ритмический и инструментальный контракт");
  if(a?.snare_beat!==2||!Array.isArray(a.sections)||required.some(name=>!a.sections.some(s=>s.name===name))||!Array.isArray(a.kick_patterns)||a.kick_patterns.length<4)throw Error("Sexy Drill: отсутствует грув или структура секций");
- if(!b||b.glide_enabled!==true||b.monophonic!==true||b.warm!==true||b.slide_seconds<0.12)throw Error("Sexy Drill: нужен тёплый монофонический 808 с контролируемым glide");
+ if(!b||b.glide_enabled!==true||b.monophonic!==true||b.warm!==true||b.slide_seconds<0.12||b.harmonic2<.15)throw Error("Sexy Drill: нужен тёплый монофонический 808 с контролируемым glide");
+ if(!ap||ap.shaker_level<=0||ap.shekere_level<=0||ap.conga_level<=0||ap.bongo_level<=0||ap.woodblock_level<=0)throw Error("Sexy Drill: обязательный Afro-percussion stack отсутствует");
  const minor=[0,2,3,5,7,8,10],roots=a.root_notes||[],keyName=String(r.key).match(/^[A-G](?:#|b)?/i)?.[0]||"C",pitchClass={C:0,"C#":1,Db:1,D:2,"D#":3,Eb:3,E:4,F:5,"F#":6,Gb:6,G:7,"G#":8,Ab:8,A:9,"A#":10,Bb:10,B:11}[keyName]??0;
  if(roots.length<4||roots.some(n=>!minor.includes((((n%12)-pitchClass)+12)%12)))throw Error("Sexy Drill: 808 выходит за пределы минорной гаммы");
  return{valid:true,style:g.style,tempo:r.bpm,key:r.key,bars:r.bars,required_sections:required};
