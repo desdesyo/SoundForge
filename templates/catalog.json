@@ -1466,6 +1466,14 @@
       },
       "releases": [
         {
+          "version": "1.6",
+          "status": "available_for_listening",
+          "description": "Balanced guitar arrangement: sparse intro, three-note 3-1-2 hook variations, fewer melodic events outside the hook, restrained vibrato, 1.6-second controlled release and softer 2.25-second stereo reverb. Piano stays in the background; approved v1.1 harmony, bass and drums are preserved.",
+          "instrument_variant": "expressive_electric_guitar",
+          "release_version": "1.6",
+          "seed": 912604
+        },
+        {
           "version": "1.5",
           "status": "available_for_listening",
           "description": "Four evolving multi-note electric-guitar hook patterns with melodic runs, call-and-response variations, 3.4-second note release, 3.6-second stereo feedback reverb and ping-pong delay. Piano remains a quiet background bed; approved v1.1 harmony, bass and drums are preserved.",
