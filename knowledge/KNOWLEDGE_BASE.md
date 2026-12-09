@@ -206,3 +206,20 @@ Implemented in the dedicated sexy_drill_beat_v1 renderer and catalog recipe:
 Latest deterministic CI mix metrics (2026-12-09): drums RMS 0.020221; Afro-percussion RMS 0.016810; bass RMS 0.052389; lead RMS 0.165774; pad RMS 0.029837; bass-to-lead -10.01 dB; kick-to-music -16.78 dB; master peak 0.891 (-1 dBFS); unexplained near-silent window ratio 0. These are technical render measurements, not proof of subjective emotion, guitar authenticity or final listening acceptance. Keep listening_status: pending_listening until the user reviews this version.
 
 Build/test evidence: Sexy Drill-specific validation and render tests passed, including duration, 75 slide events, Afro percussion stem/source presence and energy, pad/lead audibility, bass-to-lead guardrail, stereo, finite samples, peak ceiling and silent-gap checks. GitHub Pages deployment is tracked by the current workflow run; do not claim deployed until its deploy job reports success.
+
+
+## Sexy Drill listening rejection — 2026-12-09 (v8)
+
+User feedback (preserve verbatim): “Один и тот же повторяющийся мотив, быстро наскучило, ничего не зацепило и сильный конфликт частот, перестало быть похоже на жил, не хватает роллов на хайхетах, нету слайдовых басовых переходов, атмосферы не стало больше”.
+
+Diagnosis and mandatory reusable rules:
+- A four-bar loop with only small note-order changes is not acceptable as a full Sexy Drill composition. Create multiple phrase contours and rhythmic placements across 8-bar blocks; second verse and final hook need genuinely contrasting phrasing while preserving a memorable hook identity.
+- Hi-hat rolls must be audible and rhythmically varied: mix 1/16 and triplet-style bursts with velocity contours and section-aware placement. A static eighth-note pulse plus occasional three-hit fill is insufficient.
+- 808 glide events must be long and exposed enough to hear as pitch transitions. A metadata slide counter does not prove audibility. Avoid overlap that contradicts monophonic bass; leave a gap after the root and complete each glide before the next root.
+- Avoid spectral masking from stacking Rhodes, guitar and pad in similar upper-mid ranges. Give chord bed, lead/guitar and atmosphere distinct register/filter roles, and reduce redundant chord density rather than indiscriminately raising buses.
+- Atmosphere must evolve in voicing, register, sustain and transitions across the song. A pad merely being present at a steady level does not satisfy the emotional-night brief.
+- Keep the previously accepted controlled kick and warm low-end direction. Do not trade clarity for loudness.
+
+## Sexy Drill v9 renderer changes — implementation pending listening
+
+Implemented in the dedicated renderer and regression suite: alternating 8-bar lead phrase contours and rhythmic placements; additional passing-note answers; section-aware 1/16/triplet hat-roll patterns; longer exposed mono 808 glides with a gap after the root; alternate upper pad voicings; high/low-pass role separation for chord bed, lead and pad; updated mix gain staging. Catalog validator now requires phrase variation, hat-roll density and spectral role separation. Player cache and duration metadata were corrected to read the actual 96-bar render. Automated technical tests must pass before publication. This is not perceptual acceptance: user listening remains required.
