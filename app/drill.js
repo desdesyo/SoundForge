@@ -434,7 +434,7 @@ export function renderReferenceBeatProject(template,seed=912604,task={}){
  const note=(midi,len,level=.12,decay=2.7,colour="keys",salt=0)=>{const count=Math.max(1,Math.floor(sr*len)),out=new Float32Array(count),f=440*Math.pow(2,(midi-69)/12),rnd=rng(seed+midi*13+salt);let lp=0,phase=0;for(let i=0;i<count;i++){const sec=i/sr,attack=1-Math.exp(-sec*(colour==="guitar"?105:42)),env=attack*Math.exp(-sec*decay),vib=colour==="guitar"?1+.00065*Math.sin(2*Math.PI*4.1*sec):1;phase+=2*Math.PI*f*vib/sr;let raw=Math.sin(phase)+.105*Math.sin(phase*2.002+.04)+.025*Math.sin(phase*3.01+.09);if(colour==="guitar"){raw+=.018*Math.sin(phase*4.01);raw+=i<sr*.009?rnd()*Math.exp(-sec*230)*.06:0;lp+=.24*(raw-lp);raw=lp}out[i]=raw*env*level}return out};
  const chordPatches=a.chords.map((ch,ci)=>{const out=new Float32Array(Math.floor(sr*beat*3.85));for(let j=0;j<ch.length;j++){const v=note(ch[j],beat*3.85,.052,1.35,"keys",ci*11+j);for(let i=0;i<v.length;i++)out[i]+=v[i]}return out});
  const leadPatches=a.lead_phrases.map((phrase,ci)=>phrase.map((m,j)=>note(m,.72,.15,3.8,"guitar",ci*31+j)));
- const bassNote=(midi,len,level=.36)=>{const count=Math.floor(sr*len),out=new Float32Array(count),f=440*Math.pow(2,(midi-69)/12);let ph=0;for(let i=0;i<count;i++){const sec=i/sr;ph+=2*Math.PI*f/sr;const env=Math.min(1,sec/.018)*Math.exp(-sec*2.2);out[i]=(Math.sin(ph)+.065*Math.sin(ph*2.001))*env*level}return out};
+ const bassNote=(midi,len,level=.32)=>{const count=Math.floor(sr*len),out=new Float32Array(count),f=440*Math.pow(2,(midi-69)/12);let ph=0;for(let i=0;i<count;i++){const sec=i/sr;ph+=2*Math.PI*f/sr;const env=Math.min(1,sec/.009)*Math.exp(-sec*2.2);out[i]=(Math.sin(ph)+.055*Math.sin(ph*2.001))*env*level}return out};
  const addKick=(bar,b,gain)=>add(drums,kick,t(bar,b),gain);
  let verseGrooveHits=0,dropGrooveHits=0,hatRolls=0,leadNotes=0,bassNotes=0;
  for(let bar=0;bar<bars;bar++){
@@ -450,11 +450,11 @@ export function renderReferenceBeatProject(template,seed=912604,task={}){
   }else if(verse&&bar%4===3){add(lead,leadPatches[v][2],t(bar,3.25),.22);leadNotes++}
   // Bass follows the chord root and fifth, with phrase-level rhythmic variation and deliberate rests.
   const root=a.bass_roots[v],fifth=root+7,octave=root+12;
-  if(intro){if(bar>=4){add(bass,bassNote(root,1.0,.22),t(bar,.25),.7);bassNotes++}}
-  else if(verse){if(bar%2===0){add(bass,bassNote(root,.92,.28),t(bar,.25),.78);bassNotes++;if(bar%4===2){add(bass,bassNote(fifth,.46,.2),t(bar,2.75),.55);bassNotes++}}}
-  else if(breakdown){if(bar%2===0){add(bass,bassNote(root,.75,.22),t(bar,.5),.52);bassNotes++}}
-  else if(drop||pre){add(bass,bassNote(root,.72,.34),t(bar,.12),.9);bassNotes++;if(bar%2===0){add(bass,bassNote(fifth,.38,.25),t(bar,1.75),.68);bassNotes++}if(bar%4===3){add(bass,bassNote(octave,.3,.2),t(bar,3.25),.52);bassNotes++}}
-  else if(outro&&bar<70){add(bass,bassNote(root,.9,.2),t(bar,.3),.45);bassNotes++}
+  if(intro){if(bar>=4){add(bass,bassNote(root,1.0,.19),t(bar,.08),.7);bassNotes++}}
+  else if(verse){if(bar%2===0){add(bass,bassNote(root,.92,.24),t(bar,.06),.78);bassNotes++;if(bar%4===2){add(bass,bassNote(fifth,.46,.18),t(bar,2.75),.55);bassNotes++}}}
+  else if(breakdown){if(bar%2===0){add(bass,bassNote(root,.75,.19),t(bar,.12),.52);bassNotes++}}
+  else if(drop||pre){add(bass,bassNote(root,.72,.29),t(bar,.02),.9);bassNotes++;if(bar%2===0){add(bass,bassNote(fifth,.38,.21),t(bar,1.75),.68);bassNotes++}if(bar%4===3){add(bass,bassNote(octave,.3,.18),t(bar,3.25),.52);bassNotes++}}
+  else if(outro&&bar<70){add(bass,bassNote(root,.9,.17),t(bar,.08),.45);bassNotes++}
   // Verse groove: restrained kick placements, half-time snare and quarter-note hats.
   if(intro){if(bar>=2){for(const beatNo of [0,2])add(drums,hat,t(bar,beatNo),.42)}continue}
   if(verse){
@@ -485,22 +485,22 @@ export function renderReferenceBeatProject(template,seed=912604,task={}){
  const stereo=new Float32Array(n*2),delayL=Math.floor(sr*.087),delayR=Math.floor(sr*.123);let peak=0;
  for(let i=0;i<n;i++){
   const h=harmony[i],m=lead[i],air=atmosphere[i],d=drums[i],b=bass[i];
-  const l=d*.78+b*.76+h*.88+m*.92+air*.68+(i>delayL?lead[i-delayL]*.11:0)+(i>delayR?atmosphere[i-delayR]*.18:0);
-  const rr=d*.78+b*.76+h*.88+m*.92+air*.68+(i>delayR?lead[i-delayR]*.11:0)+(i>delayL?atmosphere[i-delayL]*.18:0);
+  const l=d*.78+b*.68+h*.88+m*.92+air*.68+(i>delayL?lead[i-delayL]*.11:0)+(i>delayR?atmosphere[i-delayR]*.18:0);
+  const rr=d*.78+b*.68+h*.88+m*.92+air*.68+(i>delayR?lead[i-delayR]*.11:0)+(i>delayL?atmosphere[i-delayL]*.18:0);
   stereo[i*2]=l;stereo[i*2+1]=rr;peak=Math.max(peak,Math.abs(l),Math.abs(rr));
  }
  const gain=Math.min(1,.891/Math.max(.000001,peak));
  for(let i=0;i<stereo.length;i++)stereo[i]*=gain;
  for(const bus of [drums,bass,harmony,lead,atmosphere])for(let i=0;i<bus.length;i++)bus[i]*=gain;
  const rms=x=>Math.sqrt(x.reduce((sum,v)=>sum+v*v,0)/Math.max(1,x.length));
- const metrics={master_rms:Number(rms(stereo).toFixed(6)),master_peak:Number((peak*gain).toFixed(6)),drums_rms:Number(rms(drums).toFixed(6)),bass_rms:Number(rms(bass).toFixed(6)),harmony_rms:Number(rms(harmony).toFixed(6)),lead_rms:Number(rms(lead).toFixed(6)),atmosphere_rms:Number(rms(atmosphere).toFixed(6)),verse_groove_hits:verseGrooveHits,drop_groove_hits:dropGrooveHits,hat_rolls:hatRolls,lead_notes:leadNotes,bass_notes:bassNotes};
+ const metrics={master_rms:Number(rms(stereo).toFixed(6)),master_peak:Number((peak*gain).toFixed(6)),drums_rms:Number(rms(drums).toFixed(6)),bass_rms:Number(rms(bass).toFixed(6)),kick_to_bass_db:Number((20*Math.log10(Math.max(1e-9,rms(drums))/Math.max(1e-9,rms(bass)))).toFixed(3)),harmony_rms:Number(rms(harmony).toFixed(6)),lead_rms:Number(rms(lead).toFixed(6)),atmosphere_rms:Number(rms(atmosphere).toFixed(6)),verse_groove_hits:verseGrooveHits,drop_groove_hits:dropGrooveHits,hat_rolls:hatRolls,lead_notes:leadNotes,bass_notes:bassNotes};
  const stems=[{name:"drums_verse_and_drop",data:drums},{name:"chord_harmony",data:harmony},{name:"melodic_guitar_hook",data:lead},{name:"musical_bass",data:bass},{name:"night_atmosphere",data:atmosphere}];
- const manifest={project:"SoundForge · Night Drive Melodic Rap v1",production_profile:"melodic_rap_reference_v1",reference_dna:["ANDRO: melodic warmth and emotional phrasing","Palagin / Slava Marlow: modern synth and beat arrangement","HammAli & Navai: melodic minor-key emotion and vocal-first space","Cakeboy / GONE.Fludd: contemporary rap bounce and sound-design restraint","Баста: soulful chord movement and memorable instrumental motifs","Bugatti Music / Black Star: polished, confident, danceable commercial energy"],key:r.key,scale:"D major / B natural minor",chord_progression:"Bm7 – Gmaj7 – Dadd9 – Aadd9",bpm,bars,meter:"4/4",sample_rate:sr,master_channels:2,master_bit_depth:24,duration_seconds:Number(duration.toFixed(3)),arrangement:a.sections,drum_grooves:{verse:"restrained quarter-note hat, sparse kick, half-time snare",drop:"four-on-the-bar syncopated kick pattern, denser eighth-note hats, phrase-end fills"},vocal_space:"Sparse verse accompaniment with intentional rests and no continuous high-register ostinato.",bass:"Chord-root and fifth movement with syncopation, phrase rests and no continuous glide.",mix:"Warm low-harmonic keys and guitar, softened noise hats, centered low end, restrained atmosphere, -1 dBFS peak ceiling.",validation,metrics,stems:stems.map(x=>x.name+".wav"),seed};
+ const manifest={project:"SoundForge · Night Drive Melodic Rap v1",production_profile:"melodic_rap_reference_v1",reference_dna:["ANDRO: melodic warmth and emotional phrasing","Palagin / Slava Marlow: modern synth and beat arrangement","HammAli & Navai: melodic minor-key emotion and vocal-first space","Cakeboy / GONE.Fludd: contemporary rap bounce and sound-design restraint","Баста: soulful chord movement and memorable instrumental motifs","Bugatti Music / Black Star: polished, confident, danceable commercial energy"],key:r.key,scale:"D major / B natural minor",chord_progression:"Bm7 – Gmaj7 – Dadd9 – Aadd9",bpm,bars,meter:"4/4",sample_rate:sr,master_channels:2,master_bit_depth:24,duration_seconds:Number(duration.toFixed(3)),arrangement:a.sections,drum_grooves:{verse:"restrained quarter-note hat, sparse kick, half-time snare",drop:"four-on-the-bar syncopated kick pattern, denser eighth-note hats, phrase-end fills"},vocal_space:"Sparse verse accompaniment with intentional rests and no continuous high-register ostinato.",bass:"Chord-root and fifth movement with syncopation, phrase rests, earlier first-beat entry, faster transient and reduced pressure; no continuous glide.",bass_timing:{drop_entry_beats:0.02,verse_entry_beats:0.06,intro_entry_beats:0.08,breakdown_entry_beats:0.12,attack_seconds:0.009,master_mix_gain:0.68},mix:"Warm low-harmonic keys and guitar, softened noise hats, centered low end, restrained atmosphere, -1 dBFS peak ceiling.",validation,metrics,stems:stems.map(x=>x.name+".wav"),seed};
  const files=[{name:"Night_Drive_Melodic_Rap_104BPM.wav",data:encodeWav(stereo,sr,2,24)}];
  for(const stem of stems)files.push({name:"stems/"+stem.name+".wav",data:encodeWav(stem.data,sr,1,24)});
  const sources=[{name:"soft_kick",data:kick},{name:"warm_snare",data:snare},{name:"soft_hat",data:hat},{name:"warm_chord",data:chordPatches[0]},{name:"warm_bass",data:bassNote(a.bass_roots[0],1.2,.3)}];
  for(const source of sources)files.push({name:"sounds/"+source.name+".wav",data:encodeWav(source.data,sr,1,24)});
- files.push({name:"project.json",data:JSON.stringify(manifest,null,2)},{name:"task.json",data:JSON.stringify(task,null,2)},{name:"report.json",data:JSON.stringify({status:"rendered_pending_user_listening",engine:"Independent Melodic Rap DSP 1.0",clipping:false,peak_ceiling_dbfs:-1,perceptual_acceptance:"pending_user_listening",metrics},null,2)});
+ files.push({name:"project.json",data:JSON.stringify(manifest,null,2)},{name:"task.json",data:JSON.stringify(task,null,2)},{name:"report.json",data:JSON.stringify({status:"rendered_pending_user_listening",engine:"Independent Melodic Rap DSP 1.1",clipping:false,peak_ceiling_dbfs:-1,bass_timing:{drop_entry_beats:0.02,attack_seconds:0.009,master_mix_gain:0.68},perceptual_acceptance:"pending_user_listening",metrics},null,2)});
  const data=task.operation==="preview"?null:zip(files);
  return{data,manifest,validation,files:files.map(x=>x.name),duration,peak:peak*gain,metrics,masterAudio:stereo};
 }

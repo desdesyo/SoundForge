@@ -156,4 +156,9 @@ assert.equal(reference.data,null,"Preview must not allocate a large export archi
 assert.ok(reference.files.includes("Night_Drive_Melodic_Rap_104BPM.wav"));
 assert.ok(reference.files.includes("stems/melodic_guitar_hook.wav"));
 assert.ok(reference.files.includes("stems/musical_bass.wav"));
-console.log("Melodic Rap reference renderer OK:",JSON.stringify(reference.metrics));
+assert.equal(reference.manifest.bass_timing.drop_entry_beats,0.02,"Drop bass must enter close to the first beat");
+assert.equal(reference.manifest.bass_timing.attack_seconds,0.009,"Bass transient must be quicker and defined");
+assert.equal(reference.manifest.bass_timing.master_mix_gain,0.68,"Bass must be less dominant in the master");
+assert.ok(reference.metrics.bass_rms>0&&reference.metrics.bass_rms<0.05,"Bass must remain audible without excessive pressure");
+assert.ok(Number.isFinite(reference.metrics.kick_to_bass_db),"Kick/bass balance metric must be finite");
+console.log("Melodic Rap v1.1 bass timing and synthesis checks:",JSON.stringify(reference.metrics));

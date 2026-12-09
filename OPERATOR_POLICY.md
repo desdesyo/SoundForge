@@ -179,3 +179,24 @@ Mandatory composition-first rebuild:
 - Arrange for contrast and emotional payoff: clear intro/verse/pre-hook/drop or hook/second verse/breakdown/final hook/outro; create lift by adding purposeful parts in the drop and opening space in verses/breakdown. Keep the rapper's flow natural and recordable.
 - The goal is not maximum layer count or maximum brightness. Every part must serve one musical role; remove masking and competing motifs. A technically valid key label or RMS/FFT metric does not prove tonal coherence or vocal space.
 - Keep user listening as final acceptance. The v21 rejection is a permanent regression constraint; do not revert to its arrangement identity in future seeds.
+
+
+## 24. User approval — Night Drive Melodic Rap v1.1 bass refinement and synthesis rules (2026-12-09)
+
+The user approved the Night Drive Melodic Rap v1 composition as an excellent result, then requested three narrow bass refinements: bass enters too far after the first beat, its attack feels too soft/slow, and its low-end pressure is too strong. Preserve the accepted v1 composition, melody, chord progression, drum patterns, arrangement, atmosphere and vocal space. Do not redesign the track or compensate by changing other parts.
+
+Implementation requirements for this approved track:
+- Move the first bass entry closer to the bar downbeat while retaining a slight intentional pocket; do not force every note exactly onto the kick.
+- Shorten the bass amplitude attack to a defined but non-clicking transient.
+- Reduce bass pressure modestly in the synthesis level and master balance; keep the bass clearly audible and harmonically supportive.
+- Keep bass mono/centered, chord-aware, and separated from the kick; retain phrase rests and syncopation. No continuous glide.
+- Report bass RMS and kick-to-bass balance as diagnostics, but do not treat numerical balance as perceptual acceptance.
+
+Mandatory synthesis rules carried forward from the user's production method and named instrumental reference DNA:
+- Compose first; one coherent key and diatonic harmonic language across chords, bass, lead and synth counter-lines.
+- Give each synth a clear musical role and distinct register, envelope, articulation, harmonic density and stereo placement. Do not stack synths merely to make the arrangement busier.
+- Use warm, rounded, controlled harmonics for this melodic-rap track; no piercing metallic bell partials, shrill upper layers, constant mordents/trills or relentless ostinatos.
+- Preserve the approved vocal space: sparse verse midrange, phrase rests and hooks that expand only where the arrangement calls for them.
+- Keep the artist references (ANDRO, Palagin, Slava Marlow, HammAli & Navai, Cakeboy, GONE.Fludd, Баста, Bugatti Music / Black Star) as broad original production principles only. Never copy exact melodies, MIDI, samples, presets or arrangements.
+
+The v1 composition remains the accepted musical reference. v1.1 is a controlled bass-only refinement. Technical tests and deployment do not replace the user's listening review of the revised bass.
