@@ -526,7 +526,28 @@
           ],
           "snare_beat": 2,
           "kick_patterns": [
-            [0, 1.5, 2.75]
+            [
+              0,
+              1.5,
+              2.75
+            ],
+            [
+              0,
+              1.25,
+              2.5,
+              3.5
+            ],
+            [
+              0,
+              1.75,
+              2.5
+            ],
+            [
+              0,
+              0.75,
+              2.5,
+              3.25
+            ]
           ],
           "hat_probability": [
             0.82,
@@ -855,9 +876,60 @@
             }
           ],
           "structure": "Night Sexy Drill / R&B Drill at 142 BPM, C-sharp minor. Full 96-bar arrangement with one stable flow and one repeating drum groove, a new soulful C-sharp-minor hook, distinct counter-motifs, only two short bass grace-note pickups before drops, and a real low-density breakdown.",
-          "root_notes": [37, 33, 40, 35],
-          "chords": [[49, 52, 56, 59], [45, 49, 52, 56], [52, 56, 59, 61], [47, 49, 54, 59]],
-          "lead_notes": [[73, 76, 80], [69, 73, 76], [76, 80, 83], [71, 73, 78]],
+          "root_notes": [
+            37,
+            33,
+            40,
+            35
+          ],
+          "chords": [
+            [
+              49,
+              52,
+              56,
+              59
+            ],
+            [
+              45,
+              49,
+              52,
+              56
+            ],
+            [
+              52,
+              56,
+              59,
+              61
+            ],
+            [
+              47,
+              49,
+              54,
+              59
+            ]
+          ],
+          "lead_notes": [
+            [
+              73,
+              76,
+              80
+            ],
+            [
+              69,
+              73,
+              76
+            ],
+            [
+              76,
+              80,
+              83
+            ],
+            [
+              71,
+              73,
+              78
+            ]
+          ],
           "arp_notes": [
             77,
             80,
@@ -872,37 +944,30 @@
             79,
             82
           ],
-          "string_notes": [73, 69, 76, 71],
+          "string_notes": [
+            73,
+            69,
+            76,
+            71
+          ],
           "vocal_notes": [
             77,
             80,
             84,
             75
           ],
-          "guitar_notes": [61, 64, 68, 66],
+          "guitar_notes": [
+            61,
+            64,
+            68,
+            66
+          ],
           "snare_beat": 2,
           "kick_patterns": [
             [
               0,
               1.5,
               2.75
-            ],
-            [
-              0,
-              1.25,
-              2.5,
-              3.5
-            ],
-            [
-              0,
-              1.75,
-              2.5
-            ],
-            [
-              0,
-              0.75,
-              2.5,
-              3.25
             ]
           ],
           "seeded_micro_variation": true,
@@ -1104,10 +1169,6 @@
           "warm_rnb_palette": true,
           "swing_required": true,
           "jersey_switch_required": false,
-          "stable_flow_required": true,
-          "fixed_drum_groove_required": true,
-          "relief_sections_required": true,
-          "bass_grace_pickup_required": true,
           "sparse_hook_motif": true,
           "vocal_space_required": true,
           "licensed_samples_only": true,
@@ -1120,12 +1181,16 @@
           "afro_percussion_required": true,
           "night_atmosphere_required": true,
           "flow_variation_required": false,
-          "bass_slides_per_4_bars_min": 2,
+          "bass_slides_per_4_bars_min": 0,
           "duration_min_seconds": 150,
           "duration_max_seconds": 180,
           "hat_rolls_per_4_bars_min": 2,
           "melodic_phrase_variants_min": 3,
-          "spectral_role_separation_required": true
+          "spectral_role_separation_required": true,
+          "stable_flow_required": true,
+          "fixed_drum_groove_required": true,
+          "relief_sections_required": true,
+          "bass_grace_pickup_required": true
         },
         "duration_min_seconds": 150,
         "duration_max_seconds": 180,
