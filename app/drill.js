@@ -110,12 +110,12 @@ export function renderDrillProject(template,seed=1462026,task={}){
   }
   // Triplet bursts are phrase punctuation, not a constant machine-gun roll.
   if((bar%4===3||bar%8===7)&&!breakdown){
-   for(const step of r.arrangement.hat_roll_beats.slice(3))add(drums,hat,t(bar,step),.105+(random()*.018));
+   for(const step of r.arrangement.hat_roll_beats)add(drums,hat,t(bar,step),.105+(random()*.018));
   }
   if(drop&&v===1)add(drums,openHat,t(bar,3),.15);
   if(drop&&v===3)add(drums,perc,t(bar,3.5),.16);
   // Strictly non-overlapping 808 notes: long root, then an optional short response.
-  if(!(outro&&bar>=29)&&!(breakdown&&v<2)){
+  if(!(outro&&bar>=29)){
    const root=roots[(bar-(intro?2:4)+4)%4],next=roots[(bar-(intro?2:4)+5)%4];
    const leadDuration=bar%4===0?.82:bar%4===2?.94:.78,slide=(bar%2===0)?next:null;
    add(bass,make808(sr,root,leadDuration,p.bass,slide),barStart,breakdown?.68:.88);
