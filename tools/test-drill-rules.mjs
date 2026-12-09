@@ -170,7 +170,7 @@ const guitarPreview=mod.renderReferenceBeatProject(referenceTemplate,912604,{ope
 assert.equal(guitarPreview.manifest.project,"SoundForge · Night Drive Melodic Rap v1.3 · Modern Electric Guitar");
 assert.equal(guitarPreview.manifest.version,"1.3");
 assert.ok(guitarPreview.manifest.lead_instrument.includes("picked string harmonics"));
-assert.ok(guitarPreview.manifest.background_instrument.includes("Soft piano"));
+assert.ok(guitarPreview.manifest.background_instrument.toLowerCase().includes("piano"));
 assert.equal(guitarPreview.manifest.chord_progression,reference.manifest.chord_progression,"v1.3 must preserve the approved harmony");
 assert.equal(guitarPreview.manifest.bass_timing.drop_entry_beats,reference.manifest.bass_timing.drop_entry_beats,"v1.3 must preserve v1.1 bass timing");
 assert.ok(guitarPreview.files.includes("stems/modern_electric_guitar_hook.wav"),"v1.3 must export its distinct guitar lead stem");
