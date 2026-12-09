@@ -406,3 +406,101 @@ export function renderSexyDrillProject(template,seed=731904,task={}){
  files.push({name:"project.json",data:JSON.stringify(manifest,null,2)},{name:"task.json",data:JSON.stringify(task,null,2)},{name:"report.json",data:JSON.stringify({status:"rendered_pending_listening",engine:"SoundForge Sexy Drill DSP 2.0",bpm,bars,duration_seconds:Number(duration.toFixed(3)),sample_rate:sr,master_channels:2,master_bit_depth:24,peak_dbfs:Number((20*Math.log10(Math.max(1e-9,masterPeak))).toFixed(3)),true_peak_ceiling_dbfs:-1,clipping:false,listening_status:"pending_listening",mixing_chain:"new neon-bell signature hook; hard punchy drill kick/snare; bright hats and Afro percussion; tight defined 808 with only two grace-note pickups; G#m9–Emaj7–Badd9–F#sus2 harmony; airy stereo city-glow layer; controlled dry/wide balance; kick sidechain; relief passage with melodic texture and rebuild; -1 dBFS peak ceiling",mix_metrics:mixMetrics,notes:"Separate Sexy Drill renderer with instrument-forward mix, controlled 808, kick sidechain and master-bus dynamics. Actual listening review required."},null,2)});
  return{data:zip(files),manifest,genreValidation:validation,files:files.map(f=>f.name),duration,peak:masterPeak,mixMetrics,masterAudio:stereo};
 }
+
+
+/* Independent melodic-rap renderer. No motifs, chords, MIDI, or arrangement are taken from the rejected Night City v21. */
+export function validateReferenceBeatTemplate(template){
+ const r=template?.recipe,a=r?.arrangement,g=r?.genre_rules;
+ const scale=[0,2,4,5,7,9,11],required=["intro","verse","pre_hook","drop","verse_2","breakdown","final_drop","outro"];
+ if(template?.id!=="melodic_rap_reference_v1"||template.status!=="enabled")throw Error("Reference beat: active independent template required");
+ if(!r||r.bpm!==104||r.bars!==72||r.meter!=="4/4"||r.key!=="D major"||r.sample_rate!==48000)throw Error("Reference beat: invalid tempo, key, meter, duration or sample rate");
+ if(g?.style!=="melodic_rap_cinematic"||g.vocal_space_required!==true||g.section_specific_drum_grooves!==true||g.single_key_required!==true||g.no_metallic_lead!==true||g.no_continuous_ostinato!==true)throw Error("Reference beat: production contract not met");
+ if(!Array.isArray(a?.sections)||required.some(name=>!a.sections.some(s=>s.name===name)))throw Error("Reference beat: incomplete song structure");
+ if(!Array.isArray(a.chords)||a.chords.length!==4||!Array.isArray(a.bass_roots)||a.bass_roots.length!==4||!Array.isArray(a.lead_phrases)||a.lead_phrases.length!==4)throw Error("Reference beat: missing harmonic source material");
+ const pc=n=>((n%12)+12)%12;
+ if(a.chords.flat().concat(a.bass_roots,a.lead_phrases.flat()).some(n=>!scale.includes(pc(n))))throw Error("Reference beat: note outside D major");
+ for(let i=0;i<4;i++)if(!a.chords[i].some(n=>pc(n)===pc(a.bass_roots[i])))throw Error("Reference beat: bass root does not match its chord");
+ return{valid:true,style:g.style,key:r.key,tempo:r.bpm,bars:r.bars,sections:required,scale:"D major / B natural minor"};
+}
+export function renderReferenceBeatProject(template,seed=912604,task={}){
+ const validation=validateReferenceBeatTemplate(template),r=template.recipe,a=r.arrangement,sr=r.sample_rate,bpm=r.bpm,beat=60/bpm,bars=r.bars,duration=bars*4*beat,n=Math.ceil(duration*sr),random=rng(seed);
+ const drums=new Float32Array(n),bass=new Float32Array(n),harmony=new Float32Array(n),lead=new Float32Array(n),atmosphere=new Float32Array(n);
+ const t=(bar,b)=>((bar*4+b)*beat),sectionAt=bar=>a.sections.find(s=>bar>=s.bars[0]&&bar<=s.bars[1])?.name||"verse";
+ const kick=makeKick(sr,{duration:.42,base_hz:48,sweep_hz:92,sweep_decay:22,decay:15,level:.78,transient_seconds:.012,transient_gain:.15});
+ const snare=makeSnare(sr,{duration:.28,lowpass:.095,noise_gain:.62,tone_hz:188,tone_gain:.17,decay:20,attack_seconds:.008,attack_boost:1.35});
+ const clap=makeClap(sr,{duration:.22,lowpass:.09,bursts:[0,.016,.031],decay:48,level:.15});
+ const softHat=(length=.075,level=.12,seedOffset=0)=>{const count=Math.floor(sr*length),out=new Float32Array(count),rand=rng(seed+seedOffset);let lp=0,hp=0;for(let i=0;i<count;i++){const x=rand();lp+=.19*(x-lp);const v=x-lp;hp+=.42*(v-hp);out[i]=hp*Math.exp(-i/sr*48)*level}return out};
+ const hat=softHat(.068,.11,17),hatRoll=softHat(.038,.085,29);
+ const note=(midi,len,level=.12,decay=2.7,colour="keys",salt=0)=>{const count=Math.max(1,Math.floor(sr*len)),out=new Float32Array(count),f=440*Math.pow(2,(midi-69)/12),rnd=rng(seed+midi*13+salt);let lp=0,phase=0;for(let i=0;i<count;i++){const sec=i/sr,attack=1-Math.exp(-sec*(colour==="guitar"?105:42)),env=attack*Math.exp(-sec*decay),vib=colour==="guitar"?1+.00065*Math.sin(2*Math.PI*4.1*sec):1;phase+=2*Math.PI*f*vib/sr;let raw=Math.sin(phase)+.105*Math.sin(phase*2.002+.04)+.025*Math.sin(phase*3.01+.09);if(colour==="guitar"){raw+=.018*Math.sin(phase*4.01);raw+=i<sr*.009?rnd()*Math.exp(-sec*230)*.06:0;lp+=.24*(raw-lp);raw=lp}out[i]=raw*env*level}return out};
+ const chordPatches=a.chords.map((ch,ci)=>{const out=new Float32Array(Math.floor(sr*beat*3.85));for(let j=0;j<ch.length;j++){const v=note(ch[j],beat*3.85,.052,1.35,"keys",ci*11+j);for(let i=0;i<v.length;i++)out[i]+=v[i]}return out});
+ const leadPatches=a.lead_phrases.map((phrase,ci)=>phrase.map((m,j)=>note(m,.72,.15,3.8,"guitar",ci*31+j)));
+ const bassNote=(midi,len,level=.36)=>{const count=Math.floor(sr*len),out=new Float32Array(count),f=440*Math.pow(2,(midi-69)/12);let ph=0;for(let i=0;i<count;i++){const sec=i/sr;ph+=2*Math.PI*f/sr;const env=Math.min(1,sec/.018)*Math.exp(-sec*2.2);out[i]=(Math.sin(ph)+.065*Math.sin(ph*2.001))*env*level}return out};
+ const addKick=(bar,b,gain)=>add(drums,kick,t(bar,b),gain);
+ let verseGrooveHits=0,dropGrooveHits=0,hatRolls=0,leadNotes=0,bassNotes=0;
+ for(let bar=0;bar<bars;bar++){
+  const section=sectionAt(bar),v=bar%4,start=t(bar,0),intro=section==="intro",verse=section==="verse"||section==="verse_2",pre=section==="pre_hook",drop=section==="drop"||section==="final_drop",breakdown=section==="breakdown",outro=section==="outro";
+  // A single, diatonic four-chord cycle. The voicings are stable; the arrangement changes around them.
+  add(harmony,chordPatches[v],start,intro?.82:verse?.46:breakdown?.38:outro?.28:drop?.66:.52);
+  // Vocal verses leave whole beats and bars clear: no continuous upper-register ostinato.
+  if(drop||pre||intro&&bar>=4||breakdown&&bar%2===0){
+   const phrase=leadPatches[v],cycle=bar%4;
+   if(drop){add(lead,phrase[cycle%2===0?0:1],t(bar,.5),.9);if(cycle===2||cycle===3)add(lead,phrase[2],t(bar,2.75),.55);leadNotes+=cycle===2||cycle===3?2:1}
+   else if(pre){add(lead,phrase[0],t(bar,1.0),.55);if(bar%2===1)add(lead,phrase[2],t(bar,3.0),.35);leadNotes++}
+   else {add(lead,phrase[0],t(bar,2.0),.35);leadNotes++}
+  }else if(verse&&bar%4===3){add(lead,leadPatches[v][2],t(bar,3.25),.22);leadNotes++}
+  // Bass follows the chord root and fifth, with phrase-level rhythmic variation and deliberate rests.
+  const root=a.bass_roots[v],fifth=root+7,octave=root+12;
+  if(intro){if(bar>=4){add(bass,bassNote(root,1.0,.22),t(bar,.25),.7);bassNotes++}}
+  else if(verse){if(bar%2===0){add(bass,bassNote(root,.92,.28),t(bar,.25),.78);bassNotes++;if(bar%4===2){add(bass,bassNote(fifth,.46,.2),t(bar,2.75),.55);bassNotes++}}}
+  else if(breakdown){if(bar%2===0){add(bass,bassNote(root,.75,.22),t(bar,.5),.52);bassNotes++}}
+  else if(drop||pre){add(bass,bassNote(root,.72,.34),t(bar,.12),.9);bassNotes++;if(bar%2===0){add(bass,bassNote(fifth,.38,.25),t(bar,1.75),.68);bassNotes++}if(bar%4===3){add(bass,bassNote(octave,.3,.2),t(bar,3.25),.52);bassNotes++}}
+  else if(outro&&bar<70){add(bass,bassNote(root,.9,.2),t(bar,.3),.45);bassNotes++}
+  // Verse groove: restrained kick placements, half-time snare and quarter-note hats.
+  if(intro){if(bar>=2){for(const beatNo of [0,2])add(drums,hat,t(bar,beatNo),.42)}continue}
+  if(verse){
+   for(const b of [0,2.5])addKick(bar,b,.55);
+   for(const b of [1,3])add(drums,snare,t(bar,b),.62);
+   if(bar%4===3)add(drums,clap,t(bar,3),.22);
+   for(const b of [0,1,2,3])add(drums,hat,t(bar,b),.62);
+   verseGrooveHits+=8;
+  }else if(drop||pre){
+   for(const b of (drop?[0,1.5,2.75,3.5]:[0,2.5]))addKick(bar,b,drop?.78:.58);
+   for(const b of [1,3])add(drums,snare,t(bar,b),drop?.72:.58);
+   if(drop){add(drums,clap,t(bar,3),.28);for(let h=0;h<8;h++)add(drums,hat,t(bar,h*.5+(h%2?beat*.018:0)),h%4===0?.68:.43);dropGrooveHits+=14}
+   else {for(const b of [0,1,2,3])add(drums,hat,t(bar,b),.45)}
+   if(drop&&bar%8===7){for(const b of [3.5,3.625,3.75,3.875]){add(drums,hatRoll,t(bar,b),.8);hatRolls++}}
+  }else if(breakdown){
+   if(bar%2===1)add(drums,snare,t(bar,3),.24);
+   for(const b of [1,3])add(drums,hat,t(bar,b),.22);
+  }else if(outro){
+   if(bar<70){addKick(bar,0,.32);add(drums,snare,t(bar,2),.32);for(const b of [0,2])add(drums,hat,t(bar,b),.28)}
+  }
+  // Restrained ambient bed appears at transitions, not continuously over the rapper.
+  if(intro||breakdown||pre&&bar%2===0||drop&&bar%4===0){const tone=note([50,55,57,57][v],beat*3.5,.018,.55,"keys",bar+101);add(atmosphere,tone,start,.55)}
+  if((pre&&bar%4===3)||(drop&&bar%8===7))add(atmosphere,softHat(.32,.018,bar+701),t(bar,3),.35);
+ }
+ // Soft filtering and gentle stereo depth; no metallic bell partials or bright resonant lead.
+ highpassInPlace(drums,sr,28);highpassInPlace(bass,sr,28);highpassInPlace(harmony,sr,95);lowpassInPlace(harmony,sr,4200);
+ highpassInPlace(lead,sr,180);lowpassInPlace(lead,sr,5200);highpassInPlace(atmosphere,sr,180);lowpassInPlace(atmosphere,sr,2600);
+ const stereo=new Float32Array(n*2),delayL=Math.floor(sr*.087),delayR=Math.floor(sr*.123);let peak=0;
+ for(let i=0;i<n;i++){
+  const h=harmony[i],m=lead[i],air=atmosphere[i],d=drums[i],b=bass[i];
+  const l=d*.78+b*.76+h*.88+m*.92+air*.68+(i>delayL?lead[i-delayL]*.11:0)+(i>delayR?atmosphere[i-delayR]*.18:0);
+  const rr=d*.78+b*.76+h*.88+m*.92+air*.68+(i>delayR?lead[i-delayR]*.11:0)+(i>delayL?atmosphere[i-delayL]*.18:0);
+  stereo[i*2]=l;stereo[i*2+1]=rr;peak=Math.max(peak,Math.abs(l),Math.abs(rr));
+ }
+ const gain=Math.min(1,.891/Math.max(.000001,peak));
+ for(let i=0;i<stereo.length;i++)stereo[i]*=gain;
+ for(const bus of [drums,bass,harmony,lead,atmosphere])for(let i=0;i<bus.length;i++)bus[i]*=gain;
+ const rms=x=>Math.sqrt(x.reduce((sum,v)=>sum+v*v,0)/Math.max(1,x.length));
+ const metrics={master_rms:Number(rms(stereo).toFixed(6)),master_peak:Number((peak*gain).toFixed(6)),drums_rms:Number(rms(drums).toFixed(6)),bass_rms:Number(rms(bass).toFixed(6)),harmony_rms:Number(rms(harmony).toFixed(6)),lead_rms:Number(rms(lead).toFixed(6)),atmosphere_rms:Number(rms(atmosphere).toFixed(6)),verse_groove_hits:verseGrooveHits,drop_groove_hits:dropGrooveHits,hat_rolls:hatRolls,lead_notes:leadNotes,bass_notes:bassNotes};
+ const stems=[{name:"drums_verse_and_drop",data:drums},{name:"chord_harmony",data:harmony},{name:"melodic_guitar_hook",data:lead},{name:"musical_bass",data:bass},{name:"night_atmosphere",data:atmosphere}];
+ const manifest={project:"SoundForge · Night Drive Melodic Rap v1",production_profile:"melodic_rap_reference_v1",reference_dna:["ANDRO: melodic warmth and emotional phrasing","Palagin / Slava Marlow: modern synth and beat arrangement","HammAli & Navai: melodic minor-key emotion and vocal-first space","Cakeboy / GONE.Fludd: contemporary rap bounce and sound-design restraint","Баста: soulful chord movement and memorable instrumental motifs","Bugatti Music / Black Star: polished, confident, danceable commercial energy"],key:r.key,scale:"D major / B natural minor",chord_progression:"Bm7 – Gmaj7 – Dadd9 – Aadd9",bpm,bars,meter:"4/4",sample_rate:sr,master_channels:2,master_bit_depth:24,duration_seconds:Number(duration.toFixed(3)),arrangement:a.sections,drum_grooves:{verse:"restrained quarter-note hat, sparse kick, half-time snare",drop:"four-on-the-bar syncopated kick pattern, denser eighth-note hats, phrase-end fills"},vocal_space:"Sparse verse accompaniment with intentional rests and no continuous high-register ostinato.",bass:"Chord-root and fifth movement with syncopation, phrase rests and no continuous glide.",mix:"Warm low-harmonic keys and guitar, softened noise hats, centered low end, restrained atmosphere, -1 dBFS peak ceiling.",validation,metrics,stems:stems.map(x=>x.name+".wav"),seed};
+ const files=[{name:"Night_Drive_Melodic_Rap_104BPM.wav",data:encodeWav(stereo,sr,2,24)}];
+ for(const stem of stems)files.push({name:"stems/"+stem.name+".wav",data:encodeWav(stem.data,sr,1,24)});
+ const sources=[{name:"soft_kick",data:kick},{name:"warm_snare",data:snare},{name:"soft_hat",data:hat},{name:"warm_chord",data:chordPatches[0]},{name:"warm_bass",data:bassNote(a.bass_roots[0],1.2,.3)}];
+ for(const source of sources)files.push({name:"sounds/"+source.name+".wav",data:encodeWav(source.data,sr,1,24)});
+ files.push({name:"project.json",data:JSON.stringify(manifest,null,2)},{name:"task.json",data:JSON.stringify(task,null,2)},{name:"report.json",data:JSON.stringify({status:"rendered_pending_user_listening",engine:"Independent Melodic Rap DSP 1.0",clipping:false,peak_ceiling_dbfs:-1,perceptual_acceptance:"pending_user_listening",metrics},null,2)});
+ const data=task.operation==="preview"?null:zip(files);
+ return{data,manifest,validation,files:files.map(x=>x.name),duration,peak:peak*gain,metrics,masterAudio:stereo};
+}
