@@ -1466,6 +1466,14 @@
       },
       "releases": [
         {
+          "version": "1.5",
+          "status": "available_for_listening",
+          "description": "Four evolving multi-note electric-guitar hook patterns with melodic runs, call-and-response variations, 3.4-second note release, 3.6-second stereo feedback reverb and ping-pong delay. Piano remains a quiet background bed; approved v1.1 harmony, bass and drums are preserved.",
+          "instrument_variant": "expressive_electric_guitar",
+          "release_version": "1.5",
+          "seed": 912604
+        },
+        {
           "version": "1.4",
           "status": "available_for_listening",
           "description": "Expressive electric-guitar lead with sustained singing notes, pitch bends, vocal vibrato, amp/cabinet tone, stereo delay and multi-tap reverb; piano remains a quiet background layer. The approved v1.1 harmony, bass and drum foundation are retained.",
