@@ -30,3 +30,43 @@ for(let start=0;start<frameCount;start+=4800){
 assert.ok(quietWindows/totalWindows<0.01,"arrangement must not contain unexplained near-silent gaps");
 console.log("Drill OK: genre guard, deterministic render, repeating arrangement, stereo master headroom and gap check passed.");
 
+
+
+const sexyTemplate=catalog.templates.find(x=>x.id==="sexy_drill_beat_v1");
+assert.ok(sexyTemplate,"Dedicated Sexy Drill template exists");
+const sexyValidation=mod.validateSexyDrillTemplate(sexyTemplate);
+assert.equal(sexyValidation.valid,true);
+assert.equal(sexyValidation.style,"sexy_drill_rnb");
+assert.equal(sexyValidation.tempo,142);
+assert.equal(sexyValidation.bars,32);
+assert.throws(()=>mod.validateSexyDrillTemplate(template),"UK Drill template must not pass Sexy Drill validation");
+for(const mutate of [
+ t=>{t.recipe.genre_rules.warm_rnb_palette=false},
+ t=>{t.recipe.genre_rules.jersey_switch_required=false},
+ t=>{t.recipe.dsp.bass.monophonic=false},
+ t=>{t.recipe.arrangement.sections=t.recipe.arrangement.sections.filter(s=>s.name!=="hook")}
+]){const bad=structuredClone(sexyTemplate);mutate(bad);assert.throws(()=>mod.validateSexyDrillTemplate(bad))}
+const sexy=mod.renderSexyDrillProject(sexyTemplate,731904,{operation:"test"});
+assert.equal(sexy.genreValidation.valid,true);
+assert.equal(sexy.manifest.project,"SoundForge · Sexy Drill / R&B Drill");
+assert.equal(sexy.manifest.jersey_club_switch,true);
+assert.equal(sexy.manifest.bass.monophonic,true);
+assert.equal(sexy.manifest.bass.warm,true);
+assert.ok(sexy.peak>0.1&&sexy.peak<=0.892,"Sexy Drill master must retain -1 dBFS ceiling");
+assert.ok(sexy.masterAudio.every(Number.isFinite),"Sexy Drill master must not contain NaN/Infinity");
+assert.equal(sexy.masterAudio.length%2,0,"Sexy Drill master must be stereo interleaved");
+const sexyFrames=sexy.masterAudio.length/2;
+assert.ok(Math.abs(sexyFrames/48000-(32*4*60/142))<0.01,"Sexy Drill duration must match 32 bars");
+assert.ok(sexy.files.some(x=>x.includes("rhodes_and_strings")),"Rhodes/strings stem required");
+assert.ok(sexy.files.some(x=>x.includes("lead_guitar_and_arp")),"Lead/guitar/arp stem required");
+assert.ok(sexy.files.some(x=>x.includes("vocal_texture")),"Original vocal texture stem required");
+assert.ok(sexy.files.some(x=>x.endsWith(".wav")),"Sexy Drill WAV assets required");
+let sexyQuiet=0,sexyWindows=0;
+for(let start=0;start<sexyFrames;start+=4800){
+ let energy=0,count=Math.min(4800,sexyFrames-start);
+ for(let i=0;i<count;i++){const l=sexy.masterAudio[(start+i)*2],rr=sexy.masterAudio[(start+i)*2+1];energy+=(l*l+rr*rr)*.5}
+ if(Math.sqrt(energy/count)<.0002)sexyQuiet++;
+ sexyWindows++;
+}
+assert.ok(sexyQuiet/sexyWindows<.02,"Sexy Drill arrangement must not contain unexplained near-silent gaps");
+console.log("Sexy Drill OK: separate genre guard, R&B harmony layers, Jersey switch, stereo master, headroom and gap checks passed.");
