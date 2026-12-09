@@ -189,7 +189,7 @@ export function renderSexyDrillProject(template,seed=731904,task={}){
  const strings=r.arrangement.string_notes.map(m=>makeWarmString(sr,m,beat*4.5,p.strings));
  const vocal=r.arrangement.vocal_notes.map(m=>makeVowelTexture(sr,m,p.vocal.duration,p.vocal));
  const leadNotes=r.arrangement.lead_notes;
- const t=(bar,b,off=0)=>(bar*4+b+off)*beat, sectionAt=bar=>sections.find(s=>bar>=s.bars[0]&&bar<=s.bars[1])?.name||"verse";
+ const t=(bar,b,off=0)=>(bar*4+b+off)*beat, sectionAt=bar=>sections.find(s=>bar>=s.bars[0]&&bar<=s.bars[1])?.name||"verse",addKick=(bar,b,gain)=>{const at=t(bar,b);add(drums,kick,at,gain);add(kickBus,kick,at,gain)};
  const leadPhrase=[0.5,1.75,2.75],leadMap=[[0,2,1],[1,2,0],[2,1,0],[1,0,2]];
  for(let bar=0;bar<bars;bar++){
   const section=sectionAt(bar),v=bar%4,start=t(bar,0),intro=section==="intro",breakdown=section==="breakdown",hook=section==="hook",jersey=section==="jersey_switch",outro=section==="outro";
@@ -214,11 +214,11 @@ export function renderSexyDrillProject(template,seed=731904,task={}){
    add(bass,make808(sr,roots[(bar+2)%4],.86,p.bass),start,bar<2?.34:.52);
    continue;
   }
-  if(sparse){for(let h=0;h<8;h++)add(drums,hat,t(bar,h*.5),.072);if(bar===30)add(drums,kick,t(bar,0),.16);if(bar===31)add(drums,snare,t(bar,2),.18);add(bass,make808(sr,roots[v],.72,p.bass),start,.32);continue}
+  if(sparse){for(let h=0;h<8;h++)add(drums,hat,t(bar,h*.5),.072);if(bar===30)addKick(bar,0,.16);if(bar===31)add(drums,snare,t(bar,2),.18);add(bass,make808(sr,roots[v],.72,p.bass),start,.32);continue}
   const pattern=jersey?[0,1.5,2.5,3.25]:r.arrangement.kick_patterns[v];
   if(!breakdown){
-   for(const k of pattern)add(drums,kick,t(bar,k),jersey?.48:hook?.57:.46);
-   if(hook&&v===3)add(drums,kick,t(bar,3.5),.2);
+   for(const k of pattern)addKick(bar,k,jersey?.48:hook?.57:.46);
+   if(hook&&v===3)addKick(bar,3.5,.2);
    add(drums,snare,t(bar,2),jersey?.34:.39);
    if(v===1||v===3)add(drums,clap,t(bar,2),hook?.22:.15);
   }else if(v===1||v===3)add(drums,snare,t(bar,2),.16);
