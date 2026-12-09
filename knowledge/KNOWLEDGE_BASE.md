@@ -228,3 +228,10 @@ Implemented in the dedicated renderer and regression suite: alternating 8-bar le
 ### Sexy Drill v10/v11 atmosphere pass — implementation evidence pending
 
 The renderer now includes a separately synthesized, slowly swelling high-frequency night-air bed with detuned harmonic shimmer, section-level long entrances, dedicated `night_atmosphere.wav` stem and `sounds/night_air.wav` source export. Its bus is filtered separately, lightly ducked by the kick, included in the master and measured as `night_atmosphere_rms`. The acceptance test requires audible energy and the dedicated stem. This is an additional evolving background layer, not a claim of subjective success. GitHub Actions and Pages deployment have not yet been verified for this revision; listening status remains pending.
+
+
+### Sexy Drill v13 refinement
+
+- Hi-hat rolls now use a dedicated 52 ms transient source, separate from the regular closed hat, and export `sounds/hat_roll.wav` so rapid 1/16/triplet bursts remain distinct instead of smearing with the longer closed-hat tail.
+- 808 glide targets alternate upward and downward through F-minor chord/scale tones; each exposed slide is 0.50 s long with a 0.36 s pitch transition and a gap before the next bar root.
+- The test contract expects at least 60 rendered glide events, 300 varied roll hits, 80 phrase-variation events, a dedicated night-atmosphere stem and audible atmosphere energy. These assertions are committed but have not yet been executed in a confirmed CI run.
