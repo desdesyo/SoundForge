@@ -803,7 +803,7 @@
         "bpm": 142,
         "bars": 96,
         "meter": "4/4",
-        "key": "C# minor",
+        "key": "G# minor",
         "sample_rate": 48000,
         "master_channels": 2,
         "master_bit_depth": 24,
@@ -875,49 +875,44 @@
               ]
             }
           ],
-          "structure": "Night Sexy Drill / R&B Drill at 142 BPM, C-sharp minor. Full 96-bar arrangement with one stable flow and one repeating drum groove, a new soulful C-sharp-minor hook, distinct counter-motifs, only two short bass grace-note pickups before drops, and a real low-density breakdown.",
+          "structure": "Night-city commercial Sexy Drill at 142 BPM, G-sharp minor. A distinct neon-bell signature hook, hard punchy drill drums, airy high stereo city texture, defined 808, stable rap flow, one fixed drum groove, two short grace-note pickups before drops, and an instrumental relief passage that rebuilds into the final hook.",
           "root_notes": [
-            37,
-            33,
-            40,
-            35
+            32,
+            28,
+            35,
+            30
           ],
           "chords": [
             [
-              49,
-              52,
               56,
-              59
-            ],
-            [
-              45,
-              49,
-              52,
-              56
+              59,
+              63,
+              66
             ],
             [
               52,
               56,
               59,
-              61
+              63
             ],
             [
-              47,
-              49,
+              59,
+              63,
+              66,
+              73
+            ],
+            [
               54,
-              59
+              56,
+              61,
+              66
             ]
           ],
           "lead_notes": [
             [
-              73,
-              76,
-              80
-            ],
-            [
-              69,
-              73,
-              76
+              80,
+              83,
+              87
             ],
             [
               76,
@@ -925,42 +920,51 @@
               83
             ],
             [
-              71,
-              73,
-              78
+              83,
+              87,
+              90
+            ],
+            [
+              78,
+              80,
+              85
             ]
           ],
           "arp_notes": [
-            77,
             80,
-            84,
-            73,
-            77,
-            80,
-            80,
-            84,
+            83,
             87,
-            75,
-            79,
-            82
+            83,
+            76,
+            80,
+            83,
+            80,
+            83,
+            87,
+            90,
+            87,
+            78,
+            80,
+            85,
+            80
           ],
           "string_notes": [
-            73,
-            69,
+            80,
             76,
-            71
+            83,
+            78
           ],
           "vocal_notes": [
-            77,
             80,
-            84,
-            75
+            83,
+            87,
+            78
           ],
           "guitar_notes": [
-            61,
-            64,
             68,
-            66
+            71,
+            75,
+            73
           ],
           "snare_beat": 2,
           "kick_patterns": [
@@ -985,9 +989,11 @@
               "night_atmosphere",
               "soulful_ornamental_motif",
               "retro_analog_synth",
-              "cinematic_power_stabs"
+              "cinematic_power_stabs",
+              "neon_city_hook",
+              "city_glow"
             ],
-            "individual_sounds": "mono PCM-24 WAV: kick, snare, closed hats, short hi-hat roll, open hat, Afro shaker, shekere, conga, bongo, woodblock, 808, Rhodes, night guitar, warm pad, night-air atmosphere, strings, synthesized vocal texture and transitions, soulful pluck, retro analog lead and cinematic power stab",
+            "individual_sounds": "mono PCM-24 WAV: kick, snare, closed hats, short hi-hat roll, open hat, Afro shaker, shekere, conga, bongo, woodblock, 808, Rhodes, night guitar, warm pad, night-air atmosphere, strings, synthesized vocal texture and transitions, soulful pluck, retro analog lead and cinematic power stab; neon bell and city-glow texture",
             "project_json": true,
             "technical_report": true
           },
@@ -996,23 +1002,23 @@
         "dsp": {
           "kick": {
             "duration": 0.48,
-            "base_hz": 48,
-            "sweep_hz": 105,
+            "base_hz": 54,
+            "sweep_hz": 118,
             "sweep_decay": 24,
-            "decay": 10.5,
+            "decay": 13.2,
             "level": 0.72,
             "transient_seconds": 0.012,
-            "transient_gain": 0.12
+            "transient_gain": 0.2
           },
           "snare": {
             "duration": 0.34,
             "lowpass": 0.16,
-            "noise_gain": 0.72,
-            "tone_hz": 188,
+            "noise_gain": 0.86,
+            "tone_hz": 205,
             "tone_gain": 0.22,
             "decay": 17,
-            "attack_seconds": 0.012,
-            "attack_boost": 1.35
+            "attack_seconds": 0.006,
+            "attack_boost": 1.62
           },
           "hat": {
             "closed": {
@@ -1023,10 +1029,10 @@
                 9270,
                 11330
               ],
-              "metallic_gain": 0.11,
+              "metallic_gain": 0.17,
               "noise_gain": 0.52,
               "decay": 35,
-              "level": 0.42
+              "level": 0.48
             },
             "open": {
               "duration": 0.42,
@@ -1036,7 +1042,7 @@
                 9270,
                 11330
               ],
-              "metallic_gain": 0.11,
+              "metallic_gain": 0.17,
               "noise_gain": 0.52,
               "decay": 9,
               "level": 0.55
@@ -1069,13 +1075,13 @@
             "slide_semitone_ratio": 0.12,
             "attack_seconds": 0.012,
             "decay": 1.62,
-            "harmonic2": 0.2,
-            "drive": 1.35,
-            "level": 0.84,
+            "harmonic2": 0.32,
+            "drive": 1.55,
+            "level": 0.9,
             "glide_enabled": true,
             "monophonic": true,
             "warm": true,
-            "harmonic3": 0.075
+            "harmonic3": 0.13
           },
           "guitar": {
             "duration": 0.72,
@@ -1092,10 +1098,10 @@
             "partial2": 0.22,
             "partial3": 0.075,
             "partial4": 0.025,
-            "tine": 0.16,
+            "tine": 0.13,
             "tremolo": 0.018,
             "tremolo_hz": 4.6,
-            "level": 0.28
+            "level": 0.22
           },
           "arp": {
             "attack": 0.006,
@@ -1115,7 +1121,7 @@
             "vibrato_hz": 5.1,
             "harmonic2": 0.19,
             "harmonic3": 0.055,
-            "level": 0.13
+            "level": 0.11
           },
           "vocal": {
             "duration": 0.72,
@@ -1190,7 +1196,10 @@
           "stable_flow_required": true,
           "fixed_drum_groove_required": true,
           "relief_sections_required": true,
-          "bass_grace_pickup_required": true
+          "bass_grace_pickup_required": true,
+          "neon_city_hook_required": true,
+          "commercial_transient_separation_required": true,
+          "airy_top_texture_required": true
         },
         "duration_min_seconds": 150,
         "duration_max_seconds": 180,
