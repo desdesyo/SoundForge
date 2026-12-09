@@ -246,12 +246,12 @@ export function renderSexyDrillProject(template,seed=731904,task={}){
  }
  highpassInPlace(drums,sr,28);highpassInPlace(harmony,sr,105);highpassInPlace(lead,sr,125);highpassInPlace(texture,sr,220);highpassInPlace(fx,sr,180);
  // Gain staging: instruments lead the mix; the 808 is deliberately restrained.
- for(let i=0;i<n;i++){drums[i]*=.82;bass[i]*=.34;harmony[i]*=1.24;lead[i]*=1.48;texture[i]*=.82;fx[i]*=.62;kickBus[i]*=.82}
+ for(let i=0;i<n;i++){drums[i]*=.84;bass[i]*=.24;harmony[i]*=1.32;lead[i]*=1.62;texture[i]*=.9;fx[i]*=.62;kickBus[i]*=.84}
  // Kick-triggered sidechain: short attack, musical release. Duck only the low end and music bus.
  let kickEnv=0;const attack=Math.exp(-1/(sr*.004)),release=Math.exp(-1/(sr*.115));
- for(let i=0;i<n;i++){const target=Math.abs(kickBus[i]);kickEnv=target>kickEnv?attack*kickEnv+(1-attack)*target:release*kickEnv+(1-release)*target;const duck=Math.min(.34,kickEnv*.42);bass[i]*=1-duck*.9;harmony[i]*=1-duck*.28;lead[i]*=1-duck*.18;texture[i]*=1-duck*.12}
+ for(let i=0;i<n;i++){const target=Math.abs(kickBus[i]);kickEnv=target>kickEnv?attack*kickEnv+(1-attack)*target:release*kickEnv+(1-release)*target;const duck=Math.min(.46,kickEnv*.52);bass[i]*=1-duck;harmony[i]*=1-duck*.32;lead[i]*=1-duck*.22;texture[i]*=1-duck*.16}
  // Mono-compatible low-end: keep sub and kick centered, shave unnecessary bass harmonics.
- let bassLp=0;for(let i=0;i<n;i++){bassLp+=.035*(bass[i]-bassLp);bass[i]=bassLp}
+ let bassLp=0;for(let i=0;i<n;i++){bassLp+=.022*(bass[i]-bassLp);bass[i]=bassLp}
  const music=new Float32Array(n);for(let i=0;i<n;i++)music[i]=harmony[i]*1.05+lead[i]*1.12+texture[i]*.72;
  const room=addStereoRoom(music,fx,sr,n),stereo=room.stereo;
  // Master bus: gentle peak compression followed by a transparent -1 dBFS ceiling.
@@ -261,12 +261,14 @@ export function renderSexyDrillProject(template,seed=731904,task={}){
  for(let i=0;i<stereo.length;i++)stereo[i]*=gain;
  for(const a of [drums,bass,harmony,lead,texture,fx])for(let i=0;i<a.length;i++)a[i]*=gain;
  let masterPeak=0;for(let i=0;i<stereo.length;i++)masterPeak=Math.max(masterPeak,Math.abs(stereo[i]));
+ const rms=a=>Math.sqrt(a.reduce((sum,x)=>sum+x*x,0)/Math.max(1,a.length));
+ const mixMetrics={drums_rms:Number(rms(drums).toFixed(6)),bass_rms:Number(rms(bass).toFixed(6)),harmony_rms:Number(rms(harmony).toFixed(6)),lead_rms:Number(rms(lead).toFixed(6)),bass_to_lead_db:Number((20*Math.log10(Math.max(1e-9,rms(bass))/Math.max(1e-9,rms(lead)))).toFixed(2)),master_rms:Number(rms(stereo).toFixed(6)),master_peak:Number(masterPeak.toFixed(6))};
  const stems=[{name:"drums",data:drums},{name:"808_bass",data:bass},{name:"rhodes_and_strings",data:harmony},{name:"lead_guitar_and_arp",data:lead},{name:"vocal_texture",data:texture},{name:"transitions_fx",data:fx}];
  const sources=[{name:"kick",data:kick},{name:"snare",data:snare},{name:"closed_hat",data:hat},{name:"open_hat",data:openHat},{name:"clap",data:clap},{name:"low_percussion",data:perc},{name:"warm_808",data:make808(sr,roots[0],p.bass.source_duration,p.bass)},{name:"rhodes_chord",data:chordPatches[0][0]},{name:"soft_electric_guitar",data:guitar[0]},{name:"warm_strings",data:strings[0]},{name:"synth_vowel_texture",data:vocal[0]},{name:"transition_riser",data:riser},{name:"soft_crash",data:crash}];
  const files=[{name:"Sexy_Drill_"+bpm+"_BPM.wav",data:encodeWav(stereo,sr,2,24)}];
  for(const s of stems)files.push({name:"stems/"+s.name+".wav",data:encodeWav(s.data,sr,1,24)});
  for(const s of sources)files.push({name:"sounds/"+s.name+".wav",data:encodeWav(s.data,sr,1,24)});
  const manifest={project:"SoundForge · Sexy Drill / R&B Drill",genre_validation:validation,bpm,bars,key:r.key,meter:r.meter,sample_rate:sr,master_channels:2,master_bit_depth:24,arrangement:sections.map(s=>s.name),harmony:"Fm–Db–Ab–Eb",lead:"repeating R&B Rhodes motif with soft electric-guitar answers",secondary_motion:"sparse chord-tone arpeggio",bass:{monophonic:true,warm:true,glide_enabled:true},texture:"original synthesized vowel-like accents; no commercial vocal sample",jersey_club_switch:true,master:"Sexy_Drill_"+bpm+"_BPM.wav",stems:stems.map(s=>s.name+".wav"),individual_sounds:sources.map(s=>s.name+".wav"),duration_seconds:Number(duration.toFixed(3)),seed};
- files.push({name:"project.json",data:JSON.stringify(manifest,null,2)},{name:"task.json",data:JSON.stringify(task,null,2)},{name:"report.json",data:JSON.stringify({status:"rendered_pending_listening",engine:"SoundForge Sexy Drill DSP 1.0",bpm,bars,duration_seconds:Number(duration.toFixed(3)),sample_rate:sr,master_channels:2,master_bit_depth:24,peak_dbfs:Number((20*Math.log10(Math.max(1e-9,masterPeak))).toFixed(3)),true_peak_ceiling_dbfs:-1,clipping:false,listening_status:"pending_listening",notes:"Separate Sexy Drill renderer: R&B chord loop, Rhodes lead, sparse arp, guitar answers, warm monophonic 808, swung Drill drums, Jersey Club switch and original synthesized vowel texture. Actual listening review required."},null,2)});
- return{data:zip(files),manifest,genreValidation:validation,files:files.map(f=>f.name),duration,peak:masterPeak,masterAudio:stereo};
+ files.push({name:"project.json",data:JSON.stringify(manifest,null,2)},{name:"task.json",data:JSON.stringify(task,null,2)},{name:"report.json",data:JSON.stringify({status:"rendered_pending_listening",engine:"SoundForge Sexy Drill DSP 1.0",bpm,bars,duration_seconds:Number(duration.toFixed(3)),sample_rate:sr,master_channels:2,master_bit_depth:24,peak_dbfs:Number((20*Math.log10(Math.max(1e-9,masterPeak))).toFixed(3)),true_peak_ceiling_dbfs:-1,clipping:false,listening_status:"pending_listening",mixing_chain:"instrument-forward gain staging; restrained mono 808; kick-triggered sidechain; low-end low-pass; gentle master-bus compression; soft saturation; -1 dBFS peak ceiling",mix_metrics:mixMetrics,notes:"Separate Sexy Drill renderer with instrument-forward mix, controlled 808, kick sidechain and master-bus dynamics. Actual listening review required."},null,2)});
+ return{data:zip(files),manifest,genreValidation:validation,files:files.map(f=>f.name),duration,peak:masterPeak,mixMetrics,masterAudio:stereo};
 }
