@@ -1290,6 +1290,180 @@
         "perceptual_status": "pending_listening",
         "note": "Full 96-bar arrangement 2:30–3:00. Evolving multi-phrase melody, varied 1/16/triplet hi-hat rolls, exposed audible 808 slides, Afro percussion, guitar counter-line, dedicated night atmosphere, soulful ornamental pluck, retro analog synth responses, cinematic power stabs and separated frequency roles are mandatory. Listen for emotional hook, memorable motifs and no masking. Listening review remains required."
       }
+    },
+    {
+      "id": "melodic_rap_reference_v1",
+      "status": "enabled",
+      "kind": "procedural_music_group",
+      "description": "Original vocal-first melodic rap instrumental inspired by broad production traits of the user's named artist references; independent composition and sound design.",
+      "operations": [
+        "render_group"
+      ],
+      "environments": [
+        "none"
+      ],
+      "playback": [
+        "sequence"
+      ],
+      "recipe": {
+        "engine": "independent_melodic_rap_dsp_v1",
+        "bpm": 104,
+        "bars": 72,
+        "meter": "4/4",
+        "key": "D major",
+        "sample_rate": 48000,
+        "master_channels": 2,
+        "master_bit_depth": 24,
+        "arrangement": {
+          "sections": [
+            {
+              "name": "intro",
+              "bars": [
+                0,
+                7
+              ]
+            },
+            {
+              "name": "verse",
+              "bars": [
+                8,
+                23
+              ]
+            },
+            {
+              "name": "pre_hook",
+              "bars": [
+                24,
+                27
+              ]
+            },
+            {
+              "name": "drop",
+              "bars": [
+                28,
+                43
+              ]
+            },
+            {
+              "name": "verse_2",
+              "bars": [
+                44,
+                55
+              ]
+            },
+            {
+              "name": "breakdown",
+              "bars": [
+                56,
+                59
+              ]
+            },
+            {
+              "name": "final_drop",
+              "bars": [
+                60,
+                67
+              ]
+            },
+            {
+              "name": "outro",
+              "bars": [
+                68,
+                71
+              ]
+            }
+          ],
+          "chords": [
+            [
+              59,
+              62,
+              66,
+              69
+            ],
+            [
+              55,
+              59,
+              62,
+              66
+            ],
+            [
+              50,
+              57,
+              62,
+              64
+            ],
+            [
+              57,
+              61,
+              64,
+              71
+            ]
+          ],
+          "bass_roots": [
+            35,
+            31,
+            38,
+            33
+          ],
+          "lead_phrases": [
+            [
+              78,
+              81,
+              74,
+              71
+            ],
+            [
+              74,
+              71,
+              69,
+              66
+            ],
+            [
+              76,
+              74,
+              69,
+              66
+            ],
+            [
+              76,
+              73,
+              71,
+              69
+            ]
+          ],
+          "harmony_name": "Bm7 – Gmaj7 – Dadd9 – Aadd9",
+          "key_scale": "D major / B natural minor"
+        },
+        "genre_rules": {
+          "style": "melodic_rap_cinematic",
+          "vocal_space_required": true,
+          "section_specific_drum_grooves": true,
+          "single_key_required": true,
+          "no_metallic_lead": true,
+          "no_continuous_ostinato": true,
+          "original_composition_only": true
+        },
+        "deliverables": {
+          "master": "stereo_pcm24_wav",
+          "stems": [
+            "drums_verse_and_drop",
+            "chord_harmony",
+            "melodic_guitar_hook",
+            "musical_bass",
+            "night_atmosphere"
+          ],
+          "individual_sounds": true,
+          "project_json": true,
+          "technical_report": true
+        }
+      },
+      "acceptance": {
+        "must_decode": true,
+        "must_not_clip": true,
+        "vocal_space_required": true,
+        "tonal_coherence_required": true,
+        "perceptual_status": "pending_user_listening"
+      }
     }
   ]
 }
