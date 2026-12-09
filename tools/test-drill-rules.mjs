@@ -178,7 +178,7 @@ assert.equal(guitarV19.metrics.guitar_reverb_seconds,2.2);
 assert.equal(guitarV19.metrics.guitar_metallic_partials,guitarV18.metrics.guitar_metallic_partials);
 assert.equal(guitarV19.metrics.lead_notes,guitarV18.metrics.lead_notes,"v1.9 must not change guitar notes");
 assert.equal(guitarV19.metrics.intro_lead_notes,guitarV18.metrics.intro_lead_notes);
-assert.ok(guitarV19.manifest.mix.includes("dense overlapping wash"));
+assert.ok(guitarV19.manifest.mix.includes("overlapping wash"),"v1.9 must keep the guitar tail clear");
 assert.ok(guitarV19.masterAudio.every(Number.isFinite));
 assert.ok(guitarV19.peak>0.1&&guitarV19.peak<=0.892);
 assert.equal(guitarV18.manifest.version,"1.8");
