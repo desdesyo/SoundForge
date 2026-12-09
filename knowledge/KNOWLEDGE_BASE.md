@@ -190,3 +190,19 @@ New mandatory Sexy Drill constraints:
 - Flow variation must be structural: intro, verse, pre-hook, hook, second verse with changed phrase/rhythm, breakdown, short Jersey/Afro switch, final hook variation, outro.
 - Preserve earlier accepted improvements: controlled kick, improved warm 808 tone, sustained pad, instrument-forward balance. Do not regress these while fixing new issues.
 - Every future user listening note must be recorded, diagnosed, turned into a genre-scoped rule and automated test, then applied to the renderer. Technical checks do not prove emotional impact; keep listening status pending until the user accepts the sound.
+
+
+## Sexy Drill / Night Afro hybrid renderer 2.0 — implementation and CI evidence
+
+Implemented in the dedicated sexy_drill_beat_v1 renderer and catalog recipe:
+- 96 bars at 142 BPM in F minor = 162.254 seconds (~2:42), with an enforced 150–180 second runtime window.
+- Full structure: 8-bar intro, 16-bar verse, 8-bar pre-hook, 16-bar hook, 16-bar contrasting second verse, 8-bar breakdown, 4-bar Jersey/Afro switch, 12-bar final hook variation, 8-bar outro.
+- Dedicated Afro-percussion bus/stem and individual synthesized sources: shaker, shekere, conga, bongo and woodblock. The rhythm uses swung eighth-note motion, offbeat rattle and hand-drum call/response around kick gaps.
+- Reworked picked-string guitar synth with recurring chord strums and a delayed counter-line.
+- Extended Fm9–Dbmaj7(add9)–Abmaj7–Ebadd9 colour, evolving dark pad, strings and phrase-level transition accents.
+- Explicit monophonic 808 slide phrases to fifth/octave targets; 75 generated slide events in the deterministic CI seed.
+- Optimized ZIP assembly to allocate the final archive once instead of copying the entire multistem PCM archive twice, reducing peak packaging memory for mobile browsers.
+
+Latest deterministic CI mix metrics (2026-12-09): drums RMS 0.020221; Afro-percussion RMS 0.016810; bass RMS 0.052389; lead RMS 0.165774; pad RMS 0.029837; bass-to-lead -10.01 dB; kick-to-music -16.78 dB; master peak 0.891 (-1 dBFS); unexplained near-silent window ratio 0. These are technical render measurements, not proof of subjective emotion, guitar authenticity or final listening acceptance. Keep listening_status: pending_listening until the user reviews this version.
+
+Build/test evidence: Sexy Drill-specific validation and render tests passed, including duration, 75 slide events, Afro percussion stem/source presence and energy, pad/lead audibility, bass-to-lead guardrail, stereo, finite samples, peak ceiling and silent-gap checks. GitHub Pages deployment is tracked by the current workflow run; do not claim deployed until its deploy job reports success.
