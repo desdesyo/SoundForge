@@ -518,7 +518,7 @@ export function renderReferenceBeatProject(template,seed=912604,task={}){
   // Vocal verses leave whole beats and bars clear: no continuous upper-register ostinato.
   if(instrumentVariant==="expressive_electric_guitar"){
    const cycle=Math.floor(bar/4)%4;
-   const addPhrase=pattern=>{for(const [beatPos,noteIndex,velocity,gate] of pattern){const patch=expressiveElectricGuitarNote(a.lead_phrases[v][noteIndex%a.lead_phrases[v].length],gate,.255,bar*17+noteIndex);add(lead,patch,t(bar,beatPos),velocity);leadNotes++}};
+   const addPhrase=pattern=>{for(const [beatPos,noteIndex,velocity] of pattern){add(lead,leadPatches[v][noteIndex%leadPatches[v].length],t(bar,beatPos),velocity);leadNotes++}};
    const hookPatterns=[
     [[0,0,.92,.52],[.5,1,.68,.34],[1.25,2,.82,.46],[2,1,.66,.34],[2.5,3,.94,.62],[3.25,2,.72,.42]],
     [[0,1,.88,.48],[.75,2,.76,.38],[1.5,3,.9,.55],[2.25,2,.7,.34],[3,1,.9,.52],[3.5,0,.66,.32]],
