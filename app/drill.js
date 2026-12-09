@@ -88,7 +88,7 @@ export function renderDrillProject(template,seed=1462026,task={}){
  const stringVoices=padChords.map(chord=>makeDrillStrings(sr,chord.map(note=>note+12),beat*6.2,.045));
  const leadCache=new Map(),counterCache=new Map();
  const leadVoice=midi=>{if(!leadCache.has(midi))leadCache.set(midi,makePluck(sr,midi,{...(p.pluck||{}),duration:.72,decay:4.7,level:.12}));return leadCache.get(midi)};
- const counterVoice=midi=>{if(!counterCache.has(midi))counterCache.set(midi,makeDrillPiano(sr,midi,.54,.072));return counterCache.get(midi)};
+ const counterVoice=midi=>{if(!counterCache.has(midi))counterCache.set(midi,makeDrillPiano(sr,midi,.62,.09));return counterCache.get(midi)};
  const riser=makeRiser(sr,p.riser),crash=makeCrash(sr,p.crash),random=rng(seed);
  const t=(bar,beatNo,offset=0)=>(bar*4+beatNo+offset)*beat;
  const sectionAt=bar=>r.arrangement.sections.find(s=>bar>=s.bars[0]&&bar<=s.bars[1])?.name||"main";
@@ -124,13 +124,13 @@ export function renderDrillProject(template,seed=1462026,task={}){
    }
    // Independent lower counter-line: different rhythm, contour and note density; it answers lead gaps.
    if(!intro&&!outro&&(drop||bar%2===1)){
-    const counterPattern=section==="hook_b"?[.875,2.25,3.25]:section==="verse"?[2.25]:[.875,2.75];
+    const counterPattern=section==="hook_b"?[1,2,3]:section==="verse"?[2.25]:[0,2.25,3.5];
     const counterDegrees=section==="hook_b"?[1,0,2]:[2,0];
     for(let ci=0;ci<counterPattern.length;ci++){
      const beatNo=counterPattern[ci];
      if(compositionEvents.lead.some(e=>e.bar===bar+1&&Math.abs(e.beat-beatNo)<.42))continue;
      const midi=chord[(counterDegrees[ci]+v+phraseVariant)%chord.length];
-     const gain=(section==="verse"?.34:.42)*(.86+random()*.2);
+     const gain=(section==="verse"?.38:.48)*(.86+random()*.2);
      add(counter,counterVoice(midi),t(bar,beatNo),gain);
      compositionEvents.counter.push({bar:bar+1,beat:beatNo,midi,section});
     }
