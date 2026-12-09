@@ -178,6 +178,7 @@ assert.ok(guitarPreview.files.includes("stems/background_piano_harmony.wav"),"v1
 assert.ok(guitarPreview.files.includes("sounds/modern_electric_guitar.wav"),"v1.3 must export its individual electric guitar source");
 assert.ok(guitarPreview.masterAudio.every(Number.isFinite),"v1.3 master must contain only finite samples");
 assert.ok(guitarPreview.peak>0.1&&guitarPreview.peak<=0.892,"v1.3 master must retain -1 dBFS ceiling");
+assert.ok(guitarPreview.metrics.lead_rms>guitarPreview.metrics.harmony_rms,"v1.3 electric guitar must be louder than background piano harmony");
 let guitarDifference=0;for(let i=0;i<reference.masterAudio.length;i++){const delta=guitarPreview.masterAudio[i]-reference.masterAudio[i];guitarDifference+=delta*delta}
 guitarDifference=Math.sqrt(guitarDifference/reference.masterAudio.length);
 assert.ok(guitarDifference>0.0005,"v1.3 must be audibly/structurally different from v1.1, not just renamed");
