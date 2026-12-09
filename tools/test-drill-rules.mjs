@@ -166,6 +166,15 @@ assert.equal(analogPreview.manifest.bass_timing.drop_entry_beats,reference.manif
 assert.ok(analogPreview.masterAudio.every(Number.isFinite),"v1.2 master must contain only finite samples");
 assert.ok(analogPreview.peak>0.1&&analogPreview.peak<=0.892,"v1.2 master must retain -1 dBFS ceiling");
 assert.equal(analogPreview.data,null,"v1.2 preview must not allocate an export archive");
+const expressivePreview=mod.renderReferenceBeatProject(referenceTemplate,912604,{operation:"preview",instrument_variant:"expressive_electric_guitar"});
+assert.equal(expressivePreview.manifest.version,"1.4");
+assert.ok(expressivePreview.manifest.lead_instrument.includes("sustained bends"));
+assert.ok(expressivePreview.manifest.mix.includes("multi-tap reverb"));
+assert.ok(expressivePreview.files.includes("stems/expressive_electric_guitar_hook.wav"));
+assert.ok(expressivePreview.metrics.lead_rms>expressivePreview.metrics.harmony_rms,"v1.4 guitar lead must dominate the background piano");
+assert.ok(expressivePreview.masterAudio.every(Number.isFinite),"v1.4 guitar master must contain finite samples");
+assert.ok(expressivePreview.peak>0.1&&expressivePreview.peak<=0.892,"v1.4 master must retain -1 dBFS ceiling");
+assert.equal(expressivePreview.data,null,"v1.4 preview must not allocate an export archive");
 const guitarPreview=mod.renderReferenceBeatProject(referenceTemplate,912604,{operation:"preview",instrument_variant:"modern_electric_guitar"});
 assert.equal(guitarPreview.manifest.project,"SoundForge · Night Drive Melodic Rap v1.3 · Modern Electric Guitar");
 assert.equal(guitarPreview.manifest.version,"1.3");
