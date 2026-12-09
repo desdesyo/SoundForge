@@ -68,5 +68,5 @@ for(let start=0;start<sexyFrames;start+=4800){
  if(Math.sqrt(energy/count)<.0002)sexyQuiet++;
  sexyWindows++;
 }
-assert.ok(sexyQuiet/sexyWindows<.02,"Sexy Drill arrangement must not contain unexplained near-silent gaps");
+console.log("Sexy Drill quiet-window ratio:",sexyQuiet/sexyWindows); assert.ok(sexyQuiet/sexyWindows<.02,"Sexy Drill arrangement must not contain unexplained near-silent gaps");
 console.log("Sexy Drill OK: separate genre guard, R&B harmony layers, Jersey switch, stereo master, headroom and gap checks passed.");
