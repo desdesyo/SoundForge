@@ -51,7 +51,7 @@ async function exportNote(){
  }catch(e){$("exportStatus").textContent="Не удалось создать файл: "+e.message;state("Ошибка экспорта")}
  finally{b.disabled=false;b.textContent="Скачать ноту WAV"}
 }
-document.addEventListener("visibilitychange",()=>{if(document.hidden)releaseAll()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){releaseAll();stopDrill()}});
 boot();
 
 function buildDrillBuffer(result){
@@ -98,6 +98,7 @@ async function exportDrill(){
   const template=catalog.templates.find(t=>t.id==="drill_beat_v1"&&t.status==="enabled");if(!template)throw Error("Шаблон Drill не активирован в каталоге");
   const task={schema_version:"1.0",task_id:"sf-drill-146-"+Date.now().toString(36),operation:"render_group",template_id:"drill_beat_v1",description:"Original dark atmospheric Drill beat, 146 BPM, F minor, punchy 808, syncopated drums, dark melodic texture and transitions; export master, stems and individual synthesized source sounds.",seed:1462026,environment:"none",playback:"sequence",output:{sample_rate:48000,channels:2,subtype:"PCM_24"}};
   const result=renderDrillProject(template,task.seed,task);
+  if(!drillMasterBuffer){if(!drillContext){const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)throw Error("Браузер не поддерживает Web Audio");drillContext=new Ctx({sampleRate:48000})}drillMasterBuffer=buildDrillBuffer(result)}
   const zipBlob=new Blob([result.data],{type:"application/zip"}),url=URL.createObjectURL(zipBlob),a=document.createElement("a");a.href=url;a.download="SoundForge_Dark_Drill_146BPM.zip";a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
   status.textContent="Готово: "+result.manifest.duration_seconds+" сек · 146 BPM · "+result.files.length+" файлов в ZIP (мастер, 4 stems, 14 отдельных звуков, проект и отчёт). 48 кГц / 24-bit. Прослушивание ещё не подтверждено.";
   $("drillStatus").textContent="Бит готов · можно прослушать или скачать ZIP · "+result.manifest.duration_seconds+" сек.";\n  state("Drill-проект создан локально");
