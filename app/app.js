@@ -72,7 +72,7 @@ async function ensureDrillAudio(){
  const task={schema_version:"1.0",task_id:"sf-original-beat-preview-"+variant+"-"+Date.now().toString(36),operation:"preview",template_id:variant==="v3.0"?"uk_garage_glass_arcade_v1":"melodic_rap_reference_v1",instrument_variant:variant==="v3.0"?"warm_analog_pluck":variant==="v2.0"||variant==="v1.9"||variant==="v2.0"||variant==="v1.9"||variant==="v1.8"||variant==="v1.7"||variant==="v1.6"||variant==="v1.5"||variant==="v1.4"?"expressive_electric_guitar":variant==="v1.3"?"modern_electric_guitar":variant==="v1.2"?"warm_analog_pluck":"original",release_version:variant==="v3.0"?"3.0":variant==="v2.0"?"2.0":variant==="v1.9"?"1.9":variant==="v1.8"?"1.8":variant==="v1.7"?"1.7":variant==="v1.6"?"1.6":variant==="v1.5"?"1.5":variant==="v1.4"?"1.4":undefined,seed:variant==="v3.0"?731942:912604,output:{sample_rate:48000,channels:2,subtype:"PCM_24"}};
  const result=isDrill?renderDrillProject(template,142042,{operation:"preview",template_id:"drill_beat_v1",seed:142042}):renderReferenceBeatProject(template,task.seed,task);
  drillMasterBuffer=buildDrillBuffer(result);drillBufferVariant=variant;
- $("drillStatus").textContent="Готово к прослушиванию · "+result.manifest.project+" · ведущий инструмент: "+result.manifest.lead_instrument+" · "+result.manifest.duration_seconds+" сек.";
+ $("drillStatus").textContent="Готово к прослушиванию · "+result.manifest.project+" · ведущий инструмент: "+(result.manifest.lead_instrument||result.manifest.lead)+" · "+result.manifest.duration_seconds+" сек.";
 }
 async function playDrill(){
  const b=$("drillPlay");
