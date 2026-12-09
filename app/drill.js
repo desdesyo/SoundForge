@@ -337,7 +337,7 @@ export function renderSexyDrillProject(template,seed=731904,task={}){
   }
   if((v===3||bar%8===7)&&!breakdown)for(const step of [3.25,3.5,3.75])add(drums,hat,t(bar,step),.105);
   // Distinct 1/16 and triplet-style hat rolls, varied by phrase and section rather than one fixed fill.
-  if(!breakdown&&!outro&&(bar%4===1||bar%4===3||hook&&v===0)){const roll=bar%8===1?[3.0,3.25,3.5,3.625,3.75,3.875]:bar%8===3?[2.75,3.0,3.125,3.25,3.5,3.75,3.875]:[3.25,3.375,3.5,3.625,3.75,3.875];for(let ri=0;ri<roll.length;ri++){add(drums,rollHat,t(bar,roll[ri]),(.075+(ri%3)*.018)*(hook?1.12:1));hatRollHits++}}
+  if(!breakdown&&!outro&&(bar%4===1||bar%4===3||hook&&v===0)){const roll=bar%8===1?[2.75,3.0,3.25,3.375,3.5,3.625,3.75,3.875]:bar%8===3?[2.5,2.75,3.0,3.125,3.25,3.5,3.75,3.875]:[3.0,3.125,3.25,3.375,3.5,3.625,3.75,3.875];for(let ri=0;ri<roll.length;ri++){add(drums,rollHat,t(bar,roll[ri]),(.075+(ri%3)*.018)*(hook?1.12:1));hatRollHits++}}
   if(hook&&v===1)add(drums,openHat,t(bar,3),.12);
   if(jersey){add(drums,perc,t(bar,1.75),.17);add(drums,perc,t(bar,3.5),.14)}
   // Afro-percussion stack: swung shaker pulse, shekere offbeats and hand-drum call/response around the kick.
