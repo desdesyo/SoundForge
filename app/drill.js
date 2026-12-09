@@ -516,7 +516,7 @@ export function renderReferenceBeatProject(template,seed=912604,task={}){
   // A single, diatonic four-chord cycle. The voicings are stable; the arrangement changes around them.
   add(harmony,chordPatches[v],start,(intro?.82:verse?.46:breakdown?.38:outro?.28:drop?.66:.52)*(instrumentVariant==="modern_electric_guitar"?.28:1));
   // Vocal verses leave whole beats and bars clear: no continuous upper-register ostinato.
-  if(instrumentVariant==="expressive_electric_guitar"&&(releaseVersion==="1.8"||releaseVersion==="1.7")){
+  if(instrumentVariant==="expressive_electric_guitar"&&(releaseVersion==="1.9"||releaseVersion==="1.8"||releaseVersion==="1.7")){
    const cycle=Math.floor(bar/4)%4;
    const addPhrase=pattern=>{for(const [beatPos,noteIndex,velocity] of pattern){add(lead,leadPatches[v][noteIndex%leadPatches[v].length],t(bar,beatPos),velocity);leadNotes++}};
    // Keep the memorable three-note descent, but rotate its order across four hook phrases.
