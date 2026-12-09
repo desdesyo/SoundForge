@@ -235,3 +235,20 @@ The renderer now includes a separately synthesized, slowly swelling high-frequen
 - Hi-hat rolls now use a dedicated 52 ms transient source, separate from the regular closed hat, and export `sounds/hat_roll.wav` so rapid 1/16/triplet bursts remain distinct instead of smearing with the longer closed-hat tail.
 - 808 glide targets alternate upward and downward through F-minor chord/scale tones; each exposed slide is 0.50 s long with a 0.36 s pitch transition and a gap before the next bar root.
 - The test contract expects at least 60 rendered glide events, 300 varied roll hits, 80 phrase-variation events, a dedicated night-atmosphere stem and audible atmosphere energy. These assertions are committed but have not yet been executed in a confirmed CI run.
+
+
+## SoundForge production DNA expansion — Russian melodic rap / cinematic hip-hop (2026-12-09)
+
+The user's requested listening lens is strictly instrumental: atmosphere, motifs, harmony, sound design, rhythm, bass, space and arrangement; lyrics and vocal tone are out of scope.
+
+Research-derived production principles (not imitation of any exact recording):
+- ANDRO, especially the Moon Flame / Jani Gipsy catalogue: eastern-colour ornamental melodic phrases, warm romantic minor-key harmony, rhythmic freedom and hand-percussion colour. The catalogue credits multiple producers including Ayshot; do not treat the artist's sound as one person's preset. Implement a plucked counter-melody with grace-note approaches and phrase variation.
+- Баста: soulful piano/Rhodes-led motifs, nostalgic chord motion and warm string support; the melody itself must carry emotion without needing vocal performance.
+- Palagin / Bugatti Music / Black Star: immediate hook identity, bold controlled low-end, clean transients and short high-impact accents. The BUGATTI single credits Palagin as producer/composer. Preserve headroom; impact must come from contrast and arrangement, not indiscriminate loudness.
+- Slava Marlow: retro/analog synthesizer colours, detuned layers and psychedelic motion; integrate as a moving secondary voice rather than a static pad.
+- HammAli & Navai: emotionally direct minor-key chord movement, guitar/piano motifs, syncopated groove and spacious delays; production interviews identify Valeriy Tekel as a key beatmaker on selected hits, not a universal author of their sound.
+- Cakeboy / GONE.Fludd: colourful, unconventional timbres, layered/processed beats, psychedelic textures and playful phrase surprises. GONE.Fludd's FLUDDALITY coverage specifically notes layered eclectic beats and sound processing.
+
+Implemented in renderer: new deterministic soul-pluck voice with short pitch/grace approach, a chord-tone counter-melody that changes note order and rests by section, a detuned analog synth with slow filter motion, and restrained cinematic chord stabs for hooks. Each is routed to its own bus, EQ lane, stem and individual source export. The production profile is stored in catalog `production_dna` and includes reference axes plus mix/arrangement rules. Regression tests assert the new stems and rendered bus energy. Listening approval remains pending; these are original synthesized timbres and motifs, not copied MIDI, samples, presets or exact arrangements.
+
+Research references: Apple Music ANDRO artist page and official ANDRO site; Moon Flame / Jani Gipsy producer credits; ИМИ Palagin profile and BUGATTI credits; Studio 21 Slava Marlow interview; DJ DIMIXER studio episode on HammAli & Navai and Valeriy Tekel; Afisha Cakeboy profile; Zvuk FLUDDALITY review; Upsound Valeriy Tekel interview.
