@@ -1463,7 +1463,23 @@
         "vocal_space_required": true,
         "tonal_coherence_required": true,
         "perceptual_status": "pending_user_listening"
-      }
+      },
+      "releases": [
+        {
+          "version": "1.1",
+          "status": "approved_reference",
+          "description": "Original approved Night Drive composition with the approved bass timing, attack and level refinement.",
+          "instrument_variant": "original",
+          "seed": 912604
+        },
+        {
+          "version": "1.2",
+          "status": "available_for_listening",
+          "description": "Same harmony, composition, drums, bass and arrangement; foreground guitar-like lead replaced with a warm rounded analog pluck synth.",
+          "instrument_variant": "warm_analog_pluck",
+          "seed": 912604
+        }
+      ]
     }
   ]
 }
