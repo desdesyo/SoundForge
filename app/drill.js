@@ -42,12 +42,12 @@ function zip(files){
 }
 export function validateDrillTemplate(template){
  const r=template?.recipe, a=r?.arrangement, g=r?.genre_rules, b=r?.dsp?.bass;
- const required=["intro","main","breakdown","drop","variation","outro"];
+ const required=["intro","hook","verse","hook_b","outro"];
  if(template?.id!=="drill_beat_v1"||template.status!=="enabled")throw Error("Drill: разрешён только активный шаблон drill_beat_v1");
  if(!r||r.bpm<138||r.bpm>145||r.meter!=="4/4"||r.bars!==32||!String(r.key).toLowerCase().includes("minor"))throw Error("Drill: нарушены обязательные параметры темпа, размера, тональности или длины");
- if(!g||g.style!=="uk_drill"||g.half_time!==true||g.tempo_min!==138||g.tempo_max!==145||g.bass_monophonic!==true||g.bass_glide!==true||g.bass_slides_per_4_bars_min<2||g.hat_grid!=="triplet_swing"||!Array.isArray(g.hat_swing_percent)||g.hat_swing_percent[0]<15||g.hat_swing_percent[1]>25||g.syncopated_kick_required!==true||g.melody_sparse!==true||g.mix_low_end_separation!==true||g.licensed_samples_only!==true||g.vocal_space_required!==true)throw Error("Drill: не выполнены обязательные жанровые правила");
- if(a?.snare_beat!==2||!Array.isArray(a.kick_patterns)||a.kick_patterns.length<4||!a.kick_patterns.every(pattern=>pattern.some(step=>!Number.isInteger(step)))||!Array.isArray(a.sections)||required.some(name=>!a.sections.some(s=>s.name===name)))throw Error("Drill: отсутствует обязательная half-time ритмика или структура секций");
- if(!b||b.glide_enabled!==true||b.monophonic!==true||b.slide_seconds<0.12)throw Error("Drill: 808 должен быть монофоническим и иметь настоящий glide");
+ if(!g||g.style!=="uk_drill"||g.half_time!==true||g.tempo_min!==138||g.tempo_max!==145||g.bass_monophonic!==true||g.bass_glide!==true||g.bass_slides_per_4_bars_min<2||g.canon_version!=="uk_drill_production_v1"||g.regional_profile!=="uk_drill"||g.profile_required!==true||g.snare_map!=="beat_3_plus_optional_late_counter_snare"||g.hat_pattern_family!=="uk_drill_1_2_2_broken_16th_triplet"||g.hat_velocity_variation_required!==true||g.hat_rolls_per_4_bars_min<2||g.hats_must_not_be_constant_eighths!==true||g.bass_glide_events_per_4_bars_min<2||g.bass_slide_must_be_audible!==true||g.kick_808_interlock_required!==true||g.dark_minor_melody_required!==true||g.melodic_density!=="sparse_with_phrase_variation"||g.vocal_midrange_space_required!==true||g.mono_sub_required!==true||g.kick_808_separation_required!==true||g.dropout_transitions_required!==true||g.glass_bell_default_forbidden!==true)throw Error("Drill: обязательный UK Drill production canon не выполнен");
+ if(a?.snare_beat!==2||!Array.isArray(a.kick_patterns)||a.kick_patterns.length<4||!a.kick_patterns.every(pattern=>pattern.some(step=>Number.isFinite(step)))||!Array.isArray(a.hat_patterns_beats)||a.hat_patterns_beats.length<4||a.hat_patterns_beats.some(pattern=>pattern.length<6||pattern.every((step,i)=>i===0||step-pattern[i-1]===.5))||!Array.isArray(a.hat_roll_beats)||a.hat_roll_beats.length<6||!Array.isArray(a.bass_response_beats)||a.bass_response_beats.length<4||!Array.isArray(a.sections)||required.some(name=>!a.sections.some(s=>s.name===name)))throw Error("Drill: отсутствует обязательная half-time ритмика, broken hat grid или структура секций");
+ if(!b||b.glide_enabled!==true||b.monophonic!==true||b.slide_seconds<0.16||b.attack_seconds>0.01||b.drive<1.5)throw Error("Drill: 808 должен быть монофоническим, быстрым, читаемым и иметь слышимый glide");
  const minor=[0,2,3,5,7,8,10],roots=a.root_notes||[];
  if(roots.length<4||roots.some(n=>!minor.includes(((n%12)+12)%12)))throw Error("Drill: басовая линия выходит за пределы минорной гаммы");
  return {valid:true,style:g.style,tempo:r.bpm,key:r.key,bars:r.bars,required_sections:required};
@@ -57,25 +57,26 @@ export function renderDrillProject(template,seed=1462026,task={}){
  const r=template.recipe,sr=r.sample_rate,bpm=r.bpm,beat=60/bpm,bars=r.bars,duration=bars*4*beat,n=Math.ceil(duration*sr);
  const drums=new Float32Array(n),bass=new Float32Array(n),music=new Float32Array(n),fx=new Float32Array(n),p=r.dsp;
  const kick=makeKick(sr,p.kick),snare=makeSnare(sr,p.snare),hat=makeHat(sr,false,p.hat),openHat=makeHat(sr,true,p.hat),clap=makeClap(sr,p.clap),perc=makePerc(sr,p.percussion);
- const guitarNotes=r.arrangement.guitar_notes||[65,68,72,68],guitars=guitarNotes.map(note=>makeSoftElectricGuitar(sr,note,p.guitar));
+ const guitarNotes=r.arrangement.guitar_notes||[65,68,72,68],darkPlucks=guitarNotes.map(note=>makePluck(sr,note,p.pluck||{duration:.72,decay:5.2,harmonic2:.22,harmonic3:.06,level:.12}));
  const padChords=r.arrangement.pad_chords||r.arrangement.pad_chords||[[53,56,60],[49,53,56],[56,60,63],[51,55,58]];
  const pads=padChords.map(chord=>makePad(sr,chord,beat*5.4,p.pad));
  const riser=makeRiser(sr,p.riser),crash=makeCrash(sr,p.crash),random=rng(seed);
  const t=(bar,beatNo,offset=0)=>(bar*4+beatNo+offset)*beat;
  const sectionAt=bar=>r.arrangement.sections.find(s=>bar>=s.bars[0]&&bar<=s.bars[1])?.name||"main";
- const roots=r.arrangement.root_notes,kickPatterns=r.arrangement.kick_patterns;
+ const roots=r.arrangement.root_notes,kickPatterns=r.arrangement.kick_patterns,hatPatterns=r.arrangement.hat_patterns_beats;
  // One repeatable four-bar melodic sentence: same rhythm, chord-aware note choices.
- const motifA=[0.5,2.5],motifB=[1,3],motifNotes=[[0,1],[1,2],[2,1],[1,0]];
+ const motifA=[0.5,2.75],motifB=[1.25,3],motifNotes=[[0,1],[1,2],[2,0],[1,3]];
  for(let bar=0;bar<bars;bar++){
   const section=sectionAt(bar),v=bar%4,barStart=t(bar,0),chord=pads[v];
-  const intro=section==="intro",breakdown=section==="breakdown",outro=section==="outro",drop=section==="drop"||section==="variation";
+  const intro=section==="intro",breakdown=section==="verse",outro=section==="outro",drop=section==="hook"||section==="hook_b";
   const sparseOutro=outro&&bar>=30;
   // Harmonic bed changes once per bar and overlaps gently, avoiding abrupt empty holes.
   add(music,chord,barStart,intro?.58:breakdown?.68:outro?.42:.52);
   const phrase=bar%8<4?motifA:motifB,notes=motifNotes[v];
   if(!sparseOutro){
-   addEcho(music,guitars[notes[0]],t(bar,phrase[0]),intro?.52:breakdown?.56:outro?.35:.62);
-   if(!breakdown||v===1||v===3)addEcho(music,guitars[notes[1]],t(bar,phrase[1]),intro?.38:outro?.22:.43);
+   const phraseGain=intro?.62:breakdown?.48:outro?.34:.52;
+   add(music,darkPlucks[notes[0]],t(bar,phrase[0]),phraseGain);
+   if((bar%4===1||bar%4===3)&&(!breakdown||v===3))add(music,darkPlucks[notes[1]],t(bar,phrase[1]),phraseGain*.72);
   }
   // Intro builds in layers; breakdown removes the kick but retains pulse and motif;
   // outro thins deliberately rather than cutting all musical content.
@@ -94,27 +95,34 @@ export function renderDrillProject(template,seed=1462026,task={}){
    if(drop&&v===3)add(drums,kick,t(bar,3.5),.28);
    add(drums,snare,t(bar,r.arrangement.snare_beat),.43);
    if(v===3)add(drums,clap,t(bar,2),.16);
-   if(v===1||v===3)add(drums,snare,t(bar,3.75),.11);
-  }else if(v===1||v===3){
-   add(drums,snare,t(bar,2),.22);
+   if(bar%2===1)add(drums,snare,t(bar,3.5),.13);
+  }else{
+   if(v===0||v===2){add(drums,kick,t(bar,pattern[0]),.24);add(drums,kick,t(bar,pattern[pattern.length-1]),.18)}
+   if(v===1||v===3)add(drums,snare,t(bar,2),.22);
   }
-  // A stable eighth-note hat pulse, with restrained triplet fills and humanized velocity.
-  for(let h=0;h<8;h++){
-   const off=h*.5,swing=h%2===1?beat*.035:0,accent=h%4===0;
-   const level=(accent?.19:.115)+(random()*.018);
-   add(drums,hat,t(bar,off)+swing,level*(breakdown?.72:1));
+  // UK Drill broken 1-2-2 / 3+3+2-derived groups; change the pocket every two bars.
+  const hatPattern=hatPatterns[(Math.floor(bar/2)+(section==="hook_b"?1:0))%hatPatterns.length];
+  for(let h=0;h<hatPattern.length;h++){
+   const off=hatPattern[h],accent=(h===0||h===2||h===hatPattern.length-1);
+   const micro=off%0.5!==0?beat*.012:0;
+   const velocity=(accent?.17:.095)+(random()*.035);
+   add(drums,hat,t(bar,off)+micro,velocity*(breakdown?.62:1));
   }
-  if((v===3||bar%8===7)&&!breakdown){
-   for(const step of [3.25,3.5,3.75])add(drums,hat,t(bar,step),.13);
+  // Triplet bursts are phrase punctuation, not a constant machine-gun roll.
+  if((bar%4===3||bar%8===7)&&!breakdown){
+   for(const step of r.arrangement.hat_roll_beats.slice(3))add(drums,hat,t(bar,step),.105+(random()*.018));
   }
   if(drop&&v===1)add(drums,openHat,t(bar,3),.15);
   if(drop&&v===3)add(drums,perc,t(bar,3.5),.16);
   // Strictly non-overlapping 808 notes: long root, then an optional short response.
   if(!(outro&&bar>=29)&&!(breakdown&&v<2)){
    const root=roots[(bar-(intro?2:4)+4)%4],next=roots[(bar-(intro?2:4)+5)%4];
-   const leadDuration=.88,slide=(bar%2===0)?next:null;
-   add(bass,make808(sr,root,leadDuration,p.bass,slide),barStart,breakdown?.66:.88);
-   if(v===1||v===3)add(bass,make808(sr,next,.48,p.bass),t(bar,2.5),.48);
+   const leadDuration=bar%4===0?.82:bar%4===2?.94:.78,slide=(bar%2===0)?next:null;
+   add(bass,make808(sr,root,leadDuration,p.bass,slide),barStart,breakdown?.68:.88);
+   if(v===1||v===3){
+    const response=r.arrangement.bass_response_beats[(bar+v)%r.arrangement.bass_response_beats.length];
+    add(bass,make808(sr,next,.42,p.bass),t(bar,response),.46);
+   }
   }
   if((bar===4||bar===16||bar===24)&&!breakdown)add(fx,riser,t(bar,0),.24);
   if(bar===11||bar===27)add(fx,crash,t(bar,3.1),.18);
@@ -139,13 +147,12 @@ export function renderDrillProject(template,seed=1462026,task={}){
  for(const a of [drums,bass,music,fx])for(let i=0;i<a.length;i++)a[i]*=gain;
  let masterPeak=0;for(let i=0;i<left.length;i++)masterPeak=Math.max(masterPeak,Math.abs(left[i]));
  const stems=[{name:"drums",data:drums},{name:"808_bass",data:bass},{name:"melody_and_space",data:music},{name:"transitions_fx",data:fx}];
- const sources=[{name:"kick",data:kick},{name:"snare",data:snare},{name:"closed_hat",data:hat},{name:"open_hat",data:openHat},{name:"clap",data:clap},{name:"low_percussion",data:perc},{name:"808_sub",data:make808(sr,29,p.bass.source_duration,p.bass)},{name:"minor_pad_chord",data:pads[0]},{name:"transition_riser",data:riser},{name:"crash_hat",data:crash}];
- for(let i=0;i<guitars.length;i++)sources.push({name:"soft_electric_guitar_"+(i+1),data:guitars[i]});
+ const sources=[{name:"kick",data:kick},{name:"snare",data:snare},{name:"closed_hat",data:hat},{name:"open_hat",data:openHat},{name:"clap",data:clap},{name:"low_percussion",data:perc},{name:"808_sub",data:make808(sr,29,p.bass.source_duration,p.bass)},{name:"dark_minor_pluck",data:darkPlucks[0]},{name:"minor_pad_chord",data:pads[0]},{name:"transition_riser",data:riser},{name:"crash_hat",data:crash}];
  const files=[{name:"Drill_142_BPM.wav",data:encodeWav(left,sr,2,24)}];
  for(const s of stems)files.push({name:"stems/"+s.name+".wav",data:encodeWav(s.data,sr,1,24)});
  for(const s of sources)files.push({name:"sounds/"+s.name+".wav",data:encodeWav(s.data,sr,1,24)});
  const genreValidation=validateDrillTemplate(template),slideCount=Array.from({length:bars},(_,bar)=>bar).filter(bar=>bar>=4&&bar<28&&bar%2===0).length;
- const manifest={project:"SoundForge · UK Drill",genre_validation:genreValidation,drill_rules:"UK Drill · half-time · minor key · stable repeating four-bar motif · swung hats · syncopated kick · monophonic sliding 808 · vocal-safe space · controlled stereo depth",bpm,bars,key:r.key,meter:"4/4",sample_rate:sr,master_channels:2,master_bit_depth:24,lead:"repeating four-bar soft electric guitar motif",bass:{monophonic:true,glide_enabled:true,slide_count:slideCount},master:"Drill_142_BPM.wav",stems:stems.map(s=>s.name+".wav"),individual_sounds:sources.map(s=>s.name+".wav"),duration_seconds:Number(duration.toFixed(3)),seed};
+ const manifest={project:"SoundForge · UK Drill Canon v1",production_profile:"uk_drill_production_v1",genre_validation:genreValidation,drill_rules:"UK Drill · half-time · displaced beat-3 snare · broken 1-2-2 / triplet hat groups with velocity variation · syncopated kick · monophonic audible 808 glides · sparse dark minor pluck/strings · vocal-safe space · controlled mono sub",bpm,bars,key:r.key,meter:"4/4",sample_rate:sr,master_channels:2,master_bit_depth:24,lead:"sparse dark minor pluck with phrase variation",hat_programming:{pattern_family:"uk_drill_1_2_2_broken_16th_triplet",pattern_variants:hatPatterns.length,changed_every_bars:2,velocity_variation:true,phrase_rolls:true},bass:{monophonic:true,glide_enabled:true,slide_count:slideCount,slides_per_4_bars:2},mix_requirements:{mono_sub:true,kick_808_interlock:true,vocal_midrange_space:true},master:"Drill_142_BPM.wav",stems:stems.map(s=>s.name+".wav"),individual_sounds:sources.map(s=>s.name+".wav"),duration_seconds:Number(duration.toFixed(3)),seed};
  files.push({name:"project.json",data:JSON.stringify(manifest,null,2)});
  files.push({name:"task.json",data:JSON.stringify(task,null,2)});
  files.push({name:"report.json",data:JSON.stringify({status:"rendered_pending_listening",engine:"SoundForge Drill DSP 1.1",bpm,bars,duration_seconds:Number(duration.toFixed(3)),sample_rate:sr,master_channels:2,master_bit_depth:24,peak_dbfs:Number((20*Math.log10(Math.max(1e-9,masterPeak))).toFixed(3)),true_peak_ceiling_dbfs:-1,clipping:false,normalization:"linear peak normalization; no hard clipping",listening_status:"pending_listening",notes:"Arrangement uses a repeated four-bar motif, continuous section transitions, restrained stereo reflections and -1 dBFS peak ceiling. Perceptual acceptance requires user listening."},null,2)});
