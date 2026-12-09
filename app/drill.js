@@ -19,7 +19,26 @@ function highpassInPlace(data,sr,cutoff){const rc=1/(2*Math.PI*cutoff),alpha=rc/
 function encodeWav(data,sr=48000,channels=1,bits=24){const frames=data.length/channels,bytes=frames*channels*bits/8,b=new ArrayBuffer(44+bytes),v=new DataView(b),s=(o,x)=>{for(let i=0;i<x.length;i++)v.setUint8(o+i,x.charCodeAt(i))};s(0,"RIFF");v.setUint32(4,36+bytes,true);s(8,"WAVE");s(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,channels,true);v.setUint32(24,sr,true);v.setUint32(28,sr*channels*bits/8,true);v.setUint16(32,channels*bits/8,true);v.setUint16(34,bits,true);s(36,"data");v.setUint32(40,bytes,true);let o=44;for(let i=0;i<data.length;i++){const x=clamp(data[i],-.999999,.999999);if(bits===16){v.setInt16(o,Math.round(x*32767),true);o+=2}else{let q=Math.round(x*8388607);if(q<0)q+=16777216;v.setUint8(o,q&255);v.setUint8(o+1,q>>>8&255);v.setUint8(o+2,q>>>16&255);o+=3}}return new Uint8Array(b)}
 function concat(parts){const n=parts.reduce((s,p)=>s+p.length,0),out=new Uint8Array(n);let o=0;for(const p of parts){out.set(p,o);o+=p.length}return out}
 function encodeText(s){const out=[];for(const ch of s){const c=ch.codePointAt(0);if(c<128)out.push(c);else if(c<2048)out.push(192|(c>>6),128|(c&63));else if(c<65536)out.push(224|(c>>12),128|((c>>6)&63),128|(c&63));else out.push(240|(c>>18),128|((c>>12)&63),128|((c>>6)&63),128|(c&63))}return Uint8Array.from(out)}
-function zip(files){const enc={encode:encodeText},locals=[],centrals=[];let offset=0;const crcTable=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();const crc=a=>{let c=0xffffffff;for(const x of a)c=crcTable[(c^x)&255]^(c>>>8);return(c^0xffffffff)>>>0};for(const file of files){const name=enc.encode(file.name),data=file.data instanceof Uint8Array?file.data:enc.encode(file.data),sum=crc(data),h=new Uint8Array(30+name.length),v=new DataView(h.buffer);v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint32(14,sum,true);v.setUint32(18,data.length,true);v.setUint32(22,data.length,true);v.setUint16(26,name.length,true);h.set(name,30);locals.push(h,data);const c=new Uint8Array(46+name.length),d=new DataView(c.buffer);d.setUint32(0,0x02014b50,true);d.setUint16(4,20,true);d.setUint16(6,20,true);d.setUint32(16,sum,true);d.setUint32(20,data.length,true);d.setUint32(24,data.length,true);d.setUint16(28,name.length,true);d.setUint32(42,offset,true);c.set(name,46);centrals.push(c);offset+=h.length+data.length}const central=concat(centrals),local=concat(locals),end=new Uint8Array(22),v=new DataView(end.buffer);v.setUint32(0,0x06054b50,true);v.setUint16(8,files.length,true);v.setUint16(10,files.length,true);v.setUint32(12,central.length,true);v.setUint32(16,local.length,true);return concat([local,central,end])}
+function zip(files){
+ const enc={encode:encodeText},localHeaders=[],centralHeaders=[],dataRefs=[];
+ const crcTable=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+ const crc=a=>{let c=0xffffffff;for(const x of a)c=crcTable[(c^x)&255]^(c>>>8);return(c^0xffffffff)>>>0};
+ let localSize=0,centralSize=0,offset=0;
+ for(const file of files){
+  const name=enc.encode(file.name),data=file.data instanceof Uint8Array?file.data:enc.encode(file.data),sum=crc(data);
+  const h=new Uint8Array(30+name.length),v=new DataView(h.buffer);
+  v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint32(14,sum,true);v.setUint32(18,data.length,true);v.setUint32(22,data.length,true);v.setUint16(26,name.length,true);h.set(name,30);
+  const c=new Uint8Array(46+name.length),d=new DataView(c.buffer);
+  d.setUint32(0,0x02014b50,true);d.setUint16(4,20,true);d.setUint16(6,20,true);d.setUint32(16,sum,true);d.setUint32(20,data.length,true);d.setUint32(24,data.length,true);d.setUint16(28,name.length,true);d.setUint32(42,offset,true);c.set(name,46);
+  localHeaders.push(h);centralHeaders.push(c);dataRefs.push(data);localSize+=h.length+data.length;centralSize+=c.length;offset+=h.length+data.length;
+ }
+ // Allocate the archive once. This avoids two full-size copies of long PCM stems on mobile devices.
+ const out=new Uint8Array(localSize+centralSize+22);let pos=0;
+ for(let i=0;i<localHeaders.length;i++){out.set(localHeaders[i],pos);pos+=localHeaders[i].length;out.set(dataRefs[i],pos);pos+=dataRefs[i].length}
+ for(const c of centralHeaders){out.set(c,pos);pos+=c.length}
+ const end=new DataView(out.buffer,pos,22);end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);end.setUint32(12,centralSize,true);end.setUint32(16,localSize,true);
+ return out;
+}
 export function validateDrillTemplate(template){
  const r=template?.recipe, a=r?.arrangement, g=r?.genre_rules, b=r?.dsp?.bass;
  const required=["intro","main","breakdown","drop","variation","outro"];
