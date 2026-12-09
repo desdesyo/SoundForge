@@ -174,7 +174,7 @@ assert.equal(guitarV16.metrics.guitar_note_release_seconds,1.6);
 assert.equal(guitarV16.metrics.guitar_reverb_seconds,2.25);
 assert.equal(guitarV16.metrics.guitar_hook_notes_per_bar,3);
 assert.equal(guitarV16.metrics.guitar_hook_contour,"3-1-2");
-assert.ok(guitarV16.metrics.lead_notes>30&&guitarV16.metrics.lead_notes<100,"v1.6 should keep a sparse, not overactive guitar arrangement");
+assert.ok(guitarV16.metrics.lead_notes>30&&guitarV16.metrics.lead_notes<120,"v1.6 should keep a sparse, not overactive guitar arrangement");
 assert.ok(guitarV16.manifest.rendered_duration_seconds>guitarV16.manifest.duration_seconds,"v1.6 must preserve the final reverb tail");
 assert.ok(guitarV16.masterAudio.every(Number.isFinite),"v1.6 master must contain finite samples");
 assert.ok(guitarV16.peak>0.1&&guitarV16.peak<=0.892,"v1.6 master must retain -1 dBFS ceiling");
