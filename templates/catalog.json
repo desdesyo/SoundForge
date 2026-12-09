@@ -1474,9 +1474,16 @@
         },
         {
           "version": "1.2",
-          "status": "available_for_listening",
-          "description": "Same harmony, composition, drums, bass and arrangement; foreground guitar-like lead replaced with a warm rounded analog pluck synth.",
+          "status": "superseded_not_approved",
+          "description": "Historical warm analog pluck experiment; user reported that the timbre was not perceptually distinct enough.",
           "instrument_variant": "warm_analog_pluck",
+          "seed": 912604
+        },
+        {
+          "version": "1.3",
+          "status": "available_for_listening",
+          "description": "Modern clean electric guitar with a distinct picked-string transient, richer string harmonics, mild amp saturation, cabinet filtering and subtle vibrato; soft piano chord bed retained in the background. Approved v1.1 harmony, bass, drums, arrangement and vocal space remain the reference.",
+          "instrument_variant": "modern_electric_guitar",
           "seed": 912604
         }
       ]
