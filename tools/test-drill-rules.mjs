@@ -172,6 +172,17 @@ const guitarV16=mod.renderReferenceBeatProject(referenceTemplate,912604,{operati
 const guitarV17=mod.renderReferenceBeatProject(referenceTemplate,912604,{operation:"preview",instrument_variant:"expressive_electric_guitar",release_version:"1.7"});
 const guitarV18=mod.renderReferenceBeatProject(referenceTemplate,912604,{operation:"preview",instrument_variant:"expressive_electric_guitar",release_version:"1.8"});
 const guitarV19=mod.renderReferenceBeatProject(referenceTemplate,912604,{operation:"preview",instrument_variant:"expressive_electric_guitar",release_version:"1.9"});
+const danceV20=mod.renderReferenceBeatProject(referenceTemplate,912604,{operation:"preview",instrument_variant:"expressive_electric_guitar",release_version:"2.0"});
+assert.equal(danceV20.manifest.version,"2.0");
+assert.equal(danceV20.manifest.bpm,112);
+assert.equal(danceV20.manifest.production_profile,"melodic_rap_dance_v2");
+assert.equal(danceV20.metrics.guitar_note_release_seconds,.62);
+assert.equal(danceV20.metrics.guitar_reverb_seconds,0);
+assert.ok(danceV20.metrics.bass_rms>guitarV19.metrics.bass_rms*.9,"v2.0 bass must remain strong and audible");
+assert.ok(danceV20.metrics.lead_rms<guitarV19.metrics.lead_rms,"v2.0 guitar must sit behind the groove");
+assert.ok(danceV20.masterAudio.every(Number.isFinite));
+assert.ok(danceV20.peak>0.1&&danceV20.peak<=0.892);
+assert.equal(danceV20.data,null);
 assert.equal(guitarV19.manifest.version,"1.9");
 assert.equal(guitarV19.metrics.guitar_note_release_seconds,4.8);
 assert.equal(guitarV19.metrics.guitar_reverb_seconds,2.2);
