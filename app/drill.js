@@ -411,7 +411,7 @@ export function renderSexyDrillProject(template,seed=731904,task={}){
 /* Independent melodic-rap renderer. No motifs, chords, MIDI, or arrangement are taken from the rejected Night City v21. */
 export function validateReferenceBeatTemplate(template){
  const r=template?.recipe,a=r?.arrangement,g=r?.genre_rules;
- const scale=[0,2,4,5,7,9,11],required=["intro","verse","pre_hook","drop","verse_2","breakdown","final_drop","outro"];
+ const scale=[1,2,4,6,7,9,11],required=["intro","verse","pre_hook","drop","verse_2","breakdown","final_drop","outro"];
  if(template?.id!=="melodic_rap_reference_v1"||template.status!=="enabled")throw Error("Reference beat: active independent template required");
  if(!r||r.bpm!==104||r.bars!==72||r.meter!=="4/4"||r.key!=="D major"||r.sample_rate!==48000)throw Error("Reference beat: invalid tempo, key, meter, duration or sample rate");
  if(g?.style!=="melodic_rap_cinematic"||g.vocal_space_required!==true||g.section_specific_drum_grooves!==true||g.single_key_required!==true||g.no_metallic_lead!==true||g.no_continuous_ostinato!==true)throw Error("Reference beat: production contract not met");
