@@ -146,3 +146,8 @@ Apply the user's 2026-12-09 v8 listening rejection as a permanent Sexy Drill reg
 
 
 Sexy Drill atmosphere implementation detail: include an independently rendered night-air/shimmer bed with slow swells and section-level entrances, route it as its own bus and exported stem, and assert its rendered RMS in regression tests. A steady chord pad alone does not satisfy the atmosphere requirement.
+
+
+## 20. Instrumental reference DNA — emotional melodic rap and cinematic hip-hop
+
+For the user's requested instrumental-only references (ANDRO, Palagin, Slava Marlow, HammAli & Navai, Cakeboy, GONE.Fludd, Баста, Bugatti Music / Black Star), translate broad production traits into original sound design; never copy exact melodies, MIDI, samples, presets or song arrangements. Keep the analysis focused on motif, harmony, timbre, rhythm, bass, space and arrangement, not lyrics or vocal imitation. The enabled Sexy Drill renderer now includes a soulful ornamental pluck/counter-melody, moving detuned analog synth and restrained cinematic chord stabs, each with dedicated buses/stems and regression assertions. Keep a clear hook, emotionally expressive piano/Rhodes harmony, evolving section contrast and controlled low end. Listening acceptance remains pending until user feedback.
