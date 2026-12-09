@@ -1151,6 +1151,22 @@
             "noise_gain": 0.72,
             "decay": 3.4,
             "level": 0.3
+          },
+          "afro_percussion": {
+            "shaker_duration": 0.105,
+            "shaker_level": 0.34,
+            "shekere_duration": 0.145,
+            "shekere_level": 0.27,
+            "conga_midi": 57,
+            "conga_duration": 0.24,
+            "conga_level": 0.34,
+            "bongo_midi": 69,
+            "bongo_duration": 0.17,
+            "bongo_level": 0.27,
+            "woodblock_midi": 78,
+            "woodblock_duration": 0.105,
+            "woodblock_level": 0.2,
+            "groove": "swung eighth-note shaker; shekere offbeat accents; conga/bongo call-and-response in kick gaps; woodblock phrase fills"
           }
         },
         "genre_rules": {
