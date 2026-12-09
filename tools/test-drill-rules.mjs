@@ -56,7 +56,7 @@ for(const mutate of [
 ]){const bad=structuredClone(sexyTemplate);mutate(bad);assert.throws(()=>mod.validateSexyDrillTemplate(bad))}
 const sexy=mod.renderSexyDrillProject(sexyTemplate,731904,{operation:"test"});
 assert.equal(sexy.genreValidation.valid,true);
-assert.equal(sexy.manifest.project,"SoundForge · Sexy Drill / R&B Drill");
+assert.equal(sexy.manifest.project,"SoundForge · Sexy Drill / Night Afro Drill");
 assert.equal(sexy.manifest.jersey_club_switch,true);
 assert.equal(sexy.manifest.bass.monophonic,true);
 assert.equal(sexy.manifest.bass.warm,true);
