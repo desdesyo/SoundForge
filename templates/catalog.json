@@ -994,9 +994,10 @@
               "lead_guitar_and_arp",
               "warm_synth_pad",
               "vocal_texture",
-              "transitions_fx"
+              "transitions_fx",
+              "night_atmosphere"
             ],
-            "individual_sounds": "mono PCM-24 WAV: kick, snare, hats, Afro shaker, shekere, conga, bongo, woodblock, 808, Rhodes, night guitar, pad, strings, synthesized vocal texture and transitions",
+            "individual_sounds": "mono PCM-24 WAV: kick, snare, hats, Afro shaker, shekere, conga, bongo, woodblock, 808, Rhodes, night guitar, warm pad, night-air atmosphere, strings, synthesized vocal texture and transitions",
             "project_json": true,
             "technical_report": true
           },
@@ -1206,7 +1207,7 @@
         "master_and_stems_required": true,
         "individual_sources_required": true,
         "perceptual_status": "pending_listening",
-        "note": "96-bar full composition, 2:30–3:00, evolving multi-phrase melody, varied 1/16/triplet hi-hat rolls, exposed audible 808 slides, Afro percussion, guitar counter-line, evolving night atmosphere and separated frequency roles are mandatory. Listening review remains required."
+        "note": "96-bar full composition, 2:30–3:00, evolving multi-phrase melody, varied 1/16/triplet hi-hat rolls, exposed audible 808 slides, Afro percussion, guitar counter-line, evolving night-air atmosphere with dedicated stem, and separated frequency roles are mandatory. Listening review remains required."
       }
     }
   ]
