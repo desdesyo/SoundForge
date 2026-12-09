@@ -511,7 +511,53 @@
               ]
             }
           ],
-          "structure": "Half-time Drill backbeat, syncopated kick and 808, eighth-note hats with seeded variation, sparse minor-key pluck and pad, riser transitions."
+          "structure": "Half-time Drill backbeat, syncopated kick and 808, eighth-note hats with seeded variation, sparse minor-key pluck and pad, riser transitions.",
+          "root_notes": [
+            29,
+            29,
+            25,
+            27,
+            24,
+            24,
+            27,
+            25
+          ],
+          "pluck_notes": [
+            68,
+            72,
+            75,
+            72
+          ],
+          "snare_beat": 2,
+          "kick_patterns": [
+            [
+              0,
+              1.5,
+              2.75
+            ],
+            [
+              0,
+              1.25,
+              2.5,
+              3.5
+            ],
+            [
+              0,
+              1.75,
+              2.5
+            ],
+            [
+              0,
+              0.75,
+              2.5,
+              3.25
+            ]
+          ],
+          "hat_probability": [
+            0.82,
+            0.64
+          ],
+          "seeded_micro_variation": true
         },
         "sound_sources": [
           "kick",
@@ -538,7 +584,115 @@
           "project_json": true,
           "technical_report": true
         },
-        "seed_policy": "deterministic"
+        "seed_policy": "deterministic",
+        "dsp": {
+          "kick": {
+            "duration": 0.48,
+            "base_hz": 48,
+            "sweep_hz": 105,
+            "sweep_decay": 24,
+            "decay": 10.5,
+            "level": 0.92,
+            "transient_seconds": 0.012,
+            "transient_gain": 0.13
+          },
+          "snare": {
+            "duration": 0.34,
+            "lowpass": 0.16,
+            "noise_gain": 0.72,
+            "tone_hz": 188,
+            "tone_gain": 0.22,
+            "decay": 17,
+            "attack_seconds": 0.012,
+            "attack_boost": 1.35
+          },
+          "hat": {
+            "closed": {
+              "duration": 0.105,
+              "lowpass": 0.28,
+              "metallic_hz": [
+                7130,
+                9270,
+                11330
+              ],
+              "metallic_gain": 0.11,
+              "noise_gain": 0.52,
+              "decay": 35,
+              "level": 0.42
+            },
+            "open": {
+              "duration": 0.42,
+              "lowpass": 0.28,
+              "metallic_hz": [
+                7130,
+                9270,
+                11330
+              ],
+              "metallic_gain": 0.11,
+              "noise_gain": 0.52,
+              "decay": 9,
+              "level": 0.55
+            }
+          },
+          "clap": {
+            "duration": 0.28,
+            "lowpass": 0.12,
+            "bursts": [
+              0,
+              0.012,
+              0.024,
+              0.038
+            ],
+            "decay": 42,
+            "level": 0.22
+          },
+          "percussion": {
+            "duration": 0.23,
+            "start_hz": 190,
+            "sweep_hz": 90,
+            "decay": 19,
+            "level": 0.48
+          },
+          "bass": {
+            "duration": 1.35,
+            "fill_duration": 0.75,
+            "source_duration": 1.6,
+            "slide_seconds": 0.105,
+            "slide_semitone_ratio": 0.12,
+            "attack_seconds": 0.012,
+            "decay": 1.35,
+            "harmonic2": 0.22,
+            "drive": 1.65,
+            "level": 0.88
+          },
+          "pluck": {
+            "duration": 0.9,
+            "decay": 4.8,
+            "harmonic2": 0.34,
+            "harmonic3": 0.13,
+            "level": 0.19
+          },
+          "pad": {
+            "fade_in": 0.3,
+            "fade_out": 0.55,
+            "detune": 0.002,
+            "harmonic2": 0.24,
+            "level": 0.13
+          },
+          "pad_chord": [
+            53,
+            56,
+            60
+          ],
+          "pad_chord_seconds": 2.8,
+          "riser": {
+            "duration": 1.8,
+            "filter_start": 0.015,
+            "filter_sweep": 0.22,
+            "rise_power": 1.8,
+            "level": 0.3
+          }
+        }
       },
       "acceptance": {
         "must_decode": true,
