@@ -32,16 +32,16 @@
 
 Goal: SoundForge writes an intentional composition with interacting parts, not a loop with extra sounds.
 
-- [ ] Build a chord-aware phrase engine: scale/chord-tone awareness, tension notes, passing tones, controlled resolutions and voice-leading.
-- [ ] Replace the fixed two-position lead motif with multiple authored phrase families and deterministic phrase development across 4/8-bar spans.
-- [ ] Add a true independent counter-melody. It must answer, anticipate, or complete the lead phrase; it must not simply double the lead at another octave.
-- [ ] Add independent harmonic roles: chordal support, melodic lead, counter-line and restrained texture, with explicit register and density limits.
-- [ ] Create section-specific melodic transformations: intro statement, hook identity, verse reduction/variation, second-hook development, bridge contrast and outro resolution.
-- [ ] Add call-and-response timing rules and intentional rests; preserve vocal midrange space.
-- [ ] Add phrase endings, pickups, turnarounds and harmonic transitions that lead into the next section.
-- [ ] Add a composition manifest that records chord progression, phrase IDs/variants, counter-melody events, section transformations and vocal-space decisions.
-- [ ] Add structural tests proving the counter-melody is independent, phrase variants differ musically, notes remain harmonically valid or intentionally tensioned, and sections are not identical copies.
-- [ ] Render a dedicated test composition and inspect/listen to full track plus isolated lead, counter-melody and harmony stems.
+- [x] Build a chord-aware phrase engine: chord-tone awareness, deterministic natural-minor passing tones, controlled pickups and final resolution. (Tension-note vocabulary and full voice-leading refinements remain for a later P0 refinement.)
+- [x] Replace the fixed two-position lead motif with authored intro/hook/verse/hook-B/outro phrase families and deterministic 4-bar variants.
+- [x] Add an independent lower-register counter-melody with its own rhythm/contour, answering lead gaps rather than doubling it.
+- [x] Add separated harmonic roles: chord bed, upper lead, lower counter-line, piano answers and hook-only strings, with register/density limits.
+- [x] Create section-specific intro, hook, reduced verse, developed hook-B and resolved outro transformations. (Bridge contrast is not applicable to the current 32-bar template and remains open.)
+- [x] Add independent call-and-response timing and intentional gaps; verse counter-line is sparse and the manifest records vocal-space policy.
+- [x] Add bar-end pickups/turnarounds into the next chord and a final tonic resolution.
+- [x] Add a composition manifest recording chord progression, lead events/phrase IDs, counter events, section transformations, turnarounds and vocal-space policy.
+- [x] Add structural tests for independent counter register/rhythm, phrase variants, chord-aware note range, passing tones, pickups, turnarounds, final resolution and distinct section roles.
+- [ ] Render and inspect the dedicated test composition; full-track and isolated-stem listening review is still required.
 
 P0 acceptance gate:
 - [ ] At least 3 independently authored melodic roles are audible and musically complementary.
@@ -127,7 +127,7 @@ For every task:
 ## Status ledger
 
 - Current active phase: **P0 — Composition and musical writing system**
-- P0: NOT STARTED / NOT ACCEPTED
+- P0: IN PROGRESS — composition engine, phrase families, independent counter-line, section transformations, pickups/turnarounds, manifest and structural tests implemented; dedicated listening review and remaining refinement/acceptance items are open.
 - P1: BLOCKED
 - P2: BLOCKED
 - P3: BLOCKED
