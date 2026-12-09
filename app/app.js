@@ -96,7 +96,7 @@ function stopDrill(){
  drillPlaying=false;drillOffset=0;$("drillPlay").textContent="▶ Прослушать";state("Остановлено · Melodic Rap");
 }
 async function exportDrill(){
- const b=$("drillExport"),status=$("drillStatus");b.disabled=true;b.textContent="Создаю проект…";status.textContent="Синтезирую Night Drive v1.1: более ранний бас, быстрая атака и мягче низ…";
+ const b=$("drillExport"),status=$("drillStatus");b.disabled=true;b.textContent="Создаю проект…";status.textContent="Синтезирую выбранную версию Night Drive…";
  try{
   releaseAll();await new Promise(resolve=>setTimeout(resolve,60));
   const template=catalog.templates.find(t=>t.id==="melodic_rap_reference_v1"&&t.status==="enabled");if(!template)throw Error("Новый шаблон Melodic Rap не активирован");
