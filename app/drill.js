@@ -10,11 +10,12 @@ function make808(sr,root=29,duration=1.35,p,targetMidi=null){const n=Math.floor(
 function makePluck(sr,midi=68,p){const n=Math.floor(sr*p.duration),a=new Float32Array(n),f=440*Math.pow(2,(midi-69)/12);for(let i=0;i<n;i++){const t=i/sr,e=Math.exp(-t*p.decay);a[i]=(osc(f,t)+p.harmonic2*osc(f*2.01,t)+p.harmonic3*osc(f*3,t))*e*p.level}return a}
 
 function makeSoftElectricGuitar(sr,midi=65,p){const n=Math.floor(sr*p.duration),a=new Float32Array(n),f=440*Math.pow(2,(midi-69)/12),r=rng(midi*97+13);let lp=0;for(let i=0;i<n;i++){const t=i/sr,env=(1-Math.exp(-t*95))*Math.exp(-t*p.decay),vibrato=1+0.0015*Math.sin(2*Math.PI*4.2*t),phase=2*Math.PI*f*vibrato*t;const body=osc(f,t)+p.harmonic2*osc(f*2.01,t+0.0004)+p.harmonic3*osc(f*3.98,t)+0.045*osc(f*6.02,t);const pick=i<sr*0.012?r()*Math.exp(-t*240)*0.12:0;const raw=body*env+pick;lp+=p.lowpass*(raw-lp);a[i]=Math.tanh(lp*p.drive)*p.level}return a}
-function addEcho(dst,src,at,gain=1){add(dst,src,at,gain);add(dst,src,at+0.235,gain*0.28);add(dst,src,at+0.47,gain*0.13);add(dst,src,at+0.705,gain*0.06)}
+function addEcho(dst,src,at,gain=1){add(dst,src,at,gain);add(dst,src,at+0.235,gain*0.16);add(dst,src,at+0.47,gain*0.06)}
 function makePad(sr,midis,duration,p){const n=Math.floor(sr*duration),a=new Float32Array(n);for(let i=0;i<n;i++){const t=i/sr,fade=Math.min(1,t/p.fade_in)*Math.min(1,(duration-t)/p.fade_out),e=Math.max(0,fade);let s=0;for(let k=0;k<midis.length;k++){const f=440*Math.pow(2,(midis[k]-69)/12);s+=osc(f*(1+(k-1)*p.detune),t)+p.harmonic2*osc(f*2.003,t)}a[i]=s/midis.length*e*p.level}return a}
 function makeRiser(sr,p){const n=Math.floor(sr*p.duration),a=new Float32Array(n),r=rng(77);let lp=0;for(let i=0;i<n;i++){const t=i/sr,w=r(),alpha=p.filter_start+p.filter_sweep*t/p.duration;lp+=alpha*(w-lp);a[i]=(w-lp)*Math.pow(t/p.duration,p.rise_power)*p.level}return a}
 function makeCrash(sr,p){const n=Math.floor(sr*p.duration),a=new Float32Array(n),r=rng(88);let lp=0;for(let i=0;i<n;i++){const t=i/sr,w=r(),hp=w-lp;lp+=p.lowpass*(w-lp);const metallic=(osc(p.metallic_hz[0],t)+osc(p.metallic_hz[1],t)+osc(p.metallic_hz[2],t))*p.metallic_gain;a[i]=(hp*p.noise_gain+metallic)*Math.exp(-t*p.decay)*p.level}return a}
 function add(dst,src,at,gain=1){const start=Math.max(0,Math.floor(at*48000));for(let i=0;i<src.length&&start+i<dst.length;i++)dst[start+i]+=src[i]*gain}
+function highpassInPlace(data,sr,cutoff){const rc=1/(2*Math.PI*cutoff),alpha=rc/(rc+1/sr);let x1=0,y1=0;for(let i=0;i<data.length;i++){const x=data[i],y=alpha*(y1+x-x1);data[i]=y;x1=x;y1=y}}
 function encodeWav(data,sr=48000,channels=1,bits=24){const frames=data.length/channels,bytes=frames*channels*bits/8,b=new ArrayBuffer(44+bytes),v=new DataView(b),s=(o,x)=>{for(let i=0;i<x.length;i++)v.setUint8(o+i,x.charCodeAt(i))};s(0,"RIFF");v.setUint32(4,36+bytes,true);s(8,"WAVE");s(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,channels,true);v.setUint32(24,sr,true);v.setUint32(28,sr*channels*bits/8,true);v.setUint16(32,channels*bits/8,true);v.setUint16(34,bits,true);s(36,"data");v.setUint32(40,bytes,true);let o=44;for(let i=0;i<data.length;i++){const x=clamp(data[i],-.999999,.999999);if(bits===16){v.setInt16(o,Math.round(x*32767),true);o+=2}else{let q=Math.round(x*8388607);if(q<0)q+=16777216;v.setUint8(o,q&255);v.setUint8(o+1,q>>>8&255);v.setUint8(o+2,q>>>16&255);o+=3}}return new Uint8Array(b)}
 function concat(parts){const n=parts.reduce((s,p)=>s+p.length,0),out=new Uint8Array(n);let o=0;for(const p of parts){out.set(p,o);o+=p.length}return out}
 function encodeText(s){const out=[];for(const ch of s){const c=ch.codePointAt(0);if(c<128)out.push(c);else if(c<2048)out.push(192|(c>>6),128|(c&63));else if(c<65536)out.push(224|(c>>12),128|((c>>6)&63),128|(c&63));else out.push(240|(c>>18),128|((c>>12)&63),128|((c>>6)&63),128|(c&63))}return Uint8Array.from(out)}
@@ -24,7 +25,7 @@ export function validateDrillTemplate(template){
  const required=["intro","main","breakdown","drop","variation","outro"];
  if(template?.id!=="drill_beat_v1"||template.status!=="enabled")throw Error("Drill: разрешён только активный шаблон drill_beat_v1");
  if(!r||r.bpm<138||r.bpm>145||r.meter!=="4/4"||r.bars!==32||!String(r.key).toLowerCase().includes("minor"))throw Error("Drill: нарушены обязательные параметры темпа, размера, тональности или длины");
- if(!g||g.style!=="uk_new_york_drill"||g.half_time!==true||g.tempo_min!==138||g.tempo_max!==145||g.bass_monophonic!==true||g.bass_glide!==true||g.bass_slides_per_4_bars_min<2||g.hat_grid!=="triplet_swing"||!Array.isArray(g.hat_swing_percent)||g.hat_swing_percent[0]<15||g.hat_swing_percent[1]>25||g.syncopated_kick_required!==true||g.melody_sparse!==true||g.mix_low_end_separation!==true||g.licensed_samples_only!==true||g.vocal_space_required!==true)throw Error("Drill: не выполнены обязательные жанровые правила");
+ if(!g||g.style!=="uk_drill"||g.half_time!==true||g.tempo_min!==138||g.tempo_max!==145||g.bass_monophonic!==true||g.bass_glide!==true||g.bass_slides_per_4_bars_min<2||g.hat_grid!=="triplet_swing"||!Array.isArray(g.hat_swing_percent)||g.hat_swing_percent[0]<15||g.hat_swing_percent[1]>25||g.syncopated_kick_required!==true||g.melody_sparse!==true||g.mix_low_end_separation!==true||g.licensed_samples_only!==true||g.vocal_space_required!==true)throw Error("Drill: не выполнены обязательные жанровые правила");
  if(a?.snare_beat!==2||!Array.isArray(a.kick_patterns)||a.kick_patterns.length<4||!a.kick_patterns.every(pattern=>pattern.some(step=>!Number.isInteger(step)))||!Array.isArray(a.sections)||required.some(name=>!a.sections.some(s=>s.name===name)))throw Error("Drill: отсутствует обязательная half-time ритмика или структура секций");
  if(!b||b.glide_enabled!==true||b.monophonic!==true||b.slide_seconds<0.12)throw Error("Drill: 808 должен быть монофоническим и иметь настоящий glide");
  const minor=[0,2,3,5,7,8,10],roots=a.root_notes||[];
@@ -60,16 +61,18 @@ export function renderDrillProject(template,seed=1462026,task={}){
   if(variation===1||variation===3){add(bass,make808(sr,nextRoot,Math.min(p.bass.fill_duration,beat*.72),p.bass),t(bar,1.75),.76);add(bass,make808(sr,root,Math.min(p.bass.fill_duration,beat*.58),p.bass),t(bar,3.25),.58)}
   else if(variation===2)add(bass,make808(sr,nextRoot,Math.min(p.bass.fill_duration,beat*.68),p.bass),t(bar,2.75),.66);
   const phrase=guitarPattern[variation];for(let j=0;j<phrase.length;j++){const note=guitars[(bar+j)%guitars.length];addEcho(music,note,t(bar,phrase[j]),j===0?.78:.48)}
-  if(bar%2===0)add(music,pad,t(bar,0),.48);
+  if(bar%4===0)add(music,pad,t(bar,0),.28);
   if(bar===4||bar===16||bar===24)add(fx,riser,t(bar,0),.85);
   if(bar===11||bar===27)add(fx,crash,t(bar,3.1),.45);
  }
  // Short reverse-style swells and transition accents, kept separate for editing.
  for(const b of [3,11,15,23,27])add(fx,riser,t(b,2),b===15?1:.62);
+ // Keep the kick transient and melodic bus out of the 808 sub range.
+ highpassInPlace(drums,sr,30);highpassInPlace(music,sr,180);
  // Apply a gentle shared peak ceiling while retaining headroom.
  let peak=0;for(let i=0;i<n;i++){const x=drums[i]+bass[i]+music[i]+fx[i];peak=Math.max(peak,Math.abs(x))}
  const gain=Math.min(1,.88/Math.max(.0001,peak));for(const a of [drums,bass,music,fx])for(let i=0;i<n;i++)a[i]*=gain;
- const left=new Float32Array(n*2);let masterPeak=0;for(let i=0;i<n;i++){const d=drums[i],b=bass[i],m=music[i],f=fx[i],duck=1-.18*Math.min(1,Math.max(0,d)*2),l=Math.tanh((d+b*duck+m*.94+f*.9)*1.12)*.88,rr=Math.tanh((d+b*duck+m*1.06+f*1.1)*1.12)*.88;left[i*2]=l;left[i*2+1]=rr;masterPeak=Math.max(masterPeak,Math.abs(l),Math.abs(rr))}
+ const left=new Float32Array(n*2);let masterPeak=0;for(let i=0;i<n;i++){const d=drums[i],b=bass[i],m=music[i],f=fx[i],duck=1-.18*Math.min(1,Math.abs(d)*2),l=Math.tanh((d+b*duck+m*.94+f*.9)*1.12)*.88,rr=Math.tanh((d+b*duck+m*1.06+f*1.1)*1.12)*.88;left[i*2]=l;left[i*2+1]=rr;masterPeak=Math.max(masterPeak,Math.abs(l),Math.abs(rr))}
  const stems=[{name:"drums",data:drums},{name:"808_bass",data:bass},{name:"dark_melody_pad",data:music},{name:"transitions_fx",data:fx}];
  const sources=[{name:"kick",data:kick},{name:"snare",data:snare},{name:"closed_hat",data:hat},{name:"open_hat",data:openHat},{name:"clap",data:clap},{name:"low_percussion",data:perc},{name:"808_sub",data:make808(sr,29,p.bass.source_duration,p.bass)},{name:"minor_pad_chord",data:padVoices[0]},{name:"transition_riser",data:riser},{name:"crash_hat",data:crash}];
  for(let i=0;i<guitars.length;i++)sources.push({name:"soft_electric_guitar_"+(i+1),data:guitars[i]});
