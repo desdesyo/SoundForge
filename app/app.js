@@ -1,5 +1,5 @@
 import{encodeWav,technicalReport,createLiveSynth,renderFmNote,createLiveGuitarSynth,renderGuitarNote,createLiveFluteSynth,renderFluteNote}from"./engine.js";
-import{renderSexyDrillProject}from"./drill.js?v=sexy-drill-mix-v14";
+import{renderSexyDrillProject}from"./drill.js?v=sexy-drill-mix-v15";
 const $=id=>document.getElementById(id);
 let catalog=null,fmSynth=null,guitarSynth=null,fluteSynth=null,active=new Map(),octave=3,selectedMidi=57,lastBlobUrl=null,drillContext=null,drillSource=null,drillMasterBuffer=null,drillStartedAt=0,drillOffset=0,drillPlaying=false;
 const keys=[{n:0,k:"C",black:false},{n:1,k:"C♯",black:true},{n:2,k:"D",black:false},{n:3,k:"D♯",black:true},{n:4,k:"E",black:false},{n:5,k:"F",black:false},{n:6,k:"F♯",black:true},{n:7,k:"G",black:false},{n:8,k:"G♯",black:true},{n:9,k:"A",black:false},{n:10,k:"A♯",black:true},{n:11,k:"B",black:false},{n:12,k:"C",black:false}];
@@ -103,7 +103,7 @@ async function exportDrill(){
   const result=renderSexyDrillProject(template,task.seed,task);
   if(!drillMasterBuffer){if(!drillContext){const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)throw Error("Браузер не поддерживает Web Audio");drillContext=new Ctx({sampleRate:48000})}drillMasterBuffer=buildDrillBuffer(result)}
   const zipBlob=new Blob([result.data],{type:"application/zip"}),url=URL.createObjectURL(zipBlob),a=document.createElement("a");a.href=url;a.download="SoundForge_Sexy_Drill_142BPM.zip";a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
-  status.textContent="Готово: "+result.manifest.duration_seconds+" сек · 142 BPM · "+result.files.length+" файлов в ZIP (мастер, 9 stems, 16 отдельных звуков, проект, задача и отчёт). 48 кГц / 24-bit. Прослушивание ещё не подтверждено.";
+  status.textContent="Готово: "+result.manifest.duration_seconds+" сек · 142 BPM · "+result.files.length+" файлов в ZIP (мастер, 12 stems, 23 отдельных звука, проект, задача и отчёт). 48 кГц / 24-bit. Прослушивание ещё не подтверждено.";
   $("drillStatus").textContent="Бит готов · можно прослушать или скачать ZIP · "+result.manifest.duration_seconds+" сек.";
   state("Sexy Drill-проект создан локально");
  }catch(e){status.textContent="Ошибка генерации: "+e.message;state("Ошибка экспорта Sexy Drill")}
