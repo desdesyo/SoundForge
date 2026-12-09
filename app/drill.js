@@ -17,11 +17,12 @@ function encodeText(s){const out=[];for(const ch of s){const c=ch.codePointAt(0)
 function zip(files){const enc={encode:encodeText},locals=[],centrals=[];let offset=0;const crcTable=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();const crc=a=>{let c=0xffffffff;for(const x of a)c=crcTable[(c^x)&255]^(c>>>8);return(c^0xffffffff)>>>0};for(const file of files){const name=enc.encode(file.name),data=file.data instanceof Uint8Array?file.data:enc.encode(file.data),sum=crc(data),h=new Uint8Array(30+name.length),v=new DataView(h.buffer);v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint32(14,sum,true);v.setUint32(18,data.length,true);v.setUint32(22,data.length,true);v.setUint16(26,name.length,true);h.set(name,30);locals.push(h,data);const c=new Uint8Array(46+name.length),d=new DataView(c.buffer);d.setUint32(0,0x02014b50,true);d.setUint16(4,20,true);d.setUint16(6,20,true);d.setUint32(16,sum,true);d.setUint32(20,data.length,true);d.setUint32(24,data.length,true);d.setUint16(28,name.length,true);d.setUint32(42,offset,true);c.set(name,46);centrals.push(c);offset+=h.length+data.length}const central=concat(centrals),local=concat(locals),end=new Uint8Array(22),v=new DataView(end.buffer);v.setUint32(0,0x06054b50,true);v.setUint16(8,files.length,true);v.setUint16(10,files.length,true);v.setUint32(12,central.length,true);v.setUint32(16,local.length,true);return concat([local,central,end])}
 export function renderDrillProject(template,seed=1462026,task={}){
  const r=template.recipe,sr=r.sample_rate,bpm=r.bpm,beat=60/bpm,bars=r.bars,duration=bars*4*beat,n=Math.ceil(duration*sr),drums=new Float32Array(n),bass=new Float32Array(n),music=new Float32Array(n),fx=new Float32Array(n),p=r.dsp;
- const kick=makeKick(sr,p.kick),snare=makeSnare(sr,p.snare),hat=makeHat(sr,false,p.hat),openHat=makeHat(sr,true,p.hat),clap=makeClap(sr,p.clap),perc=makePerc(sr,p.percussion),pluck=makePluck(sr,r.arrangement.pluck_notes[0],p.pluck),pad=makePad(sr,p.pad_chord,p.pad_chord_seconds,p.pad),riser=makeRiser(sr,p.riser),crash=makeHat(sr,true,p.hat);
+ const kick=makeKick(sr,p.kick),snare=makeSnare(sr,p.snare),hat=makeHat(sr,false,p.hat),openHat=makeHat(sr,true,p.hat),clap=makeClap(sr,p.clap),perc=makePerc(sr,p.percussion),plucks=r.arrangement.pluck_notes.map(note=>makePluck(sr,note,p.pluck)),pad=makePad(sr,p.pad_chord,p.pad_chord_seconds,p.pad),riser=makeRiser(sr,p.riser),crash=makeHat(sr,true,p.hat);
  const roots=r.arrangement.root_notes,kickPatterns=r.arrangement.kick_patterns,random=rng(seed);
  const t=(bar,beatNo,offset=0)=>(bar*4+beatNo+offset)*beat;
  const full=(bar)=>bar>=4&&bar<12||bar>=16&&bar<28;
  for(let bar=0;bar<bars;bar++){
+  const pluck=plucks[bar%plucks.length];
   const section=r.arrangement.sections.find(s=>bar>=s.bars[0]&&bar<=s.bars[1])?.name||"main";
   if(section==="intro"){if(bar>=r.arrangement.intro_hats_from_bar){for(let h=0;h<8;h++)if(h%2===1)add(drums,hat,t(bar,h*.5),.55)}add(music,pad,t(bar,0),.55);if(bar===2)add(music,pluck,t(bar,2),.65);continue}
   if(section==="breakdown"){add(music,pad,t(bar,0),.85);if(bar%2===0)add(music,pluck,t(bar,1),.7);if(bar===15)add(fx,riser,t(bar,2),.9);continue}
@@ -35,7 +36,7 @@ export function renderDrillProject(template,seed=1462026,task={}){
   if(variation===2){for(let h=6;h<8;h++)add(drums,hat,t(bar,h*.5),.3)}
   if(bar%2===1)add(drums,openHat,t(bar,1.5),.35);
   if(variation===3)add(drums,perc,t(bar,3.5),.48);
-  const root=roots[(bar-4+8)%8];add(bass,make808(sr,root,p.bass.duration,p.bass),t(bar,0),.92);if(variation===1||variation===3)add(bass,make808(sr,roots[(bar-3+8)%8],p.bass.fill_duration,p.bass),t(bar,2.65),.74);
+  const root=roots[(bar-4)%roots.length];add(bass,make808(sr,root,p.bass.duration,p.bass),t(bar,0),.92);if(variation===1||variation===3)add(bass,make808(sr,roots[(bar-3)%roots.length],p.bass.fill_duration,p.bass),t(bar,2.65),.74);
   if(bar%2===0){add(music,pluck,t(bar,0),.9);add(music,pluck,t(bar,2.5),.68)}
   if(bar%4===2)add(music,pad,t(bar,0),.55);
   if(bar===4||bar===16||bar===24)add(fx,riser,t(bar,0),.85);
@@ -48,7 +49,8 @@ export function renderDrillProject(template,seed=1462026,task={}){
  const gain=Math.min(1,.88/Math.max(.0001,peak));for(const a of [drums,bass,music,fx])for(let i=0;i<n;i++)a[i]*=gain;
  const left=new Float32Array(n*2);let masterPeak=0;for(let i=0;i<n;i++){const d=drums[i],b=bass[i],m=music[i],f=fx[i],duck=1-.18*Math.min(1,Math.max(0,d)*2),l=Math.tanh((d+b*duck+m*.94+f*.9)*1.12)*.88,rr=Math.tanh((d+b*duck+m*1.06+f*1.1)*1.12)*.88;left[i*2]=l;left[i*2+1]=rr;masterPeak=Math.max(masterPeak,Math.abs(l),Math.abs(rr))}
  const stems=[{name:"drums",data:drums},{name:"808_bass",data:bass},{name:"dark_melody_pad",data:music},{name:"transitions_fx",data:fx}];
- const sources=[{name:"kick",data:kick},{name:"snare",data:snare},{name:"closed_hat",data:hat},{name:"open_hat",data:openHat},{name:"clap",data:clap},{name:"low_percussion",data:perc},{name:"808_sub",data:make808(sr,29,p.bass.source_duration,p.bass)},{name:"dark_pluck",data:pluck},{name:"minor_pad_chord",data:pad},{name:"transition_riser",data:riser},{name:"crash_hat",data:crash}];
+ const sources=[{name:"kick",data:kick},{name:"snare",data:snare},{name:"closed_hat",data:hat},{name:"open_hat",data:openHat},{name:"clap",data:clap},{name:"low_percussion",data:perc},{name:"808_sub",data:make808(sr,29,p.bass.source_duration,p.bass)},{name:"minor_pad_chord",data:pad},{name:"transition_riser",data:riser},{name:"crash_hat",data:crash}];
+ for(let i=0;i<plucks.length;i++)sources.push({name:"dark_pluck_"+(i+1),data:plucks[i]});
  const files=[{name:"Drill_146_BPM.wav",data:encodeWav(left,sr,2,24)}];
  for(const s of stems)files.push({name:"stems/"+s.name+".wav",data:encodeWav(s.data,sr,1,24)});
  for(const s of sources)files.push({name:"sounds/"+s.name+".wav",data:encodeWav(s.data,sr,1,24)});
