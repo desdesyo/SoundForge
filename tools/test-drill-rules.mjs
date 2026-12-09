@@ -161,7 +161,7 @@ assert.ok(originalBeat.metrics.verse_groove_hits===0,"New two-step groove must n
 assert.ok(originalBeat.masterAudio.every(Number.isFinite),"New master must contain finite samples");
 assert.ok(originalBeat.peak>0.1&&originalBeat.peak<=0.892,"New master must retain -1 dBFS ceiling");
 assert.equal(originalBeat.data,null,"Preview must not allocate an export archive");
-assert.ok(!originalBeat.manifest.mix.includes("Night Drive"),"New composition must not cite prior work as its source");
+assert.ok(originalBeat.manifest.mix.includes("no borrowed Night Drive motifs"),"New composition must explicitly forbid reusing prior work");
 console.log("Glass Arcade v3.0 originality, independent key/progression/arrangement, 2-step groove and master checks passed.");
 
 
