@@ -128,3 +128,32 @@ for(let start=0;start<sexyFrames;start+=4800){
 }
 console.log("Sexy Drill quiet-window ratio:",sexyQuiet/sexyWindows); assert.ok(sexyQuiet/sexyWindows<.02,"Sexy Drill arrangement must not contain unexplained near-silent gaps");
 console.log("Sexy Drill OK: night-city hook, punchy mix buses, stable flow, fixed groove, bass grace notes, relief and master checks passed.");
+
+
+// Independent melodic-rap reference composition: does not use the rejected v21 arrangement.
+const referenceTemplate=catalog.templates.find(x=>x.id==="melodic_rap_reference_v1");
+assert.ok(referenceTemplate,"Independent melodic rap template exists");
+const referenceValidation=mod.validateReferenceBeatTemplate(referenceTemplate);
+assert.equal(referenceValidation.valid,true);
+assert.equal(referenceValidation.key,"D major");
+assert.equal(referenceValidation.tempo,104);
+assert.equal(referenceValidation.bars,72);
+const reference=mod.renderReferenceBeatProject(referenceTemplate,912604,{operation:"preview"});
+assert.equal(reference.manifest.production_profile,"melodic_rap_reference_v1");
+assert.equal(reference.manifest.chord_progression,"Bm7 – Gmaj7 – Dadd9 – Aadd9");
+assert.equal(reference.manifest.drum_grooves.verse.includes("quarter-note hat"),true);
+assert.equal(reference.manifest.drum_grooves.drop.includes("eighth-note hats"),true);
+assert.ok(reference.metrics.verse_groove_hits>0&&reference.metrics.drop_groove_hits>reference.metrics.verse_groove_hits/2,"Verse and drop must use distinct drum grooves");
+assert.ok(reference.metrics.hat_rolls>=8,"Only occasional phrase-end hat rolls are used");
+assert.ok(reference.metrics.lead_notes>10,"Melodic hooks must render");
+assert.ok(reference.metrics.bass_notes>20,"Bass must have varied chord-aware movement");
+assert.ok(reference.peak>0.1&&reference.peak<=0.892,"Reference master must stay below -1 dBFS");
+assert.ok(reference.masterAudio.every(Number.isFinite),"Reference master must not contain NaN/Infinity");
+assert.equal(reference.masterAudio.length%2,0,"Reference master must be stereo");
+const referenceFrames=reference.masterAudio.length/2;
+assert.ok(Math.abs(referenceFrames/48000-(72*4*60/104))<0.01,"Reference beat duration must match 72 bars");
+assert.equal(reference.data,null,"Preview must not allocate a large export archive");
+assert.ok(reference.files.includes("Night_Drive_Melodic_Rap_104BPM.wav"));
+assert.ok(reference.files.includes("stems/melodic_guitar_hook.wav"));
+assert.ok(reference.files.includes("stems/musical_bass.wav"));
+console.log("Melodic Rap reference renderer OK:",JSON.stringify(reference.metrics));
