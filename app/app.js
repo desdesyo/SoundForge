@@ -103,7 +103,7 @@ async function exportDrill(){
   const result=renderSexyDrillProject(template,task.seed,task);
   if(!drillMasterBuffer){if(!drillContext){const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)throw Error("Браузер не поддерживает Web Audio");drillContext=new Ctx({sampleRate:48000})}drillMasterBuffer=buildDrillBuffer(result)}
   const zipBlob=new Blob([result.data],{type:"application/zip"}),url=URL.createObjectURL(zipBlob),a=document.createElement("a");a.href=url;a.download="SoundForge_Sexy_Drill_142BPM.zip";a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
-  status.textContent="Готово: "+result.manifest.duration_seconds+" сек · 142 BPM · "+result.files.length+" файлов в ZIP (мастер, 4 stems, 14 отдельных звуков, проект и отчёт). 48 кГц / 24-bit. Прослушивание ещё не подтверждено.";
+  status.textContent="Готово: "+result.manifest.duration_seconds+" сек · 142 BPM · "+result.files.length+" файлов в ZIP (мастер, 6 stems, 13 отдельных звуков, проект, задача и отчёт). 48 кГц / 24-bit. Прослушивание ещё не подтверждено.";
   $("drillStatus").textContent="Бит готов · можно прослушать или скачать ZIP · "+result.manifest.duration_seconds+" сек.";
   state("Sexy Drill-проект создан локально");
  }catch(e){status.textContent="Ошибка генерации: "+e.message;state("Ошибка экспорта Sexy Drill")}
