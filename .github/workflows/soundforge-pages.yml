@@ -10,7 +10,6 @@ on:
       - '.internal/**'
       - 'knowledge/**'
       - 'protocol/**'
-      - 'protocol/**'
       - 'OPERATOR_POLICY.md'
       - 'README.md'
       - '.github/workflows/soundforge-pages.yml'
