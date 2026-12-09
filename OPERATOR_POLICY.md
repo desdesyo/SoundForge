@@ -138,3 +138,8 @@ Research sources and confidence:
 - ColabLoop Afrobeats percussion and arrangement guide; UpcomingSounds Lagos production overview.
 - Alec Forshag cinematic composition guide for emotional motif, harmonic colour, sound depth and structural arc.
 These are generalized production principles, not borrowed MIDI, melodies, samples, presets or specific commercial arrangements.
+
+
+## 19. Sexy Drill v9 — rejection-driven composition and mix constraints
+
+Apply the user's 2026-12-09 v8 listening rejection as a permanent Sexy Drill regression rule. Do not reuse a single short motif as the dominant full-song arrangement. Require multiple 8-bar phrase contours and rhythm placements, meaningful second-verse/final-hook contrast, and a hook that remains identifiable. Require varied 1/16 and triplet hi-hat rolls, not merely a straight eighth pulse or occasional three-hit fill. Require exposed, non-overlapping monophonic 808 pitch glides with enough duration to hear the transition; count and validate rendered events, not metadata alone. Separate chord bed, lead/guitar and pad by register/filter role to reduce masking; atmosphere must evolve in voicing and transitions rather than remain a static sustained layer. Preserve the controlled kick and warm bass direction. Record all later user listening feedback and keep perceptual status pending until user acceptance.
