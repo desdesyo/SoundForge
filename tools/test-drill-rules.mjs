@@ -139,6 +139,7 @@ assert.equal(referenceValidation.key,"D major");
 assert.equal(referenceValidation.tempo,104);
 assert.equal(referenceValidation.bars,72);
 const reference=mod.renderReferenceBeatProject(referenceTemplate,912604,{operation:"preview"});
+assert.equal(reference.manifest.project,"SoundForge · Night Drive Melodic Rap v1.1");
 assert.equal(reference.manifest.production_profile,"melodic_rap_reference_v1");
 assert.equal(reference.manifest.chord_progression,"Bm7 – Gmaj7 – Dadd9 – Aadd9");
 assert.equal(reference.manifest.drum_grooves.verse.includes("quarter-note hat"),true);
