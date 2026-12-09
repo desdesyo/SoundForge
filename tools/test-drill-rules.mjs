@@ -47,6 +47,9 @@ for(const mutate of [
  t=>{t.recipe.genre_rules.afro_percussion_required=false},
  t=>{t.recipe.genre_rules.night_atmosphere_required=false},
  t=>{t.recipe.genre_rules.flow_variation_required=false},
+ t=>{t.recipe.genre_rules.hat_rolls_per_4_bars_min=0},
+ t=>{t.recipe.genre_rules.melodic_phrase_variants_min=1},
+ t=>{t.recipe.genre_rules.spectral_role_separation_required=false},
  t=>{t.recipe.genre_rules.bass_slides_per_4_bars_min=1},
  t=>{t.recipe.dsp.afro_percussion.shaker_level=0},
  t=>{t.recipe.bars=32},
@@ -61,14 +64,19 @@ assert.equal(sexy.manifest.jersey_club_switch,true);
 assert.equal(sexy.manifest.bass.monophonic,true);
 assert.equal(sexy.manifest.bass.warm,true);
 assert.ok(sexy.manifest.duration_seconds>=150&&sexy.manifest.duration_seconds<=180,"Sexy Drill duration must be 2:30–3:00");
-assert.ok(sexy.manifest.bass.slide_events>=48,"Sexy Drill must contain at least two deliberate bass slides per four bars");
+assert.ok(sexy.manifest.bass.slide_events>=60,"Sexy Drill must contain exposed deliberate bass slides, not just nominal events");
+assert.ok(sexy.manifest.hat_roll_hits>=300,"Sexy Drill must contain varied 1/16 and triplet hi-hat rolls");
+assert.ok(sexy.manifest.melodic_variation_events>=80,"Sexy Drill must vary lead phrases across the arrangement");
+assert.equal(sexy.manifest.frequency_role_separation,true,"harmonic, lead and atmosphere roles must use separated frequency ranges");
 assert.ok(sexy.manifest.afro_percussion.includes("conga")&&sexy.manifest.afro_percussion.includes("shekere"),"Afro percussion stack required");
 assert.ok(sexy.manifest.flow_variation,"section-to-section flow variation required");
 console.log("Sexy Drill mix metrics:",JSON.stringify(sexy.mixMetrics));
 assert.ok(sexy.mixMetrics.bass_to_lead_db<0&&sexy.mixMetrics.bass_to_lead_db>-13,"808 must be audible but must not dominate the lead instrument bus");
 assert.ok(sexy.mixMetrics.pad_rms>0.0005,"sustained synth pad must be audibly present");
 assert.ok(sexy.mixMetrics.afro_percussion_rms>0.0005,"Afro percussion bus must be audibly present");
-assert.ok(sexy.mixMetrics.bass_slide_events>=48,"audible bass slides must be rendered");
+assert.ok(sexy.mixMetrics.bass_slide_events>=60,"audible bass slides must be rendered");
+assert.ok(sexy.mixMetrics.hat_roll_hits>=300,"hat-roll events must be present in rendered drum bus");
+assert.ok(sexy.mixMetrics.melodic_variation_events>=80,"melodic phrase changes must be rendered");
 assert.ok(sexy.mixMetrics.lead_rms>0.0005,"lead instrument bus must be audibly present");
 assert.ok(sexy.mixMetrics.kick_to_music_db<8,"kick must not dominate the melodic music bus");
 assert.ok(sexy.files.includes("stems/warm_synth_pad.wav"),"dedicated sustained pad stem required");
