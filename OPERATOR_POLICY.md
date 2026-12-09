@@ -93,3 +93,26 @@ The current recipe establishes F minor and the Fm–Db–Ab–Eb progression, th
 The vowel-like texture is procedural synthesis, not a real vocal recording or a licensed sample. Never describe it as a human vocal sample. Any future imported vocal chop must have documented provenance and usage rights.
 
 The public player preview and export must use the same dedicated template and deterministic seed. ZIP must contain the stereo master, six stems, individual sound assets, project/task/report JSON. CI must run the dedicated Sexy Drill regression tests. Technical success does not imply subjective acceptance: keep listening_status pending_listening until the user hears and evaluates the beat.
+
+
+## 17. Mandatory user-feedback learning loop and full-arrangement contract
+
+Every track-generation iteration is a training/learning iteration for the SoundForge composition system. "Training" here means persistent rule, recipe, test and production-knowledge updates; do not imply that model weights were trained.
+
+Required loop:
+1. Preserve the user's exact listening feedback as a dated learning record in knowledge/KNOWLEDGE_BASE.md.
+2. Diagnose the actual arrangement, synthesis, orchestration, gain staging and masking cause before changing levels.
+3. Convert each actionable correction into a reusable genre-scoped rule, a catalog/validator invariant where possible, and an automated regression test.
+4. Apply the rule to the renderer and update its technical report/metrics.
+5. Render and run CI. Do not call the correction complete until test and deployment evidence exists.
+6. Ask for the next listening review. If the user rejects a result, retain the rejection as a regression constraint and iterate without discarding earlier accepted corrections.
+7. Never claim neural/model-weight training; describe this accurately as persistent production knowledge and generator improvement.
+
+Full arrangement requirements for Sexy Drill / R&B Drill:
+- Do not let a single marimba-like/percussive keyboard timbre carry the whole harmonic identity. Rhodes is one role, not the whole arrangement.
+- Include an independent sustained warm synth pad under the chord progression, with its own audible bus and exported stem.
+- Include an audible contrasting lead/counter-line or guitar response with deliberate phrase placement.
+- Require at least four functional musical roles across the arrangement: harmonic chord bed, sustained pad, lead/counter-line, and bass. Strings, vocal textures and ear-candy are optional supporting roles, not substitutes for core musical parts.
+- Kick must support the groove rather than dominate the mix; evaluate kick-to-music and bass-to-lead metrics together with individual pad/lead bus RMS.
+- A layer counts as present only if its bus has meaningful non-silent energy and is represented in the exported stems.
+- Preserve all prior user corrections across seeds and future tracks; never reset the production method when generating a new composition.
