@@ -116,3 +116,25 @@ Full arrangement requirements for Sexy Drill / R&B Drill:
 - Kick must support the groove rather than dominate the mix; evaluate kick-to-music and bass-to-lead metrics together with individual pad/lead bus RMS.
 - A layer counts as present only if its bus has meaningful non-silent energy and is represented in the exported stems.
 - Preserve all prior user corrections across seeds and future tracks; never reset the production method when generating a new composition.
+
+
+## 18. Sexy Drill iteration 1.11 — Night Afro hybrid, audible 808 slides and full-song development
+
+Apply the 2026-12-09 user listening feedback and research doctrine in knowledge/KNOWLEDGE_BASE.md. Preserve prior approved direction (kick controlled, bass warmer, sustained pad present, more audible melodic instruments); do not roll back to the kick-heavy first version.
+
+Mandatory recipe and renderer contract:
+- 90–108 bars, with calculated track duration 150–180 seconds. Default 96 bars at 142 BPM (~2:42).
+- 808 must create audible melodic slides at least twice per four-bar phrase. Use sustained root notes, deliberate gaps, and short, controlled pitch glides to chord tones (fifth/octave); report actual slide-event count. Keep mono low end and avoid excessive bass dominance.
+- Dedicated Afro-percussion layer: shaker, shekere, conga, bongo, woodblock. Use interlocking swung patterns, accents and call/response in kick gaps. Afro percussion must have its own bus, stem, source exports, recipe parameters, audibility metric and CI assertion. Keep the underlying Sexy Drill tempo/pocket.
+- Guitar must be a recurring foreground role with a recognisable picked-string timbre, chord strums and counter-line; a low-level occasional accent does not satisfy the contract.
+- Night atmosphere must be intentional: extended minor/add9 harmony, sustained dark pad, warm strings, depth and restrained delay/reverb. The hook must be emotionally memorable rather than a random note sequence.
+- Flow must evolve over the full arrangement: intro, verse, pre-hook, hook, contrasting second verse, breakdown, short Jersey/Afro switch, changed final hook, outro. Vary phrase rhythm, register, percussion density and entrances while preserving the main motif identity.
+- Maintain instrument-forward mix and prior kick restraint. Do not solve missing instruments by indiscriminately raising all buses or clipping.
+- Validate computed duration, slide event count, Afro-percussion presence/energy/stem, guitar source/stem, pad/lead audibility, stereo headroom and absence of unexplained silent gaps.
+- Preserve all previous listening corrections across seeds and future tracks. Do not claim perceptual success before user listening feedback.
+
+Research sources and confidence:
+- Tracklib drill 808 and arrangement guide; Songen 808 glide guide; Avid 808 glide guide.
+- ColabLoop Afrobeats percussion and arrangement guide; UpcomingSounds Lagos production overview.
+- Alec Forshag cinematic composition guide for emotional motif, harmonic colour, sound depth and structural arc.
+These are generalized production principles, not borrowed MIDI, melodies, samples, presets or specific commercial arrangements.
