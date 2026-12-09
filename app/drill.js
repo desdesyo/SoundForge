@@ -555,12 +555,15 @@ export function renderReferenceBeatProject(template,seed=912604,task={}){
  }
  // Soft filtering and gentle stereo depth; no metallic bell partials or bright resonant lead.
  highpassInPlace(drums,sr,28);highpassInPlace(bass,sr,28);highpassInPlace(harmony,sr,95);lowpassInPlace(harmony,sr,4200);
- highpassInPlace(lead,sr,180);lowpassInPlace(lead,sr,instrumentVariant==="modern_electric_guitar"?7600:5200);highpassInPlace(atmosphere,sr,180);lowpassInPlace(atmosphere,sr,2600);
- const stereo=new Float32Array(n*2),delayL=Math.floor(sr*.087),delayR=Math.floor(sr*.123);let peak=0;
+ highpassInPlace(lead,sr,180);lowpassInPlace(lead,sr,instrumentVariant==="expressive_electric_guitar"?8800:instrumentVariant==="modern_electric_guitar"?7600:5200);highpassInPlace(atmosphere,sr,180);lowpassInPlace(atmosphere,sr,2600);
+ const stereo=new Float32Array(n*2),delayL=Math.floor(sr*(instrumentVariant==="expressive_electric_guitar"?.285:.087)),delayR=Math.floor(sr*(instrumentVariant==="expressive_electric_guitar"?.415:.123)),verbSize=Math.floor(sr*.61),verbL=new Float32Array(verbSize),verbR=new Float32Array(verbSize),verbD=[.031,.037,.043,.053].map(x=>Math.floor(sr*x)),preDelay=Math.floor(sr*.026),readVerb=(buf,delay,i)=>i>=delay?buf[(i-delay)%verbSize]:0;let peak=0;
  for(let i=0;i<n;i++){
   const h=harmony[i],m=lead[i],air=atmosphere[i],d=drums[i],b=bass[i];
-  const l=d*.78+b*.68+h*.88+m*.92+air*.68+(i>delayL?lead[i-delayL]*.11:0)+(i>delayR?atmosphere[i-delayR]*.18:0);
-  const rr=d*.78+b*.68+h*.88+m*.92+air*.68+(i>delayR?lead[i-delayR]*.11:0)+(i>delayL?atmosphere[i-delayL]*.18:0);
+  let wetL=0,wetR=0;
+  if(instrumentVariant==="expressive_electric_guitar"){const ix=i%verbSize;wetL=(i>preDelay?lead[i-preDelay]*.24:0)+readVerb(verbL,verbD[0],i)*.34+readVerb(verbL,verbD[1],i)*.23+readVerb(verbR,verbD[2],i)*.17;wetR=(i>preDelay?lead[i-preDelay]*.24:0)+readVerb(verbR,verbD[0],i)*.34+readVerb(verbR,verbD[1],i)*.23+readVerb(verbL,verbD[3],i)*.17;verbL[ix]=wetL;verbR[ix]=wetR}
+  const guitarSpace=instrumentVariant==="expressive_electric_guitar"?.42:0;
+  const l=d*.78+b*.68+h*.88+m*.92+wetL*guitarSpace+air*.68+(i>delayL?lead[i-delayL]*(instrumentVariant==="expressive_electric_guitar"?.22:.11):0)+(i>delayR?atmosphere[i-delayR]*.18:0);
+  const rr=d*.78+b*.68+h*.88+m*.92+wetR*guitarSpace+air*.68+(i>delayR?lead[i-delayR]*(instrumentVariant==="expressive_electric_guitar"?.22:.11):0)+(i>delayL?atmosphere[i-delayL]*.18:0);
   stereo[i*2]=l;stereo[i*2+1]=rr;peak=Math.max(peak,Math.abs(l),Math.abs(rr));
  }
  const gain=Math.min(1,.891/Math.max(.000001,peak));
