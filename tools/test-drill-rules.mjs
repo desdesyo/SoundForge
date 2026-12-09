@@ -166,7 +166,23 @@ assert.equal(analogPreview.manifest.bass_timing.drop_entry_beats,reference.manif
 assert.ok(analogPreview.masterAudio.every(Number.isFinite),"v1.2 master must contain only finite samples");
 assert.ok(analogPreview.peak>0.1&&analogPreview.peak<=0.892,"v1.2 master must retain -1 dBFS ceiling");
 assert.equal(analogPreview.data,null,"v1.2 preview must not allocate an export archive");
-console.log("Night Drive v1.2 warm analog pluck variant checks passed; v1.1 remains unchanged.");
+const guitarPreview=mod.renderReferenceBeatProject(referenceTemplate,912604,{operation:"preview",instrument_variant:"modern_electric_guitar"});
+assert.equal(guitarPreview.manifest.project,"SoundForge · Night Drive Melodic Rap v1.3 · Modern Electric Guitar");
+assert.equal(guitarPreview.manifest.version,"1.3");
+assert.ok(guitarPreview.manifest.lead_instrument.includes("picked string harmonics"));
+assert.ok(guitarPreview.manifest.background_instrument.includes("Soft piano"));
+assert.equal(guitarPreview.manifest.chord_progression,reference.manifest.chord_progression,"v1.3 must preserve the approved harmony");
+assert.equal(guitarPreview.manifest.bass_timing.drop_entry_beats,reference.manifest.bass_timing.drop_entry_beats,"v1.3 must preserve v1.1 bass timing");
+assert.ok(guitarPreview.files.includes("stems/modern_electric_guitar_hook.wav"),"v1.3 must export its distinct guitar lead stem");
+assert.ok(guitarPreview.files.includes("stems/background_piano_harmony.wav"),"v1.3 must retain the background piano stem");
+assert.ok(guitarPreview.files.includes("sounds/modern_electric_guitar.wav"),"v1.3 must export its individual electric guitar source");
+assert.ok(guitarPreview.masterAudio.every(Number.isFinite),"v1.3 master must contain only finite samples");
+assert.ok(guitarPreview.peak>0.1&&guitarPreview.peak<=0.892,"v1.3 master must retain -1 dBFS ceiling");
+let guitarDifference=0;for(let i=0;i<reference.masterAudio.length;i++){const delta=guitarPreview.masterAudio[i]-reference.masterAudio[i];guitarDifference+=delta*delta}
+guitarDifference=Math.sqrt(guitarDifference/reference.masterAudio.length);
+assert.ok(guitarDifference>0.0005,"v1.3 must be audibly/structurally different from v1.1, not just renamed");
+assert.equal(guitarPreview.data,null,"v1.3 preview must not allocate an export archive");
+console.log("Night Drive v1.3 modern electric guitar + background piano checks passed; v1.1 remains unchanged.");
 
 assert.ok(reference.files.includes("Night_Drive_Melodic_Rap_104BPM.wav"));
 assert.ok(reference.files.includes("stems/melodic_guitar_hook.wav"));
