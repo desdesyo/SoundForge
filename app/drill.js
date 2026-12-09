@@ -445,8 +445,8 @@ export function renderReferenceBeatProject(template,seed=912604,task={}){
    const vib=colour==="guitar"?1+.00065*Math.sin(2*Math.PI*4.1*sec):1;
    const pitch=colour==="analog_pluck"?1+.0018*Math.exp(-sec*34):1;
    phase+=2*Math.PI*f*vib*pitch/sr;
-   const second=colour==="analog_pluck"?.065:.105;
-   const third=colour==="analog_pluck"?.012:.025;
+   const second=colour==="analog_pluck" ? .065 : .105;
+   const third=colour==="analog_pluck" ? .012 : .025;
    let raw=Math.sin(phase)+second*Math.sin(phase*2.002+.04)+third*Math.sin(phase*3.01+.09);
    if(colour==="guitar"){
     raw+=.018*Math.sin(phase*4.01);
