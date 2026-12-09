@@ -875,7 +875,7 @@
               ]
             }
           ],
-          "structure": "Night Sexy Drill / R&B Drill at 142 BPM, F minor. Full 96-bar, 2:42 structure: 8-bar atmospheric intro, 16-bar verse, 8-bar pre-hook build, 16-bar hook, 16-bar second verse with changed melodic flow, 8-bar breakdown, 4-bar Jersey/Afro switch, 12-bar final hook and 8-bar outro. Fm9–Dbmaj7(add9)–Abmaj7–Ebadd9 harmony, picked electric-guitar strums and counter-lines, audible mono 808 slides, interlocking shaker/she kere/conga/bongo/woodblock Afro percussion, dark synth-pad and emotional motif variations.",
+          "structure": "Night Sexy Drill / R&B Drill at 142 BPM, F minor. Full 96-bar, 2:42 structure with evolving 8-bar lead phrasing, alternating melodic contours and rhythms, audible 1/16/triplet hi-hat rolls, exposed monophonic 808 pitch glides, Afro percussion, evolving alternate pad voicings, frequency-separated harmonic/lead/atmosphere roles, and section-specific energy changes.",
           "root_notes": [
             29,
             25,
@@ -1192,7 +1192,10 @@
           "flow_variation_required": true,
           "bass_slides_per_4_bars_min": 2,
           "duration_min_seconds": 150,
-          "duration_max_seconds": 180
+          "duration_max_seconds": 180,
+          "hat_rolls_per_4_bars_min": 8,
+          "melodic_phrase_variants_min": 3,
+          "spectral_role_separation_required": true
         },
         "duration_min_seconds": 150,
         "duration_max_seconds": 180
@@ -1203,7 +1206,7 @@
         "master_and_stems_required": true,
         "individual_sources_required": true,
         "perceptual_status": "pending_listening",
-        "note": "96-bar full composition, 2:30–3:00, audible 808 slides, Afro percussion, guitar counter-line, night atmosphere and section-to-section flow variation are mandatory. Listening review remains required."
+        "note": "96-bar full composition, 2:30–3:00, evolving multi-phrase melody, varied 1/16/triplet hi-hat rolls, exposed audible 808 slides, Afro percussion, guitar counter-line, evolving night atmosphere and separated frequency roles are mandatory. Listening review remains required."
       }
     }
   ]
