@@ -230,7 +230,7 @@ export function renderSexyDrillProject(template,seed=731904,task={}){
   if(sparse){for(let h=0;h<8;h++)add(drums,hat,t(bar,h*.5),.072);if(bar===30)addKick(bar,0,.16);if(bar===31)add(drums,snare,t(bar,2),.18);add(bass,make808(sr,roots[v],.72,p.bass),start,.32);continue}
   const pattern=jersey?[0,1.5,2.5,3.25]:r.arrangement.kick_patterns[v];
   if(!breakdown){
-   for(const k of pattern)addKick(bar,k,jersey?.48:hook?.57:.46);
+   for(const k of pattern)addKick(bar,k,jersey?.36:hook?.42:.34);
    if(hook&&v===3)addKick(bar,3.5,.2);
    add(drums,snare,t(bar,2),jersey?.34:.39);
    if(v===1||v===3)add(drums,clap,t(bar,2),hook?.22:.15);
