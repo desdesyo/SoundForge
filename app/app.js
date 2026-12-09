@@ -1,7 +1,7 @@
 import{encodeWav,technicalReport,createLiveSynth,renderFmNote,createLiveGuitarSynth,renderGuitarNote,createLiveFluteSynth,renderFluteNote}from"./engine.js";
 import{renderReferenceBeatProject}from"./drill.js?v=melodic-rap-v1-1";
 const $=id=>document.getElementById(id);
-let catalog=null,fmSynth=null,guitarSynth=null,fluteSynth=null,active=new Map(),octave=3,selectedMidi=57,lastBlobUrl=null,drillContext=null,drillSource=null,drillMasterBuffer=null,drillStartedAt=0,drillOffset=0,drillPlaying=false;
+let catalog=null,fmSynth=null,guitarSynth=null,fluteSynth=null,active=new Map(),octave=3,selectedMidi=57,lastBlobUrl=null,drillContext=null,drillSource=null,drillMasterBuffer=null,drillStartedAt=0,drillOffset=0,drillPlaying=false,drillBufferVariant=null;
 const keys=[{n:0,k:"C",black:false},{n:1,k:"C♯",black:true},{n:2,k:"D",black:false},{n:3,k:"D♯",black:true},{n:4,k:"E",black:false},{n:5,k:"F",black:false},{n:6,k:"F♯",black:true},{n:7,k:"G",black:false},{n:8,k:"G♯",black:true},{n:9,k:"A",black:false},{n:10,k:"A♯",black:true},{n:11,k:"B",black:false},{n:12,k:"C",black:false}];
 const state=s=>{$("engineState").textContent=s};
 function midiName(m){return keys[m%12].k.replace("♯","#")+(Math.floor(m/12)-1)}
@@ -32,7 +32,7 @@ async function boot(){
   $("toneDescription").textContent=selectedPreset().description;
   $("octave").addEventListener("change",()=>{octave=Number($("octave").value);releaseAll();renderKeys()});
   $("volume").addEventListener("input",()=>{const v=Number($("volume").value);fmSynth.setVolume(v/100);guitarSynth.setVolume(v/100);document.querySelector(".vol-value").textContent=v+"%"});
-  $("stop").addEventListener("click",releaseAll);$("export").addEventListener("click",exportNote);$("drillExport").addEventListener("click",exportDrill);$("drillPlay").addEventListener("click",playDrill);$("drillStop").addEventListener("click",stopDrill);
+  $("stop").addEventListener("click",releaseAll);$("export").addEventListener("click",exportNote);$("drillExport").addEventListener("click",exportDrill);$("drillPlay").addEventListener("click",playDrill);$("drillStop").addEventListener("click",stopDrill);$("beatVariant").addEventListener("change",()=>{stopDrill();drillMasterBuffer=null;drillBufferVariant=null;$("drillStatus").textContent=$("beatVariant").value==="v1.2"?"Выбрана v1.2 · Warm Analog Pluck":"Выбрана исходная v1.1 · Soft Electric Guitar"});
   $("playDemo").addEventListener("click",()=>{const midi=selectedMidi,p=selectedPreset(),voice=synthFor(p);voice.noteOn(midi,p);setTimeout(()=>voice.noteOff(midi),1400)});
   state("Готов · звук создаётся на устройстве");
  }catch(e){state("Ошибка запуска: "+e.message);$("toneDescription").textContent="Не удалось загрузить звуковой движок."}
@@ -63,15 +63,16 @@ function buildDrillBuffer(result){
  return buffer;
 }
 async function ensureDrillAudio(){
- if(drillMasterBuffer)return;
+ const variant=$("beatVariant").value;
+ if(drillMasterBuffer&&drillBufferVariant===variant)return;
  const play=$("drillPlay");play.disabled=true;play.textContent="Готовлю…";
  $("drillStatus").textContent="Синтезирую бит для прослушивания…";
  await new Promise(resolve=>setTimeout(resolve,30));
  const template=catalog.templates.find(t=>t.id==="melodic_rap_reference_v1"&&t.status==="enabled");if(!template)throw Error("Шаблон Melodic Rap не активирован");
- const task={schema_version:"1.0",task_id:"sf-melodic-rap-preview-v1-1-"+Date.now().toString(36),operation:"preview",template_id:"melodic_rap_reference_v1",seed:912604,output:{sample_rate:48000,channels:2,subtype:"PCM_24"}};
+ const task={schema_version:"1.0",task_id:"sf-melodic-rap-preview-"+variant+"-"+Date.now().toString(36),operation:"preview",template_id:"melodic_rap_reference_v1",instrument_variant:variant==="v1.2"?"warm_analog_pluck":"original",seed:912604,output:{sample_rate:48000,channels:2,subtype:"PCM_24"}};
  const result=renderReferenceBeatProject(template,task.seed,task);
- drillMasterBuffer=buildDrillBuffer(result);
- $("drillStatus").textContent="Готов к прослушиванию · Melodic Rap · "+result.manifest.duration_seconds+" сек · "+result.manifest.bars+" тактов · "+result.manifest.bpm+" BPM · "+result.manifest.key+".";
+ drillMasterBuffer=buildDrillBuffer(result);drillBufferVariant=variant;
+ $("drillStatus").textContent="Готово к прослушиванию · "+result.manifest.project+" · ведущий инструмент: "+result.manifest.lead_instrument+" · "+result.manifest.duration_seconds+" сек.";
 }
 async function playDrill(){
  const b=$("drillPlay");
@@ -99,12 +100,12 @@ async function exportDrill(){
  try{
   releaseAll();await new Promise(resolve=>setTimeout(resolve,60));
   const template=catalog.templates.find(t=>t.id==="melodic_rap_reference_v1"&&t.status==="enabled");if(!template)throw Error("Новый шаблон Melodic Rap не активирован");
-  const task={schema_version:"1.0",task_id:"sf-melodic-rap-104-v1-1-"+Date.now().toString(36),operation:"render_group",template_id:"melodic_rap_reference_v1",description:"Night Drive Melodic Rap v1.1: preserve v1 composition; bass enters closer to the first beat, faster transient and reduced low-end pressure. Apply user-specific synthesis rules: coherent key, role-separated envelopes/registers, controlled harmonics, vocal space, no harsh metallic layers.",seed:912604,environment:"none",playback:"sequence",output:{sample_rate:48000,channels:2,subtype:"PCM_24"}};
+  const variant=$("beatVariant").value;const task={schema_version:"1.0",task_id:"sf-melodic-rap-104-"+variant+"-"+Date.now().toString(36),operation:"render_group",template_id:"melodic_rap_reference_v1",instrument_variant:variant==="v1.2"?"warm_analog_pluck":"original",description:variant==="v1.2"?"Night Drive Melodic Rap v1.2: preserve v1.1 composition, replace foreground lead timbre with warm rounded analog pluck; maintain coherent D major harmony, vocal space, restrained harmonics and unchanged bass/drums.":"Night Drive Melodic Rap v1.1 original approved version.",seed:912604,environment:"none",playback:"sequence",output:{sample_rate:48000,channels:2,subtype:"PCM_24"}};
   const result=renderReferenceBeatProject(template,task.seed,task);
-  if(!drillMasterBuffer){if(!drillContext){const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)throw Error("Браузер не поддерживает Web Audio");drillContext=new Ctx({sampleRate:48000})}drillMasterBuffer=buildDrillBuffer(result)}
-  const zipBlob=new Blob([result.data],{type:"application/zip"}),url=URL.createObjectURL(zipBlob),a=document.createElement("a");a.href=url;a.download="SoundForge_Night_Drive_Melodic_Rap_104BPM.zip";a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
-  status.textContent="Готово: "+result.manifest.duration_seconds+" сек · 104 BPM · D major · "+result.files.length+" файлов в ZIP (мастер, stems, исходные звуки, проект и отчёт). 48 кГц / 24-bit. Субъективное принятие — после прослушивания.";
-  $("drillStatus").textContent="Новый бит готов · "+result.manifest.duration_seconds+" сек · можно слушать или скачать проект.";
+  if(!drillContext){const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)throw Error("Браузер не поддерживает Web Audio");drillContext=new Ctx({sampleRate:48000})}if(!drillMasterBuffer||drillBufferVariant!==variant){drillMasterBuffer=buildDrillBuffer(result);drillBufferVariant=variant}
+  const zipBlob=new Blob([result.data],{type:"application/zip"}),url=URL.createObjectURL(zipBlob),a=document.createElement("a");a.href=url;a.download=variant==="v1.2"?"SoundForge_Night_Drive_Melodic_Rap_v1_2_Warm_Analog_Pluck.zip":"SoundForge_Night_Drive_Melodic_Rap_v1_1_Original.zip";a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  status.textContent="Готово: "+result.manifest.project+" · "+result.manifest.lead_instrument+" · "+result.manifest.duration_seconds+" сек · "+result.files.length+" файлов в ZIP (мастер, stems, исходные звуки, проект и отчёт). 48 кГц / 24-bit. Оценка звучания — после прослушивания.";
+  $("drillStatus").textContent="Готова "+result.manifest.version+" · "+result.manifest.lead_instrument+" · можно прослушать или скачать.";
   state("Melodic Rap-проект создан локально");
  }catch(e){status.textContent="Ошибка генерации: "+e.message;state("Ошибка экспорта Melodic Rap")}
  finally{b.disabled=false;b.textContent="Скачать бит + все звуки ↓"}
