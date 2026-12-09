@@ -13,6 +13,11 @@ assert.equal(result.style,"uk_drill");
 assert.equal(template.recipe.genre_rules.canon_version,"uk_drill_production_v1");
 assert.equal(template.recipe.genre_rules.glass_bell_default_forbidden,true);
 assert.equal(template.recipe.arrangement.hat_patterns_beats.length,4);
+assert.equal(catalog.genre_knowledge_base.policy,"mandatory_before_every_genre_beat_generation");
+assert.ok(catalog.genre_knowledge_base.profiles.uk_drill);
+assert.ok(catalog.genre_knowledge_base.profiles.brooklyn_ny_drill);
+assert.ok(catalog.genre_knowledge_base.profiles.chicago_drill);
+assert.ok(catalog.genre_knowledge_base.sources.length>=5);
 for(const mutate of [t=>{t.recipe.bpm=120},t=>{t.recipe.genre_rules.bass_glide=false},t=>{t.recipe.dsp.bass.monophonic=false},t=>{t.recipe.arrangement.snare_beat=1},t=>{t.recipe.arrangement.sections=t.recipe.arrangement.sections.filter(s=>s.name!=="hook")},
  t=>{t.recipe.genre_rules.hat_pattern_family="straight_eighths"},
  t=>{t.recipe.genre_rules.glass_bell_default_forbidden=false},
@@ -28,6 +33,10 @@ assert.equal(rendered.manifest.hat_programming.changed_every_bars,2);
 assert.equal(rendered.manifest.mix_requirements.mono_sub,true);
 assert.ok(rendered.files.includes("sounds/dark_minor_pluck.wav"),"UK Drill lead must use a dark minor palette, not a default glass bell");
 assert.ok(rendered.manifest.hat_programming.phrase_rolls,"phrase-end triplet rolls are mandatory");
+const preview=mod.renderDrillProject(template,12345,{operation:"preview"});
+assert.equal(preview.data,null,"mobile preview must not allocate a ZIP archive");
+assert.ok(preview.masterAudio.every(Number.isFinite),"preview audio must be finite");
+assert.equal(preview.manifest.production_profile,"uk_drill_production_v1");
 assert.ok(rendered.peak>0.1 && rendered.peak<=0.892,"master must retain headroom below -1 dBFS");
 assert.ok(rendered.masterAudio.every(Number.isFinite),"master must not contain NaN/Infinity");
 assert.equal(rendered.masterAudio.length%2,0,"master must be stereo interleaved");
