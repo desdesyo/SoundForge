@@ -1,5 +1,6 @@
 import{encodeWav,technicalReport,createLiveSynth,renderFmNote,createLiveGuitarSynth,renderGuitarNote,createLiveFluteSynth,renderFluteNote}from"./engine.js";
 import{renderReferenceBeatProject,renderDrillProject}from"./drill.js?v=uk-drill-canon-p0-voicelead-r1";
+import{DEFAULT_PATTERN,renderStepProject,encodeStepWav,TRACKS}from"./sequencer.js?v=multitrack-sequencer-1-20261210";
 const $=id=>document.getElementById(id);
 let catalog=null,fmSynth=null,guitarSynth=null,fluteSynth=null,active=new Map(),octave=3,selectedMidi=57,lastBlobUrl=null,drillContext=null,drillSource=null,drillMasterBuffer=null,drillStartedAt=0,drillOffset=0,drillPlaying=false,drillBufferVariant=null;
 const keys=[{n:0,k:"C",black:false},{n:1,k:"C♯",black:true},{n:2,k:"D",black:false},{n:3,k:"D♯",black:true},{n:4,k:"E",black:false},{n:5,k:"F",black:false},{n:6,k:"F♯",black:true},{n:7,k:"G",black:false},{n:8,k:"G♯",black:true},{n:9,k:"A",black:false},{n:10,k:"A♯",black:true},{n:11,k:"B",black:false},{n:12,k:"C",black:false}];
@@ -110,3 +111,31 @@ async function exportDrill(){
  }catch(e){status.textContent="Ошибка генерации: "+e.message;state("Ошибка экспорта Melodic Rap")}
  finally{b.disabled=false;b.textContent="Скачать бит + все звуки ↓"}
 }
+
+
+// Multitrack step sequencer — independent patterns, mute, preview and stereo WAV export.
+const seqPattern=Object.fromEntries(Object.entries(DEFAULT_PATTERN).map(([k,v])=>[k,[...v]]));
+let seqRender=null,seqContext=null,seqSource=null;
+function initSequencer(){
+ const grid=$("seqGrid");if(!grid)return;
+ function draw(){
+  grid.replaceChildren();
+  for(const track of TRACKS){
+   const row=document.createElement("div");row.className="seq-row";
+   const name=document.createElement("div");name.className="seq-name";name.textContent=track.name;
+   const mute=document.createElement("button");mute.className="seq-mute";mute.textContent="M";mute.type="button";mute.setAttribute("aria-label","Отключить "+track.name);mute.dataset.track=track.id;
+   const cells=document.createElement("div");cells.className="seq-cells";
+   for(let i=0;i<16;i++){const b=document.createElement("button");b.type="button";b.className="seq-step"+(seqPattern[track.id].includes(i)?" on":"")+(i%4===0?" beat":"");b.dataset.track=track.id;b.dataset.step=i;b.setAttribute("aria-label",track.name+", шаг "+(i+1));b.addEventListener("click",()=>{const list=seqPattern[track.id],at=list.indexOf(i);if(at>=0)list.splice(at,1);else list.push(i);list.sort((a,b)=>a-b);b.classList.toggle("on",at<0);seqRender=null});cells.append(b)}
+   mute.addEventListener("click",()=>{mute.classList.toggle("muted");mute.setAttribute("aria-pressed",String(mute.classList.contains("muted")));seqRender=null});
+   row.append(name,mute,cells);grid.append(row);
+  }
+ }
+ function render(){const mutes={};grid.querySelectorAll(".seq-mute").forEach(b=>mutes[b.dataset.track]=b.classList.contains("muted"));seqRender=renderStepProject(seqPattern,{bpm:Number($("seqBpm").value),bars:Number($("seqBars").value),mutes});return seqRender}
+ function stop(){if(seqSource){seqSource.onended=null;try{seqSource.stop()}catch{}seqSource=null}if($("seqPlay"))$("seqPlay").textContent="▶ Слушать паттерн"}
+ $("seqPlay").addEventListener("click",async()=>{try{stop();const r=render();if(!seqContext){const C=window.AudioContext||window.webkitAudioContext;seqContext=new C({sampleRate:r.sampleRate})}await seqContext.resume();const b=seqContext.createBuffer(2,r.left.length,r.sampleRate);b.copyToChannel(r.left,0);b.copyToChannel(r.right,1);seqSource=seqContext.createBufferSource();seqSource.buffer=b;seqSource.connect(seqContext.destination);seqSource.onended=()=>{seqSource=null;$("seqPlay").textContent="▶ Слушать паттерн"};seqSource.start();$("seqPlay").textContent="Играет…";$("seqStatus").textContent="Воспроизведение · "+$("seqBpm").value+" BPM · "+$("seqBars").value+" такт(а)"}catch(e){$("seqStatus").textContent="Ошибка: "+e.message}});
+ $("seqStop").addEventListener("click",stop);
+ $("seqExport").addEventListener("click",()=>{try{stop();const r=render(),blob=encodeStepWav(r,24),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="soundforge-sequencer-"+$("seqBpm").value+"bpm.wav";a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);$("seqStatus").textContent="WAV создан · "+r.duration_seconds.toFixed(2)+" сек · stereo · 48 kHz · PCM 24-bit"}catch(e){$("seqStatus").textContent="Ошибка экспорта: "+e.message}});
+ $("seqBpm").addEventListener("change",()=>seqRender=null);$("seqBars").addEventListener("change",()=>seqRender=null);
+ draw();
+}
+initSequencer();
