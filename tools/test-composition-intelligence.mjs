@@ -33,7 +33,11 @@ assert.equal(composeIntelligently({...input,genre:"Drill"}).genre_profile,"drill
 assert.equal(composeIntelligently({...input,genre:"Trap rock"}).genre_profile,"rocktrap");
 assert.equal(composeIntelligently({...input,genre:"Afro-pop"}).genre_profile,"afro");
 assert.equal(composeIntelligently({...input,genre:"Ambient cinematic"}).genre_profile,"ambient");
-const sample=renderMelodySample({...input,ensemble:{hook:{lead:"piano_felt"}}});assert.ok(sample.masterAudio instanceof Float32Array);assert.equal(sample.manifest.kind,"isolated_melody_sample");assert.equal(sample.manifest.instrument,"piano_felt");assert.ok(sample.manifest.duration_seconds>0);
+const sample=renderMelodySample({...input,ensemble:{hook:{lead:"piano_felt"}}});assert.ok(sample.masterAudio instanceof Float32Array);assert.equal(sample.manifest.kind,"isolated_melody_sample");assert.equal(sample.manifest.instrument,"piano_felt");
+const silentEnsemble=Object.fromEntries(["intro","verse","pre_hook","hook","bridge","final_hook"].map(section=>[section,{bass:"none",harmony:"none",lead:"none",kick:"none",hat:"none",snare:"none"}]));
+const silentTrack=renderIntelligentTrack({...input,bars:16,ensemble:silentEnsemble});
+assert.equal(silentTrack.manifest.kick_events,0,"none must disable kick events");
+assert.ok(silentTrack.masterAudio.every(x=>Math.abs(x)<1e-12),"all roles set to none must produce silence");assert.ok(sample.manifest.duration_seconds>0);
 const rendered=renderIntelligentTrack({...input,bars:16,lockedMelody:sample.manifest.composition.lead_motif,ensemble:{hook:{bass:"bass_pick",harmony:"piano_grand",kick:"kick_deep",hat:"hat_bright",lead:"lead_guitar"}}});
 assert.ok(rendered.masterAudio instanceof Float32Array);
 assert.equal(rendered.manifest.sample_rate,48000);
