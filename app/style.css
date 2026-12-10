@@ -15,7 +15,7 @@
 
 .ai-entry{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;margin:0 0 14px;border:1px solid #355176;border-radius:14px;background:linear-gradient(110deg,#172b45,#101e31)}.ai-entry div{display:flex;flex-direction:column;gap:3px}.ai-entry strong{font-size:14px}.ai-entry span{font-size:12px;color:#a9bbd2}.ai-entry a{color:#c9ddff;font-size:13px;font-weight:750;text-decoration:none;white-space:nowrap}
 
-#compositionBrief{display:block;width:100%;min-height:88px;resize:vertical;margin:8px 0 14px;padding:12px;background:#0a1626;color:#f3f6fc;border:1px solid #3c5573;border-radius:10px;font:13px/1.5 inherit}
+#compositionBrief{display:block;width:100%;min-height:88px;resize:vertical;margin:8px 0 14px;padding:12px;background:#0a1626;color:#f3f6fc;border:1px solid #3c5573;border-radius:10px;font:inherit;font-size:13px;line-height:1.5}
 #compositionBrief::placeholder{color:#7288a5}
 .composition-label{display:block;margin-top:14px;color:#bcd0e8;font-size:11px;font-weight:700}
 #compositionPanel .master-controls{margin:10px 0 14px}
