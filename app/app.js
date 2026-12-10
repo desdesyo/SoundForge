@@ -110,14 +110,14 @@ async function playDrill(){
   if(drillOffset>=drillMasterBuffer.duration)drillOffset=0;
   drillSource=drillContext.createBufferSource();drillSource.buffer=drillMasterBuffer;drillSource.connect(drillContext.destination);
   drillStartedAt=drillContext.currentTime;drillPlaying=true;b.textContent="Ⅱ Пауза";
-  drillSource.onended=()=>{if(drillPlaying){drillPlaying=false;drillOffset=0;drillSource=null;b.textContent="▶ Сочинить и прослушать";state("Готово · ожидает оценки на слух")}};
+  drillSource.onended=()=>{if(drillPlaying){drillPlaying=false;drillOffset=0;drillSource=null;b.textContent="▶ Сгенерировать и прослушать трек";state("Готово · ожидает оценки на слух")}};
   drillSource.start(0,drillOffset);state("Играет · SoundForge Composition Intelligence");
  }catch(e){$("drillStatus").textContent="Не удалось создать композицию: "+e.message;state("Ошибка композиции")}
- finally{b.disabled=false;if(!drillPlaying&&b.textContent==="Сочиняю…")b.textContent="▶ Сочинить и прослушать"}
+ finally{b.disabled=false;if(!drillPlaying&&b.textContent==="Собираю трек…")b.textContent="▶ Сгенерировать и прослушать трек"}
 }
 function stopDrill(){
  if(drillSource){drillSource.onended=null;try{drillSource.stop()}catch{}drillSource=null}
- drillPlaying=false;drillOffset=0;$("drillPlay").textContent="▶ Сочинить и прослушать";state("Остановлено");
+ drillPlaying=false;drillOffset=0;$("drillPlay").textContent="▶ Сгенерировать и прослушать трек";state("Остановлено");
 }
 async function exportDrill(){
  const b=$("drillExport"),status=$("drillStatus");b.disabled=true;b.textContent="Создаю WAV…";
