@@ -200,3 +200,46 @@ Mandatory synthesis rules carried forward from the user's production method and 
 - Keep the artist references (ANDRO, Palagin, Slava Marlow, HammAli & Navai, Cakeboy, GONE.Fludd, Баста, Bugatti Music / Black Star) as broad original production principles only. Never copy exact melodies, MIDI, samples, presets or arrangements.
 
 The v1 composition remains the accepted musical reference. v1.1 is a controlled bass-only refinement. Technical tests and deployment do not replace the user's listening review of the revised bass.
+
+
+## 25. Mandatory composition intelligence — universal rule for every new track
+
+This section is a binding, cross-genre requirement and takes precedence over any older template-first, fixed-sequence, random-note or genre-recipe instruction wherever those instructions would bypass musical reasoning. It applies to every new complete track and every newly composed musical part, regardless of genre, mood, tempo, instrument, renderer or whether the audio is produced locally or by an external model.
+
+**Only acceptable composition method:** context-aware, motif-led composition intelligence. SoundForge must reason about musical relationships, create genuinely distinct alternatives, evaluate them in context, revise weak ideas and develop the selected musical identity through the arrangement. A preset, chord-loop recipe, scale picker, random walk, fixed MIDI phrase or parameter variation is not an acceptable substitute for composition.
+
+Mandatory per-track process:
+1. **Interpret the brief:** establish genre, emotional intention/arc, tempo and meter, tonal center with confidence, section roles, vocal/instrumental needs and reference roles. References may inform broad traits only; never reproduce protected melodies, lyrics, recordings, loops or distinctive arrangements.
+2. **Establish coherent musical context:** define the harmonic language and chord progression, then check melody, bass, counter-lines, accompaniment and melodic effects against the same evolving tonal/harmonic context. Deliberate chromaticism and ambiguity are allowed only when musically intentional and meaningfully directed/resolved.
+3. **Compose motifs, not note strings:** design identifiable phrases with contour, interval logic, rhythmic identity, rests, phrase length and a clear musical role. Use stable chord tones as anchors and passing tones, neighbor tones, suspensions, anticipations and chromatic approaches as purposeful motion—not as random decoration.
+4. **Balance expectation and surprise:** use repetition with variation, memorable rhythmic cells, singable/playable contours, meaningful leaps, stepwise recovery, phrase answers, tension and resolution. Avoid both inert repetition and unmotivated novelty. No universal “good notes” or fixed hit formula is assumed.
+5. **Generate real alternatives:** create multiple musically distinct candidates—not merely transpositions, changed seeds or cosmetic sound swaps. Compare melody, harmony, rhythm, bass interaction, emotional fit, memorability proxies, originality, vocal space and genre fit.
+6. **Diagnose and revise:** identify concrete weaknesses such as aimless contour, excessive leaps, monotony, over-busyness, weak phrase endings, harmonic clashes, unresolved tension, masking or lack of section development. Make targeted revisions and compare again.
+7. **Develop the full arrangement from the selected identity:** preserve recognizable motif identity while changing rhythm, register, articulation, density, orchestration and phrase response as appropriate. Give each layer a defined function; create contrast, breathing room, transitions and emotional payoff.
+8. **Evaluate the actual rendered result:** run technical checks separately from musical/perceptual checks. Inspect harmonic coherence, motif recurrence and transformation, rhythmic clarity, bass/chord fit, arrangement development, vocal space and masking. Numerical scores are diagnostics/ranking aids, never proof of quality.
+9. **Learn from listening feedback:** preserve exact user feedback against the exact track/version; convert actionable corrections into durable genre-scoped knowledge and regression tests; never silently discard accepted work.
+
+Required musical principles:
+- A note's effect depends on its chord, beat position, duration, register, timbre, phrase role and surrounding context.
+- Major/minor color, interval character, pentatonic material, chord extensions, passing tones, suspensions and dissonance are expressive resources, not automatic quality labels.
+- Memorable hooks commonly benefit from a recognizable contour/rhythm, repetition with meaningful variation, clear phrase shape and a controlled balance of predictability and surprise. These are hypotheses/features to evaluate, not guaranteed success formulas.
+- Beautiful sadness, brightness, tension, confidence and emotional impact must be composed through the interaction of melody, harmony, rhythm, arrangement, dynamics and timbre—not assigned by a preset label.
+- A technically legal scale or chord progression does not guarantee a compelling melody. A statistically common pattern does not guarantee popularity.
+- Genre conditioning changes the musical choices; it must not erase the shared requirement for deliberate composition.
+
+**Prohibited as the primary or sole composition mechanism for new tracks:**
+- Random note selection or random walks presented as composition.
+- Repeating a fixed melody, arpeggio, ostinato or MIDI phrase as a complete hook/track without context-aware development.
+- Selecting a preset/chord loop and treating the result as a finished composition.
+- Producing only one candidate without meaningful comparison or revision.
+- Replacing musical reasoning with a single opaque “catchiness” score or claiming that a heuristic proves a hit.
+- Marking a track compositionally accepted because it rendered, passed CI, or has a valid key/BPM label.
+
+**Legacy compatibility and release gate:**
+- Existing templates remain usable for synthesis, timbre, instrument behavior, rendering, editing and export. They may supply genre-specific production constraints, but must not dictate the complete melodic/harmonic composition or bypass this section.
+- Previously accepted tracks and immutable versions remain preserved and playable. This rule does not authorize rewriting them.
+- Until a renderer actually implements the required composition-intelligence path, it is not compliant for creating a new complete track. It may remain available for playback, editing, sound design and technical experiments, but must not be represented as satisfying this composition standard.
+- External generative models are not exempt: a prompt alone is not proof of compliance. SoundForge must analyze the returned composition, produce evidence/features, compare or revise where supported, and label unsupported capabilities honestly.
+- No phase or track may be marked complete without implementation evidence, tests, and listening review. If listening is unavailable, perceptual acceptance remains pending.
+
+This rule is mandatory for every future SoundForge track. There is no user-facing “old/simple/random composition” mode that bypasses it.
