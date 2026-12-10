@@ -1,0 +1,16 @@
+import assert from "node:assert/strict";
+import {DEFAULT_PATTERN,renderStepProject,encodeStepWav,TRACKS} from "../app/sequencer.js";
+const a=renderStepProject(DEFAULT_PATTERN,{bpm:142,bars:2});
+assert.equal(a.track_ids.length,8);assert.equal(a.left.length,a.right.length);
+assert.ok(Math.abs(a.duration_seconds-2*4*60/142)<.001);
+assert.ok(a.peak>0&&a.peak<=.961);
+const b=renderStepProject(DEFAULT_PATTERN,{bpm:142,bars:2});
+assert.deepEqual(a.left,b.left);assert.deepEqual(a.right,b.right);
+const muted=renderStepProject(DEFAULT_PATTERN,{bpm:142,bars:2,mutes:{kick:true}});
+assert.ok(muted.stems.kick.every(x=>x===0));
+assert.notDeepEqual(a.left,muted.left);
+const silent=renderStepProject({...DEFAULT_PATTERN,kick:[],snare:[],hat:[],open:[],clap:[],perc:[],bass:[],synth:[]},{bpm:120,bars:1});
+assert.equal(silent.peak,0);
+const wav=encodeStepWav(a);assert.equal(await wav.slice(0,4).text(),"RIFF");assert.equal(wav.size,44+a.left.length*6);
+assert.equal(TRACKS.length,8);
+console.log("Sequencer tests passed: 8 tracks, deterministic render, mute isolation, stereo PCM24 WAV.");
