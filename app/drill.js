@@ -968,7 +968,7 @@ export function renderOriginalNightCityBeat(seed=14612026,task={}){
  const melodyEvents=[],bassEvents=[],slideBars=[31,75],phraseA=[[0,.5],[2,1.5],[1,2.5],[3,3.25]],phraseB=[[2,.25],[1,1.25],[3,2.25],[0,3.25]],phraseC=[[1,.5],[3,1.5],[2,2.5],[0,3.5]];
  const phrases=[phraseA,phraseB,phraseC];
  for(let bar=0;bar<bars;bar++){
-  const sec=sectionAt(bar),ci=bar%4,ch=chords[ci],start=bar*4*beat,cycle=Math.floor(bar/4);
+  const sec=sectionAt(bar),ci=bar>=92?0:bar%4,ch=chords[ci],start=bar*4*beat,cycle=Math.floor(bar/4);
   const hook=sec==="hook_a"||sec==="hook_b",verse=sec==="verse_a"||sec==="verse_b",intro=sec==="intro",pre=sec==="pre_hook",breakdown=sec==="breakdown",build=sec==="build",outro=sec==="outro";
   const kset=verse?kickPatterns.verse[cycle%4]:pre?kickPatterns.pre[cycle%2]:hook?kickPatterns.hook[cycle%4]:build?kickPatterns.build[cycle%2]:breakdown?kickPatterns.breakdown[cycle%2]:[];
   for(const x of kset)at(drums,kick,start+x*beat,hook?.68:verse?.52:pre?.58:.42);
@@ -1031,7 +1031,7 @@ export function renderOriginalNightCityBeat(seed=14612026,task={}){
  }
  // A final resolving B-minor chord and clean tail.
  const lastStart=92*4*beat;
- for(const note of chords[0].notes)at(air,makePad(sr,[note+12],beat*6,{fade_in:.45,fade_out:1.2,detune:.0007,harmonic2:.1,level:.022}),lastStart,.7);
+ for(const note of chords[0].notes)at(air,makePad(sr,[note+12],beat*16,{fade_in:.45,fade_out:1.2,detune:.0007,harmonic2:.1,level:.022}),lastStart,.7);
  for(const a of [drums,afro,bass,harmony,lead,counter,air,fx]){highpassInPlace(a,sr,28)}
  highpassInPlace(afro,sr,120);highpassInPlace(harmony,sr,145);highpassInPlace(lead,sr,190);highpassInPlace(counter,sr,180);highpassInPlace(air,sr,420);lowpassInPlace(lead,sr,8200);lowpassInPlace(air,sr,9200);
  const stereo=new Float32Array(n*2);let peak=0;
