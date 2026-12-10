@@ -358,3 +358,17 @@ assert.equal(reference.manifest.bass_timing.master_mix_gain,0.68,"Bass must be l
 assert.ok(reference.metrics.bass_rms>0&&reference.metrics.bass_rms<0.05,"Bass must remain audible without excessive pressure");
 assert.ok(Number.isFinite(reference.metrics.kick_to_bass_db),"Kick/bass balance metric must be finite");
 console.log("Melodic Rap v1.1 bass timing and synthesis checks:",JSON.stringify(reference.metrics));
+
+
+// Guitar Hook Drill v2.0: non-alarm melodic development and real mastering path.
+const guitarHook=mod.renderGuitarHookBeat(781042,{operation:"preview"});
+assert.equal(guitarHook.manifest.version,"2.0");
+assert.equal(guitarHook.manifest.key,"F# minor");
+assert.ok(guitarHook.manifest.melody.events>=100,"The hook must develop across the arrangement, not repeat a three-note alarm motif");
+assert.ok(guitarHook.manifest.melody.unique_pitches.length>=8,"The lead must have a varied melodic vocabulary");
+assert.ok(guitarHook.manifest.melody.phrase_types.includes("hook_b_developed"));
+assert.ok(guitarHook.manifest.mastering.engine.includes("Adaptive Mastering"));
+assert.ok(guitarHook.masterAudio.every(Number.isFinite));
+let guitarHookPeak=0;for(const sample of guitarHook.masterAudio)guitarHookPeak=Math.max(guitarHookPeak,Math.abs(sample));
+assert.ok(guitarHookPeak<=0.9,"Mastered Guitar Hook must stay below the -1 dBTP estimate ceiling");
+console.log("Guitar Hook Drill v2.0 melody and adaptive mastering checks passed.");
