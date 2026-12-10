@@ -39,7 +39,10 @@ function buildCandidate(index,root,mode,progression,mood,seed){
  if(archetype.density==="sparse") rhythm=rhythm.filter((_,i)=>i%2===0||rand()>.55);
  if(archetype.density==="busy") rhythm=[...rhythm,.25+Math.floor(rand()*3)*.5].sort((x,y)=>x-y);
  if(archetype.density==="hook"&&rand()>.5) rhythm=[0,.5,1.5,1.75,2.5,3,3.5];
- rhythm=[...new Set(rhythm)].slice(0,10);
+ // Keep a complete phrase: at least four beat anchors plus two restrained pickups.
+ const pickups=[.5,1.5,2.5,3.5].sort(()=>rand()-.5);
+ for(const pickup of pickups){if(rhythm.length>=6)break;if(!rhythm.includes(pickup))rhythm.push(pickup)}
+ rhythm=[...new Set(rhythm)].sort((a,b)=>a-b).slice(0,8);
  const base=60+root+(Math.floor(rand()*3)-1)*12;
  const notes=[];let prev=base+scale[Math.floor(rand()*7)],score=0,leaps=0,repeats=0;
  const startDegree=Math.floor(rand()*7),direction=rand()>.5?1:-1;
