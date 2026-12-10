@@ -1,12 +1,12 @@
 # SoundForge — Musical Intelligence Development Roadmap
 
-> Internal development backlog. This is a cross-genre composition-intelligence workstream, separate from any single genre renderer. It must improve audible musical decisions, not merely add UI, metadata, presets, or more notes.
+> Binding cross-genre implementation contract and development backlog. The composition-intelligence method is mandatory for every new SoundForge track; it is not an optional mode. See section 25 of OPERATOR_POLICY.md. This roadmap tracks the work required to make the actual renderers comply.
 
 ## Goal
 
 Move SoundForge from rule-based pattern assembly toward a composition system that can study musical examples, identify useful musical relationships, generate alternatives, evaluate them, and revise weak ideas. The system must learn *why* a phrase works in context rather than treating a scale, BPM, chord loop, or genre label as a complete composition.
 
-## Non-negotiable principles
+## Mandatory operating contract\n\n- Every new complete track must use context-aware, motif-led composition intelligence: interpret intent, establish coherent harmony, compose identifiable phrases, balance expectation/surprise, generate genuinely distinct candidates, compare, revise, develop the full arrangement and evaluate the rendered result.\n- No fixed loop, random-note process, preset recipe or single unreviewed candidate may serve as the primary composition mechanism.\n- Existing synthesis templates remain available for sound generation, but cannot dictate or substitute for the composition.\n- Previously accepted tracks remain preserved. A legacy renderer that does not implement this method is not compliant for new full-track generation until upgraded.\n- This is a mandatory target, not a claim that the current software already implements it.\n\n## Non-negotiable principles
 
 - Analyze musical context: melody, harmony, bass, rhythm, phrasing, arrangement and sound all interact.
 - Do not claim that any note, scale, chord progression, interval or formula is universally catchy.
@@ -18,7 +18,7 @@ Move SoundForge from rule-based pattern assembly toward a composition system tha
 
 ## Ordered development list
 
-### MI-0 — Research corpus and analysis foundation (NEXT; not started)
+### MI-0 — Research corpus and analysis foundation (ACTIVE; implementation not started)
 
 - [ ] Define a documented, rights-aware reference-data policy and provenance record for every analyzed source.
 - [ ] Build an audio/MIDI analysis pipeline that can identify tempo, meter, key confidence, beat grid, onset strength, note events where available, chord/harmonic changes, bass movement, phrase boundaries and section boundaries.
