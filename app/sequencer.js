@@ -16,7 +16,7 @@ export const DEFAULT_PATTERN={
 };
 function noise(seed){let s=seed>>>0||1;return()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return(s>>>0)/4294967296*2-1}}
 function midiHz(n){return 440*Math.pow(2,(n-69)/12)}
-function add(dst,src,at,gain){const start=Math.max(0,Math.floor(at*48000));for(let i=0;i<src.length&&start+i<dst.length;i++)dst[start+i]+=src[i]*gain}
+function add(dst,src,at,gain,sr){const start=Math.max(0,Math.floor(at*sr));for(let i=0;i<src.length&&start+i<dst.length;i++)dst[start+i]+=src[i]*gain}
 function voice(type,sr,seed=1,note=36){
  const dur=type==="kick"?.24:type==="snare"?.19:type==="hat"?.055:type==="open"?.24:type==="clap"?.22:type==="perc"?.11:type==="bass"?.42:.28;
  const n=Math.floor(sr*dur),a=new Float32Array(n),r=noise(seed),f=midiHz(note);let phase=0,lp=0;
@@ -43,7 +43,7 @@ export function renderStepProject(pattern=DEFAULT_PATTERN,{bpm=142,bars=4,sample
    const note=track.id==="bass"?[29,29,32,27][(bar+s/16|0)%4]:track.id==="synth"?[60,63,67,65][(bar+s/16|0)%4]:36;
    const src=voice(track.id,sampleRate,ti*1009+bar*97+s*13,note),at=(bar*16+s)*step;
    const vel=(s%4===0?1:.78)*(track.id==="hat"?.72:1);
-   add(stem,src,at,vel);
+   add(stem,src,at,vel,sampleRate);
   }
   const gain=clamp(Number(gains[track.id]??1),0,1.5),pan=track.pan,lg=Math.sqrt((1-pan)/2)*gain,rg=Math.sqrt((1+pan)/2)*gain;
   for(let i=0;i<frames;i++){left[i]+=stem[i]*lg;right[i]+=stem[i]*rg}
