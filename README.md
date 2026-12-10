@@ -22,6 +22,7 @@ JavaScript DSP and Web Audio API run locally in the browser. No Python, paid API
 - `library/` — source and generated sound library
 - `results/` — technical render reports
 - `OPERATOR_POLICY.md` — binding operating rules
+- `.internal/MUSICAL_INTELLIGENCE_ROADMAP.md` — cross-genre musical intelligence backlog (analysis, hooks, composition search, arrangement and feedback learning)
 - `archive/` — historical Python renderer, not used at runtime
 
 Generated WAVs are exported locally by the browser. Historical report JSON files were transferred; previous binary WAV artifacts were not copied in this pass. Perceptual sound quality remains pending until actual listening review.
