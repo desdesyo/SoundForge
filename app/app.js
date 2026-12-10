@@ -1,5 +1,5 @@
 import{encodeWav,technicalReport,createLiveSynth,renderFmNote,createLiveGuitarSynth,renderGuitarNote,createLiveFluteSynth,renderFluteNote}from"./engine.js";
-import{renderIntelligentTrack}from"./composition-intelligence.js?v=ci-6";
+import{renderIntelligentTrack}from"./composition-intelligence.js?v=ci-7";
 import{masterStereo,analyzeMaster}from"./mastering.js?v=guitar-hook-v2-3";
 
 const $=id=>document.getElementById(id);
