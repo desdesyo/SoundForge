@@ -50,7 +50,7 @@ assert.equal(rendered.manifest.master_channels,2);
 assert.ok(Math.abs(rendered.manifest.duration_seconds-16*4*60/118)<0.01);
 assert.equal(rendered.masterAudio.length,Math.ceil(rendered.duration*48000)*2);
 for(let i=0;i<rendered.masterAudio.length;i+=997)assert.ok(Number.isFinite(rendered.masterAudio[i]),"render must not contain NaN or Infinity");
-assert.ok(rendered.manifest.composition.composition_checks.candidate_count===12);
+assert.ok(rendered.manifest.composition.composition_checks.candidate_count===48);
 assert.ok(rendered.manifest.technical_peak<=.621,"premaster must retain headroom instead of clipping");
 assert.ok(rendered.manifest.kick_events>0,"non-ambient arrangement must contain dedicated audible kick events");assert.equal(rendered.manifest.locked_melody,true,"full track must retain the approved melody sample");
 const altEnsemble=renderIntelligentTrack({...input,bars:16,lockedMelody:sample.manifest.composition.lead_motif,ensemble:{hook:{bass:"bass_sub",harmony:"piano_felt",kick:"kick_soft",hat:"hat_shaker",lead:"lead_piano"}}});assert.notDeepEqual(rendered.masterAudio,altEnsemble.masterAudio,"per-section ensemble choices must alter the rendered sound");
