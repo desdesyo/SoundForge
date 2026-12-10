@@ -1,0 +1,12 @@
+diff --git a/acestep/api/route_setup.py b/acestep/api/route_setup.py
+index 0000000..0000000 100644
+--- a/acestep/api/route_setup.py
++++ b/acestep/api/route_setup.py
+@@
+-        allow_origins=["null", "http://localhost", "http://127.0.0.1"],
++        allow_origins=[
++            "null",
++            "http://localhost",
++            "http://127.0.0.1",
++            "https://desdesyo.github.io",
++        ],
