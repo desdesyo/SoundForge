@@ -2,69 +2,25 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101827">
-<title>External AI Generation Paused · SoundForge</title>
-<link rel="stylesheet" href="./ai-studio.css?v=ace-step-1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10131b">
+<title>Внешняя генерация приостановлена · SoundForge</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,system-ui,sans-serif;background:#10131b;color:#edf1fa}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;box-sizing:border-box}
+main{max-width:620px;padding:32px;border:1px solid #303849;border-radius:20px;background:#171d29}
+h1{font-size:clamp(25px,5vw,38px);margin:0 0 14px}
+p{line-height:1.65;color:#bac5d7}
+a{display:inline-block;margin-top:12px;color:#9ed6ff}
+</style>
 </head>
 <body>
-<main class="studio">
-<header class="top">
-  <a class="back" href="./index.html">← SoundForge</a>
-  <div class="brand"><span class="logo">SF</span><div><small>GENERATIVE MUSIC WORKSTATION</small><h1>Внешняя генерация приостановлена</h1></div></div>
-  <span class="model">ACE-Step 1.5</span>
-</header><p class="privacy">Генерация внешней моделью отключена, пока результат нельзя анализировать, сравнивать и дорабатывать через обязательную систему музыкальной композиции. Используй основной синтезатор.</p>
-<section class="intro">
-  <div class="eyebrow">TEXT → FULL MUSIC</div>
-  <h2>Создавай полноценные треки, а не MIDI-заготовки</h2>
-  <p>Сразу открой встроенный облачный генератор ниже. Для собственного ACE-Step сервера доступны расширенные параметры и прямой API-режим.</p>
-</section>
-<section class="no-server">
-  <div class="section-title"><span>FREE HOSTED ENGINE</span><b>Генерация без своего сервера</b></div>
-  <p>Официальная демо-версия ACE-Step 1.5 от команды ACE-Music. Она работает на облачном ZeroGPU и может иметь очередь или временные ограничения. Это уже настоящая нейросетевая генерация, встроенная в окно SoundForge.</p>
-  <div class="embed-actions"><a href="https://huggingface.co/spaces/ACE-Music/Ace-Step-v1.5" target="_blank" rel="noopener">Открыть отдельно ↗</a><button type="button" id="reloadDemo" class="secondary">Перезагрузить демо</button></div>
-  <div class="demo-frame"><iframe id="aceDemo" title="Официальный ACE-Step 1.5 hosted music generation demo" src="https://ace-music-ace-step-v1-5.hf.space" loading="lazy" allow="clipboard-write" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
-  <p class="privacy">Демо управляется ACE-Music / Hugging Face, а не SoundForge. У него свои правила доступности и очередь. Для собственного API используй подключение выше.</p>
-</section>
-<section class="workspace">
-  <div class="section-title"><span>01 / COMPOSITION</span><b>Задание для модели</b></div>
-  <label class="field">Описание музыки<textarea id="prompt" rows="5" maxlength="4000" placeholder="Например: dark drift phonk, aggressive distorted 808 bass, syncopated cowbell lead, tight punchy drums, atmospheric night drive mood, evolving arrangement, clean professional mix...">Original melodic Russian pop-trap / half-time drill instrumental, 146 BPM, F minor. Dark nocturnal city atmosphere with confident emotional lift, unusual but memorable Fm–Db–Ab–Eb harmony. Lead with a distinctive long-sustain metallic electric-guitar motif; warm restrained piano/Rhodes supports it rather than competing. Deep rounded 808 enters on the first full groove, tightly locked to the kick, controlled sub and short tasteful slides only as transitions. Afro-influenced syncopated percussion, crisp varied hats, restrained kick, spacious snare/clap, subtle strings and atmospheric synth layers. Strong melodic hook, evolving verse and chorus/drop grooves, a stripped breakdown, rising transition and satisfying final chorus/outro. Keep clear vocal space even as an instrumental, no generic loop, no repetitive four-bar copy, no harsh 500 Hz buildup, preserve 2 kHz clarity, wide but focused stereo, polished balanced mix. Instrumental, no vocals.</textarea></label>
-  <div class="presets" id="presets">
-    <button type="button" data-prompt="Original melodic Russian pop-trap / half-time drill instrumental, 146 BPM, F minor. Dark nocturnal city atmosphere, confident emotional lift, unusual memorable Fm–Db–Ab–Eb harmony. Distinctive long-sustain metallic electric-guitar motif, warm restrained Rhodes/piano support, deep rounded 808 entering on the first full groove and tightly locked to a restrained kick, short tasteful bass slides only at transitions, Afro-influenced syncopated percussion, crisp varied hats, subtle strings and atmospheric synth layers. Memorable melodic hook, evolving verse and chorus/drop grooves, stripped breakdown, rising transition and final chorus. Keep vocal space, no repetitive loop, no harsh 500 Hz buildup, preserve 2 kHz clarity, polished balanced mix. Instrumental, no vocals.">Night Drive · 146</button>
-    <button type="button" data-prompt="Original drift phonk instrumental, dark night-drive atmosphere, hypnotic syncopated cowbell lead, punchy drums, deep distorted 808, crisp hats, evolving drops and breakdowns, polished mix, no vocals.">Drift Phonk</button>
-    <button type="button" data-prompt="Modern UK drill instrumental, dark minor-key piano and atmospheric textures, syncopated sliding 808 bass, tight half-time drums, crisp hats, sparse arrangement with strong vocal space, professional mix, no vocals.">UK Drill</button>
-    <button type="button" data-prompt="Melodic trap instrumental, expressive guitar motif with long sustain, warm piano support, deep controlled 808, varied trap percussion, spacious emotional atmosphere, modern polished mix, no vocals.">Melodic Trap</button>
-    <button type="button" data-prompt="Afrobeat instrumental, warm melodic guitar, syncopated percussion, rounded bass groove, layered organic rhythm, bright but smooth keys, dynamic arrangement, polished mix, no vocals.">Afrobeat</button>
-    <button type="button" data-prompt="Cinematic electronic pop song, memorable melodic hook, evolving synth layers, punchy rhythmic foundation, wide but clear production, emotional build and satisfying chorus, professional modern mix.">Pop / Electronic</button>
-  </div>
-  <label class="field">Текст песни <span class="optional">необязательно · оставь пустым для инструментала</span><textarea id="lyrics" rows="4" maxlength="6000" placeholder="[Verse 1]&#10;Текст куплета...&#10;&#10;[Chorus]&#10;Текст припева..."></textarea></label>
-  <div class="section-title"><span>02 / CONTROL</span><b>Музыкальные параметры</b></div>
-  <div class="controls">
-    <label class="field">Жанр / стиль<select id="genre"><option value="phonk">Drift Phonk</option><option value="trap">Trap</option><option value="drill">UK Drill</option><option value="afrobeat">Afrobeat</option><option value="pop">Pop / Electronic</option><option value="custom">Свой стиль из описания</option></select></label>
-    <label class="field">Длительность<select id="duration"><option value="30">30 секунд · эскиз</option><option value="60">1 минута</option><option value="120">2 минуты</option><option value="180" selected>3 минуты</option><option value="240">4 минуты</option></select></label>
-    <label class="field">Темп BPM<input id="bpm" type="number" min="30" max="300" value="146"></label>
-    <label class="field">Тональность<select id="key"><option>G# minor</option><option>F minor</option><option>A minor</option><option>C minor</option><option>D minor</option><option>E minor</option><option>F# minor</option><option>C# minor</option><option>G minor</option><option>A major</option><option>C major</option><option>Custom / infer from prompt</option></select></label>
-    <label class="field">Модель<select id="model"><option value="acestep-v15-turbo">ACE-Step 1.5 Turbo · быстрее</option><option value="acestep-v15-turbo-shift3">ACE-Step 1.5 Turbo Shift 3</option><option value="">Модель сервера по умолчанию</option></select></label>
-    <label class="field">Варианты<select id="batch"><option value="1">1 вариант</option><option value="2" selected>2 варианта</option><option value="3">3 варианта</option><option value="4">4 варианта</option></select></label>
-  </div>
-  <label class="toggle"><input id="thinking" type="checkbox" checked><span><b>AI Composition Planner</b><small>Планирование композиции, метаданные и улучшение следования описанию. Требует LM на сервере.</small></span></label>
-  <div class="section-title"><span>03 / GENERATION</span><b>Свой ACE-Step сервер · расширенный режим</b></div>
-  <div class="engine-box">
-    <label class="field">Адрес ACE-Step API<input id="endpoint" type="url" inputmode="url" placeholder="https://your-ace-step-server.example"></label>
-    <label class="field">API key <span class="optional">если сервер защищён</span><input id="apiKey" type="password" autocomplete="off" placeholder="Ключ остаётся только в этом браузере"></label>
-    <div class="engine-actions"><button id="testConnection" class="secondary" type="button">Проверить соединение</button><span id="connectionStatus" role="status">Движок не подключён</span></div>
-    <p class="privacy">Адрес и ключ хранятся только в настройках этого браузера. Ключ не записывается в репозиторий. Аудио отправляется только на указанный тобой сервер после нажатия «Создать трек».</p>
-  </div>
-  <div class="generate-row"><button id="generate" class="primary" type="button">✦ Создать через свой сервер</button><span id="jobStatus" role="status">Ожидает задачу</span></div>
-  <div class="progress" id="progress" hidden><div id="progressBar"></div></div>
-  <section class="result" id="result" hidden>
-    <div class="section-title"><span>04 / RESULT</span><b>Сгенерированное аудио</b></div>
-    <div id="resultList"></div>
-  </section>
-</section>
-
-<footer>SoundForge AI Studio · ACE-Step integration · Audio generation runs on the connected model server.</footer>
+<main>
+<div>SoundForge · Composition Intelligence</div>
+<h1>Внешняя генерация приостановлена</h1>
+<p>SoundForge использует единый обязательный способ сочинения: музыкальный контекст, гармония, мотивы, сравнение вариантов, доработка, развитие аранжировки и проверка реального звучания.</p>
+<p>Внешняя модель временно отключена, поскольку её результат пока нельзя надёжно анализировать и исправлять через этот процесс. Это исключает обход нового музыкального стандарта.</p>
+<a href="./index.html">Вернуться в основной синтезатор →</a>
 </main>
-<script type="module" src="./ai-studio.js?v=ace-step-1"></script>
 </body>
 </html>
