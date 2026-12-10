@@ -10,6 +10,7 @@ assert.equal(plan.harmony.length,4);
 assert.ok(plan.lead_motif.length>=6 && plan.lead_motif.length<=10,"motifs should have varied phrase lengths");
 assert.equal(plan.lead_motif[0].beat,0,"melodic phrase must establish a clear downbeat");
 assert.ok(plan.lead_motif.filter(n=>Number.isInteger(n.beat)).length>=3,"melody must include several stable beat anchors, not only offbeat notes");
+assert.ok(plan.composition_checks.anchor_notes>=3,"strong melodic beats should resolve to harmonic anchor tones");
 assert.ok(plan.lead_motif.every(n=>n.duration>=.32),"melody notes need enough sustain to avoid clipped, percussive stabs");
 assert.ok(plan.composition_checks.unique_signatures>=8,"candidate pool must contain genuinely different pitch/rhythm fingerprints");
 assert.ok(plan.composition_checks.archetypes.length>=3,"candidate pool must span multiple melodic archetypes");
