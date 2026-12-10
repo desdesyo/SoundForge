@@ -343,3 +343,10 @@ The v1 composition remains the accepted musical reference. v1.1 is a controlled 
 - Автоматические браузерные тесты Web Audio API и стресс-тест 16/17 голосов в этом проходе не запускались; требуется проверка на Android и desktop.
 - Акустическое качество и отсутствие щелчков при вытеснении требуют прослушивания.
 - Полифония ограничена, но полноценный тест управления sustain pedal, MIDI-контроллерами и фоновой потерей фокуса остаётся отдельной задачей.
+
+
+## Synth runtime iteration 3.0.0 — four-operator FM
+- FM runtime now supports two-to-four catalogued operators, independent frequency ratios, oscillator waveforms, output levels and explicit directed modulation edges.
+- The three existing FM presets were upgraded to four-operator graphs: layered pad, focused bass and inharmonic bell. Legacy two-operator presets remain supported when no operator graph is present.
+- Live Web Audio and offline WAV rendering use the same operator graph definition; shared ADSR/LFO/filter and the bounded 16-voice pool remain active.
+- Public UI remains preset-oriented; DSP internals stay in the versioned catalog. Perceptual quality remains pending actual listening review. Browser runtime verification was not available during this repository update.
