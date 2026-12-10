@@ -975,7 +975,7 @@ export function renderOriginalNightCityBeat(seed=14612026,task={}){
   if(!intro&&!breakdown&&bar<92)at(drums,snare,start+2*beat,hook?.72:verse?.58:pre?.62:.46);
   if(hook&&bar%4===3)at(drums,clap,start+2*beat,.24);
   const hset=verse?hatPatterns.verse[cycle%3]:pre?hatPatterns.pre[cycle%2]:hook?hatPatterns.hook[cycle%3]:build?hatPatterns.build[0]:[];
-  for(let i=0;i<hset.length;i++)at(drums,hat,start+hset[i]*beat,((i===0||i===hset.length-1)?.08:.055)*(hook?1:.82));
+  for(let i=0;i<hset.length;i++)at(drums,hat,start+hset[i]*beat,((i===0||i===hset.length-1) ? 0.08 : 0.055)*(hook?1:.82));
   if((hook||pre||build)&&bar%4===3)for(const x of [3.25,3.5,3.6667,3.8333])at(drums,hat,start+x*beat,.042);
   if(hook&&bar%2===1)at(drums,shaker,start+3.75*beat,.18);
   if(!intro&&!breakdown){
