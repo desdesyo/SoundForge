@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {composeIntelligently,renderIntelligentTrack} from "../app/composition-intelligence.js";
+import {composeIntelligently,renderIntelligentTrack,renderMelodySample} from "../app/composition-intelligence.js";
 const brief="A bittersweet, memorable vocal-first night-time pop rap instrumental with a rising hook and space for the singer.";
 const input={brief,genre:"Melodic rap / pop",mood:"sad",bpm:118,key:"A",bars:16,variation:20261210};
 const plan=composeIntelligently(input);
@@ -33,7 +33,7 @@ assert.equal(composeIntelligently({...input,genre:"Drill"}).genre_profile,"drill
 assert.equal(composeIntelligently({...input,genre:"Trap rock"}).genre_profile,"rocktrap");
 assert.equal(composeIntelligently({...input,genre:"Afro-pop"}).genre_profile,"afro");
 assert.equal(composeIntelligently({...input,genre:"Ambient cinematic"}).genre_profile,"ambient");
-const rendered=renderIntelligentTrack({...input,bars:16});
+const sample=renderMelodySample({...input,ensemble:{hook:{lead:"piano_felt"}}});assert.ok(sample.masterAudio instanceof Float32Array);assert.equal(sample.manifest.kind,"isolated_melody_sample");assert.equal(sample.manifest.instrument,"piano_felt");assert.ok(sample.manifest.duration_seconds>0);\nconst rendered=renderIntelligentTrack({...input,bars:16,ensemble:{hook:{bass:"bass_pick",harmony:"piano_grand",kick:"kick_deep",hat:"hat_bright",lead:"lead_guitar"}}});
 assert.ok(rendered.masterAudio instanceof Float32Array);
 assert.equal(rendered.manifest.sample_rate,48000);
 assert.equal(rendered.manifest.genre_profile,"pop");
