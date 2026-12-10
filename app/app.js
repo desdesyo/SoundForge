@@ -1,6 +1,6 @@
 import{encodeWav,technicalReport,createLiveSynth,renderFmNote,createLiveGuitarSynth,renderGuitarNote,createLiveFluteSynth,renderFluteNote}from"./engine.js";
-import{renderReferenceBeatProject,renderDrillProject,renderGuitarHookBeat}from"./drill.js?v=adaptive-mastering-1";
-import{masterStereo,analyzeMaster}from"./mastering.js?v=adaptive-mastering-1";
+import{renderReferenceBeatProject,renderDrillProject,renderGuitarHookBeat}from"./drill.js?v=adaptive-mastering-2";
+import{masterStereo,analyzeMaster}from"./mastering.js?v=adaptive-mastering-2";
 
 const $=id=>document.getElementById(id);
 let catalog=null,fmSynth=null,guitarSynth=null,fluteSynth=null,active=new Map(),octave=3,selectedMidi=57,lastBlobUrl=null,drillContext=null,drillSource=null,drillMasterBuffer=null,drillStartedAt=0,drillOffset=0,drillPlaying=false,drillBufferVariant=null,masterContext=null,masterInput=null,masterOutput=null,masterReferenceSpectrum=null,masterFileName="audio";
