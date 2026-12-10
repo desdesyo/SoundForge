@@ -1,62 +1,28 @@
-// SoundForge step sequencer: deterministic browser-side multitrack renderer.
+// SoundForge sequencer v2: project model, piano roll events, automation, MIDI and stems.
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-const TRACKS=[
- {id:"kick",name:"Kick",pan:0},
- {id:"snare",name:"Snare",pan:0},
- {id:"hat",name:"Closed hat",pan:-.12},
- {id:"open",name:"Open hat",pan:.12},
- {id:"clap",name:"Clap",pan:.18},
- {id:"perc",name:"Perc",pan:-.2},
- {id:"bass",name:"808",pan:0},
- {id:"synth",name:"Synth",pan:.08}
-];
-export const DEFAULT_PATTERN={
- kick:[0,8],snare:[4,12],hat:[0,2,4,6,8,10,12,14],open:[7,15],
- clap:[4,12],perc:[3,11,14],bass:[0,6,8,14],synth:[2,10]
-};
-function noise(seed){let s=seed>>>0||1;return()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return(s>>>0)/4294967296*2-1}}
-function midiHz(n){return 440*Math.pow(2,(n-69)/12)}
-function add(dst,src,at,gain,sr){const start=Math.max(0,Math.floor(at*sr));for(let i=0;i<src.length&&start+i<dst.length;i++)dst[start+i]+=src[i]*gain}
-function voice(type,sr,seed=1,note=36){
- const dur=type==="kick"?.24:type==="snare"?.19:type==="hat"?.055:type==="open"?.24:type==="clap"?.22:type==="perc"?.11:type==="bass"?.42:.28;
- const n=Math.floor(sr*dur),a=new Float32Array(n),r=noise(seed),f=midiHz(note);let phase=0,lp=0;
- for(let i=0;i<n;i++){const t=i/sr,w=r();let x=0;
-  if(type==="kick"){const hz=42+105*Math.exp(-t*28);phase+=2*Math.PI*hz/sr;x=Math.sin(phase)*Math.exp(-t*17)+w*Math.exp(-t*95)*.08}
-  else if(type==="snare"||type==="clap"){const hp=w-lp;lp+=.09*(w-lp);const bursts=type==="clap"?(Math.exp(-t*48)+.65*Math.exp(-Math.max(0,t-.018)*60)+.35*Math.exp(-Math.max(0,t-.036)*70)):Math.exp(-t*24);x=hp*(type==="clap"?.55:.7)*bursts+Math.sin(2*Math.PI*185*t)*Math.exp(-t*28)*.18}
-  else if(type==="hat"||type==="open"){const hp=w-lp;lp+=.16*(w-lp);const decay=type==="hat"?Math.exp(-t*75):Math.exp(-t*15);x=hp*decay*.48}
-  else if(type==="perc"){phase+=2*Math.PI*(260-130*t/dur)/sr;x=Math.sin(phase)*Math.exp(-t*34)*.5}
-  else if(type==="bass"){phase+=2*Math.PI*f/sr;x=(Math.sin(phase)+.13*Math.sin(phase*2))*Math.min(1,t/.012)*Math.exp(-t*2.2)*.58}
-  else{phase+=2*Math.PI*f/sr;x=(Math.sin(phase)+.2*Math.sin(phase*2.01))*Math.min(1,t/.008)*Math.exp(-t*8)*.22}
-  a[i]=x;
- }
- return a;
-}
-export function renderStepProject(pattern=DEFAULT_PATTERN,{bpm=142,bars=4,sampleRate=48000,mutes={},gains={}}={}){
- if(!Number.isFinite(bpm)||bpm<60||bpm>200)throw Error("BPM must be between 60 and 200");
- if(!Number.isInteger(bars)||bars<1||bars>16)throw Error("Bars must be 1–16");
- if(!Number.isInteger(sampleRate)||sampleRate<8000||sampleRate>96000)throw Error("Unsupported sample rate");
- const beat=60/bpm,step=beat/4,duration=bars*4*beat,frames=Math.ceil(duration*sampleRate),left=new Float32Array(frames),right=new Float32Array(frames),stems={};
- for(let ti=0;ti<TRACKS.length;ti++){
-  const track=TRACKS[ti],stem=new Float32Array(frames),steps=Array.isArray(pattern[track.id])?pattern[track.id]:[];
-  if(!mutes[track.id])for(let bar=0;bar<bars;bar++)for(const s of steps){
-   if(!Number.isInteger(s)||s<0||s>15)continue;
-   const note=track.id==="bass"?[29,29,32,27][(bar+s/16|0)%4]:track.id==="synth"?[60,63,67,65][(bar+s/16|0)%4]:36;
-   const src=voice(track.id,sampleRate,ti*1009+bar*97+s*13,note),at=(bar*16+s)*step;
-   const vel=(s%4===0?1:.78)*(track.id==="hat"?.72:1);
-   add(stem,src,at,vel,sampleRate);
-  }
-  const gain=clamp(Number(gains[track.id]??1),0,1.5),pan=track.pan,lg=Math.sqrt((1-pan)/2)*gain,rg=Math.sqrt((1+pan)/2)*gain;
-  for(let i=0;i<frames;i++){left[i]+=stem[i]*lg;right[i]+=stem[i]*rg}
-  stems[track.id]=stem;
- }
- let peak=0;for(let i=0;i<frames;i++)peak=Math.max(peak,Math.abs(left[i]),Math.abs(right[i]));
- const norm=peak>.96?.96/peak:1;if(norm!==1)for(let i=0;i<frames;i++){left[i]*=norm;right[i]*=norm}
- return{left,right,stems,sampleRate,duration_seconds:frames/sampleRate,peak:peak*norm,raw_peak:peak,normalization:norm,track_ids:TRACKS.map(t=>t.id)};
-}
-export function encodeStepWav(rendered,bits=24){
- const {left,right,sampleRate}=rendered,n=left.length,bytes=n*2*(bits/8),buf=new ArrayBuffer(44+bytes),v=new DataView(buf),str=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
- str(0,"RIFF");v.setUint32(4,36+bytes,true);str(8,"WAVE");str(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,2,true);v.setUint32(24,sampleRate,true);v.setUint32(28,sampleRate*2*bits/8,true);v.setUint16(32,2*bits/8,true);v.setUint16(34,bits,true);str(36,"data");v.setUint32(40,bytes,true);
- let o=44;for(let i=0;i<n;i++)for(const x of [left[i],right[i]]){const s=clamp(x,-1,1);if(bits===16){v.setInt16(o,Math.round(s*32767),true);o+=2}else{let q=Math.round(s*8388607);if(q<0)q+=16777216;v.setUint8(o,q&255);v.setUint8(o+1,q>>>8&255);v.setUint8(o+2,q>>>16&255);o+=3}}
- return new Blob([buf],{type:"audio/wav"});
-}
-export {TRACKS};
+export const TRACKS=[{id:"kick",name:"Kick",pan:0,kind:"drum"},{id:"snare",name:"Snare",pan:0,kind:"drum"},{id:"hat",name:"Closed hat",pan:-.12,kind:"drum"},{id:"open",name:"Open hat",pan:.12,kind:"drum"},{id:"clap",name:"Clap",pan:.18,kind:"drum"},{id:"perc",name:"Perc",pan:-.2,kind:"drum"},{id:"bass",name:"808",pan:0,kind:"note"},{id:"synth",name:"Synth",pan:.08,kind:"note"}];
+export const DEFAULT_PATTERN={kick:[0,8],snare:[4,12],hat:[0,2,4,6,8,10,12,14],open:[7,15],clap:[4,12],perc:[3,11,14],bass:[0,6,8,14],synth:[2,10]};
+const copy=x=>JSON.parse(JSON.stringify(x));
+export function createSequencerProject(){return{schema_version:"2.0",name:"SoundForge Project",bpm:142,sample_rate:48000,tracks:TRACKS.map(t=>({id:t.id,gain:1,mute:false})),sections:[{id:"s1",name:"Main",bars:4,pattern:copy(DEFAULT_PATTERN),hits:{},notes:{bass:[{bar:0,step:0,note:29,duration:3,velocity:112},{bar:0,step:6,note:29,duration:2,velocity:94},{bar:0,step:8,note:32,duration:3,velocity:108},{bar:0,step:14,note:27,duration:2,velocity:92}],synth:[{bar:0,step:2,note:60,duration:3,velocity:88},{bar:0,step:10,note:63,duration:3,velocity:82}]},velocity:{},automation:{}}]}}
+function rng(seed){let s=seed>>>0||1;return()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return(s>>>0)/4294967296-0.5}}
+const hz=n=>440*Math.pow(2,(n-69)/12);
+function voice(type,sr,seed,note,dur=0){const base={kick:.24,snare:.19,hat:.055,open:.24,clap:.22,perc:.11,bass:.42,synth:.28}[type],d=dur?clamp(dur,.04,4):base,n=Math.floor(sr*d),a=new Float32Array(n),r=rng(seed),f=hz(note);let ph=0,lp=0;for(let i=0;i<n;i++){let t=i/sr,w=r(),x=0;if(type==="kick"){ph+=2*Math.PI*(42+105*Math.exp(-t*28))/sr;x=Math.sin(ph)*Math.exp(-t*17)+w*Math.exp(-t*95)*.08}else if(type==="snare"||type==="clap"){let hp=w-lp;lp+=.09*(w-lp);x=hp*(type==="clap"?.55:.7)*Math.exp(-t*(type==="clap"?48:24))+Math.sin(2*Math.PI*185*t)*Math.exp(-t*28)*.18}else if(type==="hat"||type==="open"){let hp=w-lp;lp+=.16*(w-lp);x=hp*Math.exp(-t*(type==="hat"?75:15))*.48}else if(type==="perc"){ph+=2*Math.PI*(260-130*t/d)/sr;x=Math.sin(ph)*Math.exp(-t*34)*.5}else{ph+=2*Math.PI*f/sr;x=(Math.sin(ph)+(type==="bass"?.13:.2)*Math.sin(ph*2))*Math.min(1,t/.01)*Math.exp(-t*(type==="bass"?1.6:3.5))*(type==="bass"?.58:.22)}a[i]=x}return a}
+function add(dst,src,at,g,sr){const start=Math.floor(at*sr);for(let i=0;i<src.length&&start+i<dst.length;i++)dst[start+i]+=src[i]*g}
+function auto(points,step){if(!points?.length)return 1;const p=[...points].sort((a,b)=>a.step-b.step);if(step<=p[0].step)return clamp(p[0].value,0,1.5);for(let i=1;i<p.length;i++)if(step<=p[i].step){let a=p[i-1],b=p[i],q=(step-a.step)/(b.step-a.step||1);return clamp(a.value+(b.value-a.value)*q,0,1.5)}return clamp(p[p.length-1].value,0,1.5)}
+export function validateSequencerProject(p){if(!p||!Array.isArray(p.sections)||!p.sections.length||p.sections.length>16)throw Error("Project must contain 1–16 sections");if(!Number.isFinite(+p.bpm)||p.bpm<40||p.bpm>240)throw Error("Invalid BPM");let bars=p.sections.reduce((n,s)=>n+(+s.bars||0),0);if(bars<1||bars>16)throw Error("Arrangement is limited to 16 total bars");for(const s of p.sections){for(const t of TRACKS){for(const x of s.pattern?.[t.id]||[])if(!Number.isInteger(x)||x<0||x>15)throw Error("Invalid step: "+t.id);for(const x of s.hits?.[t.id]||[])if(!Number.isInteger(x.step)||x.step<0||x.step>15||x.bar<0||x.bar>=s.bars)throw Error("Invalid hit: "+t.id);for(const x of s.notes?.[t.id]||[])if(!Number.isInteger(x.step)||x.step<0||x.step>15||x.bar<0||x.bar>=s.bars||x.note<0||x.note>127||x.duration<1||x.duration>64)throw Error("Invalid note: "+t.id)}}return true}
+export function renderStepProject(p,{sampleRate=48000}={}){validateSequencerProject(p);const bpm=+p.bpm,sr=sampleRate,bars=p.sections.reduce((n,s)=>n+s.bars,0),stepSec=15/bpm,frames=Math.ceil(bars*4*60/bpm*sr),left=new Float32Array(frames),right=new Float32Array(frames),stems={},settings=Object.fromEntries((p.tracks||[]).map(x=>[x.id,x]));
+for(let ti=0;ti<TRACKS.length;ti++){const t=TRACKS[ti],stem=new Float32Array(frames),cfg=settings[t.id]||{gain:1,mute:false};let offset=0;
+for(const sec of p.sections){for(let bar=0;bar<sec.bars;bar++){if(!cfg.mute){if(t.kind==="drum"){const hits=sec.hits?.[t.id],steps=hits?hits.filter(x=>x.bar===bar):((sec.pattern?.[t.id]||[]).map(step=>({step,velocity:sec.velocity?.[t.id]?.[step]??(t.id==="hat"?82:step%4===0?112:96)})));for(const h of steps){const src=voice(t.id,sr,ti*1009+(offset+bar)*97+h.step*13,36);add(stem,src,((offset+bar)*16+h.step)*stepSec,clamp(h.velocity??100,1,127)/127,sr)}}else{const ev=(sec.notes?.[t.id]||[]).filter(x=>(x.bar??0)===bar);if(ev.length){for(const x of ev){const src=voice(t.id,sr,ti*2027+(offset+bar)*131+x.step*19+x.note,x.note,x.duration*stepSec);add(stem,src,((offset+bar)*16+x.step)*stepSec,clamp(x.velocity??100,1,127)/127,sr)}}else for(const st of sec.pattern?.[t.id]||[]){const note=t.id==="bass"?[29,29,32,27][bar%4]:[60,63,67,65][bar%4],src=voice(t.id,sr,ti*2027+(offset+bar)*131+st*19,note);add(stem,src,((offset+bar)*16+st)*stepSec,.7,sr)}}}
+}const start=Math.floor(offset*4*60/bpm*sr),end=Math.floor((offset+sec.bars)*4*60/bpm*sr);for(let i=start;i<end&&i<frames;i++){const local=((i/sr-offset*4*60/bpm)/stepSec)%16;stem[i]*=clamp(cfg.gain??1,0,1.5)*auto(sec.automation?.[t.id],local)}offset+=sec.bars}
+const pan=t.pan,lg=Math.sqrt((1-pan)/2),rg=Math.sqrt((1+pan)/2);for(let i=0;i<frames;i++){left[i]+=stem[i]*lg;right[i]+=stem[i]*rg}stems[t.id]=stem}
+let peak=0;for(let i=0;i<frames;i++)peak=Math.max(peak,Math.abs(left[i]),Math.abs(right[i]));const norm=peak>.96?.96/peak:1;if(norm!==1)for(let i=0;i<frames;i++){left[i]*=norm;right[i]*=norm;for(const s of Object.values(stems))s[i]*=norm}return{left,right,stems,sampleRate:sr,duration_seconds:frames/sr,peak:peak*norm,raw_peak:peak,normalization:norm,track_ids:TRACKS.map(t=>t.id),bars,bpm}}
+export function encodeStepWav(r,bits=24){const n=r.left.length,bytes=n*2*(bits/8),buf=new ArrayBuffer(44+bytes),v=new DataView(buf),str=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};str(0,"RIFF");v.setUint32(4,36+bytes,true);str(8,"WAVE");str(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,2,true);v.setUint32(24,r.sampleRate,true);v.setUint32(28,r.sampleRate*2*bits/8,true);v.setUint16(32,2*bits/8,true);v.setUint16(34,bits,true);str(36,"data");v.setUint32(40,bytes,true);let o=44;for(let i=0;i<n;i++)for(const x of [r.left[i],r.right[i]]){let q=clamp(x,-1,1);if(bits===16){v.setInt16(o,Math.round(q*32767),true);o+=2}else{let z=Math.round(q*8388607);if(z<0)z+=16777216;v.setUint8(o,z&255);v.setUint8(o+1,z>>>8&255);v.setUint8(o+2,z>>>16&255);o+=3}}return new Blob([buf],{type:"audio/wav"})}
+const be32=n=>[(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255],vlq=n=>{let a=[n&127];while(n>>=7)a.unshift((n&127)|128);return a},ascii=s=>[...s].map(x=>x.charCodeAt(0));
+function midiTrack(events){events.sort((a,b)=>a.tick-b.tick||a.order-b.order);let b=[],last=0;for(const e of events){b.push(...vlq(e.tick-last),...e.data);last=e.tick}b.push(0,255,47,0);return[77,84,114,107,...be32(b.length),...b]}
+export function exportMidi(p){validateSequencerProject(p);const tempo=Math.round(60000000/p.bpm),tracks=[midiTrack([{tick:0,order:0,data:[255,81,3,tempo>>16&255,tempo>>8&255,tempo&255]}])],drum={kick:36,snare:38,hat:42,open:46,clap:39,perc:75};for(let i=0;i<TRACKS.length;i++){const t=TRACKS[i],ch=t.kind==="drum"?9:i,e=[{tick:0,order:0,data:[255,3,...vlq(ascii(t.name).length),...ascii(t.name)]}];let offset=0;for(const s of p.sections){for(let bar=0;bar<s.bars;bar++){if(t.kind==="drum"){const hits=s.hits?.[t.id]?.filter(x=>x.bar===bar)||((s.pattern?.[t.id]||[]).map(step=>({step,velocity:100})));for(const h of hits){let tick=(offset+bar)*1920+h.step*120,n=drum[t.id];e.push({tick,order:2,data:[144|ch,n,h.velocity||100]},{tick:tick+60,order:1,data:[128|ch,n,0]})}}else for(const x of s.notes?.[t.id]||[])if((x.bar??0)===bar){let tick=(offset+bar)*1920+x.step*120;e.push({tick,order:2,data:[144|ch,x.note,x.velocity||100]},{tick:tick+x.duration*120,order:1,data:[128|ch,x.note,0]})}}offset+=s.bars}tracks.push(midiTrack(e))}const header=[77,84,104,100,...be32(6),0,1,0,tracks.length,1,224];return new Blob([new Uint8Array([...header,...tracks.flat()])],{type:"audio/midi"})}
+const readVlq=(b,s)=>{let n=0,x;do{x=b[s.i++];n=n*128+(x&127)}while(x&128);return n};
+export async function importMidi(file){const b=new Uint8Array(await file.arrayBuffer());if(String.fromCharCode(...b.slice(0,4))!=="MThd")throw Error("Not a Standard MIDI File");const v=new DataView(b.buffer,b.byteOffset,b.byteLength),hlen=v.getUint32(4),format=v.getUint16(8),count=v.getUint16(10),tpq=v.getUint16(12);if(!tpq||tpq&32768)throw Error("SMPTE MIDI timing unsupported");let pos=8+hlen,tempo=500000,events=[],max=0;for(let tr=0;tr<count;tr++){if(String.fromCharCode(...b.slice(pos,pos+4))!=="MTrk")throw Error("MIDI track missing");let len=v.getUint32(pos+4),end=pos+8+len,s={i:pos+8},tick=0,status=0;while(s.i<end){tick+=readVlq(b,s);let st=b[s.i];if(st<128)st=status;else{s.i++;if(st<240)status=st}if(st===255){let type=b[s.i++],l=readVlq(b,s);if(type===81&&l===3)tempo=(b[s.i]<<16)|(b[s.i+1]<<8)|b[s.i+2];s.i+=l;continue}if(st===240||st===247){s.i+=readVlq(b,s);continue}let cmd=st&240,ch=st&15,n=b[s.i++],vel=(cmd===192||cmd===208)?0:b[s.i++];if(cmd===144&&vel)events.push({tick,ch,n,vel,on:true});else if(cmd===128||(cmd===144&&!vel))events.push({tick,ch,n,vel:0,on:false});max=Math.max(max,tick)}pos=end}const open=new Map(),notes=[];for(const e of events){let k=e.ch+":"+e.n;if(e.on)open.set(k,e);else if(open.has(k)){notes.push({...open.get(k),end:e.tick});open.delete(k)}}const bpm=clamp(Math.round(60000000/tempo),40,240),bars=clamp(Math.ceil(Math.max(1,max/(tpq/4))/16),1,16),s={id:"midi-import",name:"MIDI Import",bars,pattern:Object.fromEntries(TRACKS.map(t=>[t.id,[]])),hits:{},notes:{bass:[],synth:[]},velocity:{},automation:{}},map={36:"kick",35:"kick",38:"snare",40:"snare",42:"hat",44:"hat",46:"open",39:"clap",75:"perc"};for(const n of notes){let ix=clamp(Math.round(n.tick/(tpq/4)),0,bars*16-1),bar=Math.floor(ix/16),step=ix%16,duration=clamp(Math.round((n.end-n.tick)/(tpq/4)),1,64),id=n.ch===9?map[n.n]||"perc":map[n.n];if(id){s.hits[id]??=[];s.hits[id].push({bar,step,velocity:n.vel})}else{id=n.n<48?"bass":"synth";s.notes[id].push({bar,step,note:n.n,duration,velocity:n.vel})}}return{schema_version:"2.0",name:(file.name||"Imported MIDI").replace(/\\.mid(i)?$/i,""),bpm,sample_rate:48000,tracks:TRACKS.map(t=>({id:t.id,gain:1,mute:false})),sections:[s],midi_format:format}}
+export function encodeProjectJson(p){validateSequencerProject(p);return new Blob([JSON.stringify(p,null,2)],{type:"application/json"})}
+function crc32(b){let c=~0;for(const x of b){c^=x;for(let k=0;k<8;k++)c=(c>>>1)^((c&1)?0xedb88320:0)}return(~c)>>>0}
+const le16=n=>[n&255,n>>>8&255],le32=n=>[n&255,n>>>8&255,n>>>16&255,n>>>24&255];
+export async function encodeStemsZip(r){const files=[];for(const [name,stem] of Object.entries(r.stems)){const blob=encodeStepWav({left:stem,right:stem,sampleRate:r.sampleRate},24);files.push({name:name+".wav",data:new Uint8Array(await blob.arrayBuffer())})}let locals=[],central=[],offset=0;for(const f of files){const n=new TextEncoder().encode(f.name),crc=crc32(f.data),local=new Uint8Array([80,75,3,4,20,0,0,0,0,0,0,0,...le32(crc),...le32(f.data.length),...le32(f.data.length),...le16(n.length),0,0,...n,...f.data]);locals.push(local);central.push(new Uint8Array([80,75,1,2,20,0,20,0,0,0,0,0,0,0,...le32(crc),...le32(f.data.length),...le32(f.data.length),...le16(n.length),0,0,0,0,0,0,0,0,...le32(0),...le32(offset),...n]));offset+=local.length}const size=central.reduce((n,x)=>n+x.length,0),end=new Uint8Array([80,75,5,6,0,0,0,0,...le16(files.length),...le16(files.length),...le32(size),...le32(offset),0,0]);return new Blob([...locals,...central,end],{type:"application/zip"})}
