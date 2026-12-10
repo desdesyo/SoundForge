@@ -350,3 +350,12 @@ The v1 composition remains the accepted musical reference. v1.1 is a controlled 
 - The three existing FM presets were upgraded to four-operator graphs: layered pad, focused bass and inharmonic bell. Legacy two-operator presets remain supported when no operator graph is present.
 - Live Web Audio and offline WAV rendering use the same operator graph definition; shared ADSR/LFO/filter and the bounded 16-voice pool remain active.
 - Public UI remains preset-oriented; DSP internals stay in the versioned catalog. Perceptual quality remains pending actual listening review. Browser runtime verification was not available during this repository update.
+
+
+## Synth runtime iteration 4.0.0 — AM, additive and operator envelopes
+- FM instrument now supports three catalogued synthesis modes: frequency modulation (FM), amplitude modulation (AM) and additive summation.
+- Routing edges explicitly declare FM or AM; additive patches use independent audible partials without modulation edges.
+- Each operator may define its own ADSR envelope; absent operator envelopes retain a constant operator level and the shared global ADSR remains the master articulation.
+- Added AM Glass Motion and Additive Warm Keys presets. Existing FM presets retain their FM routing and gain independent envelopes on selected operators.
+- Live Web Audio schedules per-operator envelopes and release; offline WAV rendering evaluates the same catalog data. No new advanced controls are exposed in the public player.
+- Technical/browser verification and listening remain pending; the code update is not acoustic acceptance.
