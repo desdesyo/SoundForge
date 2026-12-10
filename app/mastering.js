@@ -60,8 +60,8 @@ function compressor(data,sr){
  for(let i=0;i<data.length;i+=2){const peak=Math.max(Math.abs(data[i]),Math.abs(data[i+1]));env=(peak>env?attack:release)*env+(1-(peak>env?attack:release))*peak;let target=1;if(env>threshold){const out=threshold*Math.pow(env/threshold,1/ratio);target=out/env}gain=target<gain?target:release*gain+(1-release)*target;data[i]*=gain;data[i+1]*=gain}
 }
 function limiter(data,sr,ceilingDbtp=-1){
- const ceiling=lin(ceilingDbtp);let gain=1;const release=Math.exp(-1/(sr*.075)),attack=Math.exp(-1/(sr*.00035));
- for(let i=0;i<data.length-2;i+=2){const p=Math.max(Math.abs(data[i]),Math.abs(data[i+1]),Math.abs((data[i]+data[i+2])*.5),Math.abs((data[i+1]+data[i+3])*.5));const target=p>ceiling?ceiling/p:1;gain=target<gain?attack*gain+(1-attack)*target:release*gain+(1-release)*target;data[i]*=gain;data[i+1]*=gain}
+ const ceiling=lin(ceilingDbtp);let gain=1;const release=Math.exp(-1/(sr*.075));
+ for(let i=0;i<data.length-2;i+=2){const p=Math.max(Math.abs(data[i]),Math.abs(data[i+1]),Math.abs((data[i]+data[i+2])*.5),Math.abs((data[i+1]+data[i+3])*.5));const target=p>ceiling?ceiling/p:1;gain=target<gain?target:release*gain+(1-release)*target;data[i]*=gain;data[i+1]*=gain}
  const last=data.length-2,p=Math.max(Math.abs(data[last]),Math.abs(data[last+1]));if(p>ceiling){const g=ceiling/p;data[last]*=g;data[last+1]*=g}
 }
 export function masterStereo(input,sr=48000,options={}){
