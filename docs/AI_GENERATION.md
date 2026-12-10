@@ -41,5 +41,5 @@ A reliable always-on AI music service needs inference compute. There is no hones
 
 - The browser UI integrates the documented ACE-Step REST API; it does not bundle model weights.
 - A reachable API endpoint with CORS access is required for in-page generation. The upstream ACE-Step 1.5 API currently allows only null/localhost origins by default (`acestep/api/route_setup.py`). For a hosted SoundForge page, the server operator must add `https://desdesyo.github.io` to `allow_origins` (or configure an equivalent restricted origin allowlist) and redeploy the API. Do not use wildcard CORS together with credentialed requests. The browser must reach the API over HTTPS when the page is served over HTTPS.
-- The official acemusic.ai link is a separate hosted web product and is not called programmatically by SoundForge.
+- The official ACE-Step Hugging Face Space (`https://huggingface.co/spaces/ACE-Music/Ace-Step-v1.5`) is linked as a hosted demo; it is a separate Gradio app, not a SoundForge API endpoint. The acemusic.ai website is also separate. Its developer API is a paid, credit-based product and must not be described as free or embedded directly in browser code.
 - No audio listening or perceptual quality approval is claimed by this integration.
