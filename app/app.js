@@ -88,7 +88,7 @@ async function playDrill(){
   drillSource=drillContext.createBufferSource();drillSource.buffer=drillMasterBuffer;drillSource.connect(drillContext.destination);
   drillStartedAt=drillContext.currentTime;drillPlaying=true;b.textContent="Ⅱ Пауза";
   drillSource.onended=()=>{if(drillPlaying){drillPlaying=false;drillOffset=0;drillSource=null;b.textContent="▶ Прослушать";state("Готов · Melodic Rap")}};
-  drillSource.start(0,drillOffset);state($("beatVariant").value==="uk-drill"?"Играет · UK Drill Canon 142 BPM":$("beatVariant").value==="v3.0"?"Играет · Glass Arcade UK Garage 132 BPM":"Играет · Melodic Rap "+($("beatVariant").value==="v2.0"?"112":"104")+" BPM");
+  drillSource.start(0,drillOffset);state($("beatVariant").value==="guitar-hook"?"Играет · Guitar Hook Drill 140 BPM":$("beatVariant").value==="uk-drill"?"Играет · UK Drill Canon 142 BPM":$("beatVariant").value==="v3.0"?"Играет · Glass Arcade UK Garage 132 BPM":"Играет · Melodic Rap "+($("beatVariant").value==="v2.0"?"112":"104")+" BPM");
  }catch(e){$("drillStatus").textContent="Не удалось воспроизвести: "+e.message;state("Ошибка воспроизведения")}
  finally{b.disabled=false;if(!drillPlaying&&b.textContent==="Готовлю…")b.textContent="▶ Прослушать"}
 }
@@ -107,7 +107,7 @@ async function exportDrill(){
   const zipBlob=new Blob([result.data],{type:"application/zip"}),url=URL.createObjectURL(zipBlob),a=document.createElement("a");a.href=url;a.download=variant==="guitar-hook"?"SoundForge_Guitar_Hook_Drill_140_BPM_Original.zip":variant==="uk-drill"?"SoundForge_UK_Drill_Canon_v1.zip":variant==="v3.0"?"SoundForge_Glass_Arcade_UK_Garage_v3_0_Original.zip":variant==="v2.0"?"SoundForge_Night_Drive_Melodic_Rap_v2_0_Dance_Defined_Bass.zip":variant==="v1.9"?"SoundForge_Night_Drive_Melodic_Rap_v1_9_Recessed_Guitar_Mix.zip":variant==="v1.8"?"SoundForge_Night_Drive_Melodic_Rap_v1_8_Metallic_Long_Sustain.zip":variant==="v1.7"?"SoundForge_Night_Drive_Melodic_Rap_v1_7_Balanced_Guitar_Contours.zip":variant==="v1.6"?"SoundForge_Night_Drive_Melodic_Rap_v1_6_Restrained_Guitar_Hook.zip":variant==="v1.3"?"SoundForge_Night_Drive_Melodic_Rap_v1_3_Modern_Electric_Guitar.zip":variant==="v1.2"?"SoundForge_Night_Drive_Melodic_Rap_v1_2_Warm_Analog_Pluck.zip":"SoundForge_Night_Drive_Melodic_Rap_v1_1_Original.zip";a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
   status.textContent="Готово: "+result.manifest.project+" · "+(result.manifest.lead_instrument||result.manifest.lead)+" · "+result.manifest.duration_seconds+" сек · "+result.files.length+" файлов в ZIP (мастер, stems, исходные звуки, проект и отчёт). 48 кГц / 24-bit. Оценка звучания — после прослушивания.";
   $("drillStatus").textContent=isDrill?"UK Drill Canon v1 создан · 142 BPM · техническая проверка пройдена, жанровая оценка ожидает прослушивания.":"Готова "+result.manifest.version+" · "+result.manifest.lead_instrument+" · можно прослушать или скачать.";
-  state(isDrill?"UK Drill-проект создан локально":"Melodic Rap-проект создан локально");
+  state(isGuitarHook?"Guitar Hook Drill создан локально":isDrill?"UK Drill-проект создан локально":"Melodic Rap-проект создан локально");
  }catch(e){status.textContent="Ошибка генерации: "+e.message;state("Ошибка экспорта Melodic Rap")}
  finally{b.disabled=false;b.textContent="Скачать бит + все звуки ↓"}
 }
