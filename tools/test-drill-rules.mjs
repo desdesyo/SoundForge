@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 const source=fs.readFileSync(new URL("../app/drill.js",import.meta.url),"utf8");
-const mod=await import("data:text/javascript;base64,"+Buffer.from(source).toString("base64"));
+const mod=await import(new URL("../app/drill.js",import.meta.url));
 const catalog=JSON.parse(fs.readFileSync(new URL("../templates/catalog.json",import.meta.url),"utf8"));
 const template=catalog.templates.find(x=>x.id==="drill_beat_v1");
 assert.ok(template,"Drill template exists");
