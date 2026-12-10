@@ -19,7 +19,7 @@ const bright=composeIntelligently({...input,mood:"bright",mode:undefined,variati
 assert.equal(bright.mode,"major");
 const rendered=renderIntelligentTrack({...input,bars:16});
 assert.ok(rendered.masterAudio instanceof Float32Array);
-assert.equal(rendered.manifest.sample_rate,48000);
+assert.equal(rendered.manifest.sample_rate,48000);\nassert.equal(rendered.manifest.genre_profile,"pop");
 assert.equal(rendered.manifest.master_channels,2);
 assert.ok(Math.abs(rendered.manifest.duration_seconds-16*4*60/118)<0.01);
 assert.equal(rendered.masterAudio.length,Math.ceil(rendered.duration*48000)*2);
