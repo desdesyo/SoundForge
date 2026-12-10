@@ -42,7 +42,7 @@ function kWeightLufs(data,sr){
   for(let i=0;i<channels[ch].length;i++){const x=channels[ch][i],y=c0*x+c1*x1+c2*x2-d1*y1-d2*y2;x2=x1;x1=x;y2=y1;y1=y;channels[ch][i]=y}
  }
  const block=Math.round(sr*.4),hop=Math.round(sr*.1),energies=[];
- for(let start=0;start+block<=channels[0].length;start+=hop){let e=0;for(let ch=0;ch<2;ch++)for(let i=start;i<start+block;i++)e+=channels[ch][i]*channels[ch][i];energies.push(e/(block*2))}
+ for(let start=0;start+block<=channels[0].length;start+=hop){let e=0;for(let ch=0;ch<2;ch++)for(let i=start;i<start+block;i++)e+=channels[ch][i]*channels[ch][i];energies.push(e/block)}
  if(!energies.length)return null;
  const absGate=Math.pow(10,(-70+.691)/10),eligible=energies.filter(e=>e>absGate);if(!eligible.length)return -70;
  const preliminary=eligible.reduce((a,b)=>a+b,0)/eligible.length,relativeGate=preliminary*.1,kept=eligible.filter(e=>e>=relativeGate);
@@ -62,7 +62,7 @@ function compressor(data,sr){
 }
 function limiter(data,sr,ceilingDbtp=-1){
  const ceiling=lin(ceilingDbtp);let gain=1;const release=Math.exp(-1/(sr*.075));
- for(let i=0;i<data.length-2;i+=2){const p=Math.max(Math.abs(data[i]),Math.abs(data[i+1]),Math.abs((data[i]+data[i+2])*.5),Math.abs((data[i+1]+data[i+3])*.5));const target=p>ceiling?ceiling/p:1;gain=target<gain?target:release*gain+(1-release)*target;data[i]*=gain;data[i+1]*=gain}
+ for(let i=0;i<data.length-2;i+=2){const l0=data[i],l1=data[i+2],r0=data[i+1],r1=data[i+3],p=Math.max(Math.abs(l0),Math.abs(l1),Math.abs(l0*.75+l1*.25),Math.abs(l0*.5+l1*.5),Math.abs(l0*.25+l1*.75),Math.abs(r0),Math.abs(r1),Math.abs(r0*.75+r1*.25),Math.abs(r0*.5+r1*.5),Math.abs(r0*.25+r1*.75));const target=p>ceiling?ceiling/p:1;gain=target<gain?target:release*gain+(1-release)*target;data[i]*=gain;data[i+1]*=gain}
  const last=data.length-2,p=Math.max(Math.abs(data[last]),Math.abs(data[last+1]));if(p>ceiling){const g=ceiling/p;data[last]*=g;data[last+1]*=g}
 }
 export function masterStereo(input,sr=48000,options={}){
@@ -82,6 +82,6 @@ export function masterStereo(input,sr=48000,options={}){
  for(let i=0;i<audio.length;i++)audio[i]*=gain;
  limiter(audio,sr,ceilingDbtp);
  const after=analyzeMaster(audio,sr);
- return{audio,report:{engine:"SoundForge Adaptive Mastering 1.0",profile:profile.label,amount,target_lufs:targetLufs,measured_lufs_before:before.integrated_lufs,measured_lufs_after:after.integrated_lufs,peak_dbfs_before:before.peak_dbfs,peak_dbfs_after:after.peak_dbfs,rms_dbfs_after:after.rms_dbfs,true_peak_ceiling_dbtp:ceilingDbtp,eq_corrections:corrections,frequency_before:before.spectrum,frequency_after:after.spectrum,processing:["24 Hz DC/rumble high-pass","adaptive 15-band tonal analysis and gentle EQ","stereo-linked bus compression","integrated loudness gain trim","inter-sample-aware peak limiting"],notes:"Genre targets are restrained tonal-balance guides, not mandatory per-frequency standards. LUFS uses ITU-R BS.1770 K-weighting and gating at 48 kHz; true peak is an oversampled linear estimate, not a certified BS.1770 meter."}};
+ return{audio,report:{engine:"SoundForge Adaptive Mastering 1.0",profile:profile.label,amount,target_lufs:targetLufs,measured_lufs_before:before.integrated_lufs,measured_lufs_after:after.integrated_lufs,peak_dbfs_before:before.peak_dbfs,peak_dbfs_after:after.peak_dbfs,rms_dbfs_after:after.rms_dbfs,true_peak_ceiling_dbtp:ceilingDbtp,eq_corrections:corrections,frequency_before:before.spectrum,frequency_after:after.spectrum,processing:["24 Hz DC/rumble high-pass","adaptive 15-band tonal analysis and gentle EQ","stereo-linked bus compression","integrated loudness gain trim","inter-sample-aware peak limiting"],notes:"Genre targets are restrained tonal-balance guides, not mandatory per-frequency standards. LUFS uses ITU-R BS.1770 K-weighting and gating at 48 kHz; true peak is estimated with 4x linear inter-sample interpolation, not a certified BS.1770 true-peak meter."}};
 }
 export const MASTERING_PROFILES=Object.fromEntries(Object.entries(PROFILES).map(([k,v])=>[k,{label:v.label,targetLufs:v.targetLufs}]));
