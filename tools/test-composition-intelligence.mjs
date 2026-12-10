@@ -17,6 +17,7 @@ const changed=composeIntelligently({...input,variation:20261211});
 assert.notEqual(plan.seed,changed.seed,"a new generation must search a different candidate pool");
 const bright=composeIntelligently({...input,mood:"bright",mode:undefined,variation:2});
 assert.equal(bright.mode,"major");
+assert.equal(composeIntelligently({...input,mood:"bright",mode:"minor",variation:3}).mode,"minor");
 assert.equal(composeIntelligently({...input,genre:"Drill"}).genre_profile,"drill");
 assert.equal(composeIntelligently({...input,genre:"Afro-pop"}).genre_profile,"afro");
 assert.equal(composeIntelligently({...input,genre:"Ambient cinematic"}).genre_profile,"ambient");
