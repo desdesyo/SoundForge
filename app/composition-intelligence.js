@@ -26,14 +26,14 @@ function buildCandidate(index,root,mode,progression,mood,seed){
  ];
  const archetype=archetypes[Math.floor(rand()*archetypes.length)];
  const rhythmFamilies=[
-  [0,.5,1.5,2,3,3.5],
-  [0,.75,1.25,2.5,3.25],
-  [.5,1,1.75,2.25,3.5],
-  [0,1,2.25,2.75,3.5],
-  [0,.375,1.5,2.375,3],
-  [.75,1.5,2,3.25],
-  [0,1.25,1.75,2.5,3.75],
-  [.25,1,1.5,2.75,3.25]
+  [0,1,2,3],
+  [0,.75,1.5,2,3],
+  [0,1.25,2,3.5],
+  [0,.5,1.75,2.5,3],
+  [0,1,2.5,3],
+  [0,.75,2,2.75,3.5],
+  [0,1.5,2,3.25],
+  [0,1,2.25,3,3.75]
  ];
  let rhythm=[...rhythmFamilies[Math.floor(rand()*rhythmFamilies.length)]];
  if(archetype.density==="sparse") rhythm=rhythm.filter((_,i)=>i%2===0||rand()>.55);
@@ -50,11 +50,11 @@ function buildCandidate(index,root,mode,progression,mood,seed){
   let octave=rand()>.82?12:0;
   let midi=base+scale[degree]+octave;
   if(i>0&&rand()>.58){const step=[-3,-2,-1,1,2,3,4][Math.floor(rand()*7)];midi=prev+step;while(!scale.includes(((midi-root)%12+12)%12))midi+=step>0?1:-1}
-  const chord=harmony[Math.min(3,Math.floor(rhythm[i]/1))],pc=((midi%12)+12)%12,strong=[0,1,2,3].includes(Math.round(rhythm[i]*2)%8),anchor=chord.pcs.includes(pc);
+  const chord=harmony[Math.min(3,Math.floor(rhythm[i]))],pc=((midi%12)+12)%12,strong=Math.abs(rhythm[i]-Math.round(rhythm[i]))<.001,anchor=chord.pcs.includes(pc);
   if(anchor)score+=strong?2.4:1.1;else score+=strong?-.8:.8;
   const distance=Math.abs(midi-prev);
   if(distance>7){leaps++;score-=distance>12?2:0.7}else if(distance>=2&&distance<=5)score+=.8;else if(distance===0){repeats++;score+=archetype.name==="repeated-hook"?.35:-.65}
-  const nextBeat=rhythm[i+1]??4,delta=nextBeat-rhythm[i],duration=Math.max(.16,Math.min(1.15,delta*(rand()>.72?.78:.58)));
+  const nextBeat=rhythm[i+1]??4,delta=nextBeat-rhythm[i],duration=Math.max(.32,Math.min(1.65,delta*(rand()>.72?.94:.82)));
   notes.push({midi,beat:rhythm[i],duration,degree,anchor,velocity:.78+rand()*.2});
   prev=midi;
  }
@@ -86,16 +86,31 @@ function composeIntelligently(input={}){
  ];
  return{engine:"soundforge_contextual_composition_intelligence_v2",brief,genre,genre_profile:genreProfile,mood,bpm,bars,key:NAMES[root],mode,seed,harmony:harmony.map((h,i)=>({...h,bar:i+1})),progression:progression.slice(),candidates:diverse.map(c=>({id:c.id,score:c.score,contour:c.contour,rhythm:c.rhythm,leaps:c.leaps,repeats:c.repeats,archetype:c.archetype,signature:c.signature})),selected_candidate:lead.id,lead_motif:lead.notes,phrase_variants:phraseVariants,composition_checks:{candidate_count:diverse.length,distinct_candidates:diverse.length,unique_signatures:new Set(diverse.map(c=>c.signature)).size,archetypes:[...new Set(diverse.map(c=>c.archetype))],anchor_notes:lead.notes.filter(n=>n.anchor).length,leaps:lead.leaps,repeated_notes:lead.repeats,ending_note:lead.notes.at(-1)?.midi,score_is_heuristic:true,perceptual_review:"required"},sections:[{name:"intro",from:0,to:Math.max(1,Math.floor(bars*.125))},{name:"verse",from:Math.floor(bars*.125),to:Math.floor(bars*.375)},{name:"pre_hook",from:Math.floor(bars*.375),to:Math.floor(bars*.5)},{name:"hook",from:Math.floor(bars*.5),to:Math.floor(bars*.75)},{name:"bridge",from:Math.floor(bars*.75),to:Math.floor(bars*.875)},{name:"final_hook",from:Math.floor(bars*.875),to:bars}]};
 }
-function addNote(buf,sr,start,midi,duration,level,wave="pluck",pan=0){const n=Math.min(Math.floor(duration*sr),buf.length/2-Math.floor(start*sr));if(n<=0)return;const at=Math.floor(start*sr),freq=440*Math.pow(2,(midi-69)/12),l=Math.sqrt((1-pan)*.5),r=Math.sqrt((1+pan)*.5);let ph=0,lp=0;for(let i=0;i<n;i++){const t=i/sr,attack=1-Math.exp(-t*(wave==="pad"?5:wave==="bass"?85:120)),decay=wave==="pad"?1:Math.exp(-t*(wave==="bass"?1.9:wave==="lead"?1.45:2.8)),env=attack*decay,raw=wave==="bass"?Math.sin(ph)+.2*Math.sin(ph*2):wave==="pad"?Math.sin(2*Math.PI*freq*t)+.12*Math.sin(2*Math.PI*freq*2*t):wave==="rock"?Math.sin(ph)+.48*Math.sin(ph*2.003)+.22*Math.sin(ph*3.01)+.1*Math.sin(ph*4.02):Math.sin(ph)+.24*Math.sin(ph*2.003)+.07*Math.sin(ph*3.01);ph+=2*Math.PI*freq/sr;lp+=(wave==="rock"?.38:.2)*(raw-lp);const v=Math.tanh((wave==="pad"?raw:lp)*level)*env;buf[(at+i)*2]+=v*l;buf[(at+i)*2+1]+=v*r}}
+function addNote(buf,sr,start,midi,duration,level,wave="pluck",pan=0){
+ const at=Math.floor(start*sr),available=Math.floor(buf.length/2)-at,n=Math.min(Math.floor(duration*sr),available);if(n<=0)return;
+ const freq=440*Math.pow(2,(midi-69)/12),l=Math.sqrt((1-pan)*.5),r=Math.sqrt((1+pan)*.5);
+ const attackSeconds=wave==="pad"?.12:wave==="rock"?.045:wave==="lead"?.035:wave==="bass"?.012:.025;
+ const releaseSeconds=Math.min(wave==="pad"?.22:.09,duration*.24),attack=Math.max(1,Math.floor(sr*attackSeconds)),release=Math.max(1,Math.floor(sr*releaseSeconds));
+ let ph=0,lp=0;
+ for(let i=0;i<n;i++){
+  const t=i/sr,attackEnv=Math.min(1,i/attack),releaseEnv=Math.min(1,(n-i)/release);
+  const env=attackEnv*releaseEnv*(wave==="pad"?1:Math.exp(-t*(wave==="bass"?1.15:wave==="rock"?1.05:wave==="lead"?.55:1.25)));
+  const raw=wave==="bass"?Math.sin(ph)+.14*Math.sin(ph*2):wave==="pad"?Math.sin(2*Math.PI*freq*t)+.08*Math.sin(2*Math.PI*freq*2*t):wave==="rock"?Math.sin(ph)+.28*Math.sin(ph*2.003)+.09*Math.sin(ph*3.01)+.025*Math.sin(ph*4.02):Math.sin(ph)+.13*Math.sin(ph*2.003)+.025*Math.sin(ph*3.01);
+  ph+=2*Math.PI*freq/sr;lp+=(wave==="rock"?.22:.16)*(raw-lp);
+  const source=wave==="pad"?raw:lp;
+  const v=source*level*.62*env;
+  buf[(at+i)*2]+=v*l;buf[(at+i)*2+1]+=v*r;
+ }
+}
 function noiseHit(buf,sr,start,duration,level,seed,filter=1){const n=Math.min(Math.floor(duration*sr),buf.length/2-Math.floor(start*sr));if(n<=0)return;const at=Math.floor(start*sr),r=rng(seed);let lp=0;for(let i=0;i<n;i++){const t=i/sr,w=r()*2-1;lp+=filter*(w-lp);const env=Math.exp(-t*(duration>0.2?19:45)),v=(w-lp)*env*level;buf[(at+i)*2]+=v*.707;buf[(at+i)*2+1]+=v*.707}}
 export function renderIntelligentTrack(input={}){const plan=composeIntelligently(input),sr=48000,beat=60/plan.bpm,seconds=plan.bars*4*beat,n=Math.ceil(seconds*sr),mix=new Float32Array(n*2),sectionAt=bar=>plan.sections.find(s=>bar>=s.from&&bar<s.to)?.name||"verse",chords=plan.harmony,profile=plan.genre_profile;
  const patterns={rocktrap:{verseKick:[0,1.5,2.75],hookKick:[0,1,2,2.75,3.5],verseHat:[0,.5,1,1.5,2.5,3],hookHat:[0,.5,1,1.5,2,2.5,3,3.5],snare:2},drill:{verseKick:[0,1.75,3.25],hookKick:[0,1.5,2.75,3.5],verseHat:[0,.75,1.5,2.5,3.25],hookHat:[0,.5,1.25,1.75,2.5,3,3.5],snare:2.5},afro:{verseKick:[0,1.5,2.5],hookKick:[0,1,2.5,3.5],verseHat:[0,.5,1.5,2,3,3.5],hookHat:[0,.5,1,1.5,2,2.5,3,3.5],snare:2},rnb:{verseKick:[0,2.5],hookKick:[0,1.5,2.5],verseHat:[0,1,2,3],hookHat:[0,.5,1.5,2,3,3.5],snare:2},pop:{verseKick:[0,2],hookKick:[0,1,2,3],verseHat:[0,1,2,3],hookHat:[0,.5,1,1.5,2,2.5,3,3.5],snare:2},electronic:{verseKick:[0,1,2,3],hookKick:[0,1,2,3],verseHat:[0,.5,1,1.5,2,2.5,3,3.5],hookHat:[0,.5,1,1.5,2,2.5,3,3.5],snare:2},acoustic:{verseKick:[0,2.5],hookKick:[0,2,3.5],verseHat:[1,3],hookHat:[0,1,2,3],snare:2},ambient:{verseKick:[],hookKick:[0],verseHat:[],hookHat:[0,2],snare:2},melodic:{verseKick:[0,2.5],hookKick:[0,1,2,3],verseHat:[0,1,2,3],hookHat:[0,.5,1,1.5,2,2.5,3,3.5],snare:2}};
  const groove=patterns[profile]||patterns.melodic;
- for(let bar=0;bar<plan.bars;bar++){const sec=sectionAt(bar),ch=chords[bar%4],start=bar*4*beat,hook=sec.includes("hook"),intro=sec==="intro",bridge=sec==="bridge",pre=sec==="pre_hook";for(const midi of ch.tones)addNote(mix,sr,start,midi,beat*(profile==="ambient"?4.2:3.8),(intro?.014:bridge?.012:hook?.022:.016)*(profile==="rocktrap"?.52:1),"pad",midi%2?.18:-.18);if(profile==="rocktrap"&&!intro){const riff=[0,1.5,2.5,3.25],powerRoot=ch.tones[0]-12,powerFifth=powerRoot+7;for(let q=0;q<riff.length;q++){const at=start+beat*riff[q],dur=beat*(q===3?.48:.9),level=hook?.105:bridge?.055:.082;addNote(mix,sr,at,powerRoot,dur,level,"rock",-.28);addNote(mix,sr,at,powerFifth,dur,level*.72,"rock",.28);if(q===0)addNote(mix,sr,at,powerRoot+12,dur*.7,level*.38,"rock",.05)}}addNote(mix,sr,start+beat*(profile==="drill"?.12:0),ch.tones[0]-12,beat*2.7,profile==="ambient"?.045:profile==="rnb"?.085:hook?.13:.095,"bass",0);
-  if(!intro&&!bridge&&profile!=="ambient"){const snareAt=start+beat*groove.snare;noiseHit(mix,sr,snareAt,.16,hook?.12:.09,plan.seed+bar*7,.18);const kickBeats=pre?[...groove.verseKick,3.5]:hook?groove.hookKick:groove.verseKick;for(const b of kickBeats)addNote(mix,sr,start+beat*b,36,.19,hook?.16:.12,"bass",0);const hats=pre?groove.hookHat:hook?groove.hookHat:groove.verseHat;for(const h of hats)noiseHit(mix,sr,start+beat*h,.035,profile==="afro"?.042:.033,plan.seed+bar*31+Math.round(h*10),.8);if(profile==="afro"){for(const p of [.75,2.25,3.25])noiseHit(mix,sr,start+beat*p,.07,.055,plan.seed+bar*53+Math.round(p*10),.42)}if(profile==="rocktrap"){noiseHit(mix,sr,start+beat*groove.snare,.075,.07,plan.seed+bar*91,.95);if(hook)noiseHit(mix,sr,start+beat*3.5,.055,.045,plan.seed+bar*19,.7)}}
+ for(let bar=0;bar<plan.bars;bar++){const sec=sectionAt(bar),ch=chords[bar%4],start=bar*4*beat,hook=sec.includes("hook"),intro=sec==="intro",bridge=sec==="bridge",pre=sec==="pre_hook";for(const midi of ch.tones)addNote(mix,sr,start,midi,beat*(profile==="ambient"?4.2:3.8),(intro?.009:bridge?.008:hook?.013:.01)*(profile==="rocktrap"?.62:1),"pad",midi%2?.18:-.18);if(profile==="rocktrap"&&!intro){const riff=[0,1.5,2.5,3.25],powerRoot=ch.tones[0]-12,powerFifth=powerRoot+7;for(let q=0;q<riff.length;q++){const at=start+beat*riff[q],dur=beat*(q===3?.48:.9),level=hook?.058:bridge?.032:.045;addNote(mix,sr,at,powerRoot,dur,level,"rock",-.28);addNote(mix,sr,at,powerFifth,dur,level*.72,"rock",.28);if(q===0)addNote(mix,sr,at,powerRoot+12,dur*.7,level*.22,"rock",.05)}}addNote(mix,sr,start+beat*(profile==="drill"?.12:0),ch.tones[0]-12,beat*2.7,profile==="ambient"?.026:profile==="rnb"?.048:hook?.072:.052,"bass",0);
+  if(!intro&&!bridge&&profile!=="ambient"){const snareAt=start+beat*groove.snare;noiseHit(mix,sr,snareAt,.16,hook?.075:.052,plan.seed+bar*7,.18);const kickBeats=pre?[...groove.verseKick,3.5]:hook?groove.hookKick:groove.verseKick;for(const b of kickBeats)addNote(mix,sr,start+beat*b,36,.19,hook?.085:.062,"bass",0);const hats=pre?groove.hookHat:hook?groove.hookHat:groove.verseHat;for(const h of hats)noiseHit(mix,sr,start+beat*h,.035,profile==="afro"?.024:.018,plan.seed+bar*31+Math.round(h*10),.8);if(profile==="afro"){for(const p of [.75,2.25,3.25])noiseHit(mix,sr,start+beat*p,.07,.032,plan.seed+bar*53+Math.round(p*10),.32)}if(profile==="rocktrap"){noiseHit(mix,sr,start+beat*groove.snare,.075,.045,plan.seed+bar*91,.65);if(hook)noiseHit(mix,sr,start+beat*3.5,.055,.045,plan.seed+bar*19,.7)}}
   else if(bridge&&bar%2===0&&profile!=="ambient")addNote(mix,sr,start+beat*2.5,36,.18,.07,"bass",0);
-  if(bar%2===0){const phrase=plan.phrase_variants[sec==="final_hook"?2:hook?1:0];for(let i=0;i<phrase.length;i++){const ev=phrase[i],chord=chords[(bar+(i>=4?1:0))%4],when=start+beat*(ev.beat+(i>=4?4:0)),chordTone=chord.pcs.includes(ev.midi%12),scaleNote=SCALES[plan.mode].includes(((ev.midi-(PC[plan.key]??0))%12+12)%12),weak=ev.beat%1!==0;if((chordTone||(weak&&scaleNote))&&when<seconds){addNote(mix,sr,when,ev.midi,beat*ev.duration,hook?.12:.085,profile==="rocktrap"?"rock":"lead",i%2?.16:-.16);if(profile==="rocktrap"&&hook&&i%4===0)addNote(mix,sr,when,ev.midi+12,beat*ev.duration*.7,.045,"rock",i%2?-.25:.25)}}}
+  if(bar%2===0){const phrase=plan.phrase_variants[sec==="final_hook"?2:hook?1:0];for(let i=0;i<phrase.length;i++){const ev=phrase[i],chord=chords[(bar+(i>=4?1:0))%4],when=start+beat*(ev.beat+(i>=4?4:0)),chordTone=chord.pcs.includes(ev.midi%12),scaleNote=SCALES[plan.mode].includes(((ev.midi-(PC[plan.key]??0))%12+12)%12),weak=ev.beat%1!==0;if((chordTone||(weak&&scaleNote))&&when<seconds){addNote(mix,sr,when,ev.midi,beat*ev.duration,hook?.062:.045,profile==="rocktrap"?"rock":"lead",i%2?.16:-.16);if(profile==="rocktrap"&&hook&&i%4===0)addNote(mix,sr,when,ev.midi+12,beat*ev.duration*.7,.024,"rock",i%2?-.25:.25)}}}
  }
- let peak=0;for(let i=0;i<mix.length;i++){mix[i]=Math.tanh(mix[i]*.94)*.86;peak=Math.max(peak,Math.abs(mix[i]))}
+ let peak=0;for(let i=0;i<mix.length;i++)peak=Math.max(peak,Math.abs(mix[i]));const premasterGain=peak>.62?.62/peak:1;for(let i=0;i<mix.length;i++)mix[i]*=premasterGain;
  const manifest={project:"SoundForge Intelligent Original Composition",engine:plan.engine,genre:plan.genre,genre_profile:profile,mood:plan.mood,bpm:plan.bpm,key:plan.key+" "+plan.mode,meter:"4/4",bars:plan.bars,duration_seconds:Number(seconds.toFixed(2)),sample_rate:sr,master_channels:2,master_bit_depth:24,composition:plan,technical_peak:peak,perceptual_status:"pending_user_listening"};return{masterAudio:mix,manifest,duration:seconds}}
 export{composeIntelligently};
