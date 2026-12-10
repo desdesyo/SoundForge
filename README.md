@@ -1,28 +1,31 @@
 # SoundForge
 
-Standalone browser-native audio synthesis workstation. Independent from all game projects and repositories.
+Браузерная музыкальная студия. Каждый новый трек создаётся через обязательный Composition Intelligence pipeline; старые готовые биты и beat-пресеты удалены из активного проекта.
 
-## Player
-The public player is published from this repository's GitHub Pages at `/app/`.
+## Основная студия
+GitHub Pages публикует основной плеер по адресу /app/. Пользователь описывает жанр, настроение, темп, тональность и длину композиции. Синтезатор формирует гармонический контекст, сравнивает 12 вариантов мотива, развивает выбранную идею и рендерит стерео WAV.
 
-The player includes a browser-native original genre-constrained Drill generator (142 BPM, F minor) that exports a master WAV, editable stems, individual synthesized source sounds, and project/report metadata in a ZIP.
+## Единственный способ сочинения
+- app/composition-intelligence.js — контекстный анализ, гармония, кандидаты мотивов, оценка, вариации и рендер.
+- templates/catalog.json — только звуковые события, инструменты и тембровые пресеты; готовых музыкальных композиций в каталоге нет.
+- app/engine.js — браузерный синтез инструментов и технический экспорт.
+- app/sequencer.js — секвенсор.
+- app/mastering.js — локальный адаптивный мастеринг.
 
-## AI Music Generation
+Пресеты разрешены только для тембра и звукоизвлечения. Фиксированные биты, мелодические петли, random-note генерация и обход Composition Intelligence запрещены.
 
-Open `app/ai-studio.html` for the ACE-Step 1.5 integration. The browser page talks to a user-configured ACE-Step REST API; GitHub Pages itself does not provide GPU inference. See [AI generation architecture](docs/AI_GENERATION.md). For no-setup hosted generation, the upstream ACE-Step project currently links to [ACE Music](https://acemusic.ai) as a free option; it is a separate service, not a SoundForge API.
+## Технические ограничения
+GitHub Pages обслуживает статический интерфейс; он не предоставляет GPU-инференс. Внешняя генерация через AI Studio приостановлена, пока её результат нельзя проверять и дорабатывать через обязательную композиционную систему. Локальный рендер не требует платного сервиса.
 
-## Runtime
-JavaScript DSP and Web Audio API run locally in the browser. No Python, paid API, server renderer, or game dependency is required. The player loads `../templates/catalog.json`.
+## Карта проекта
+- app/ — интерфейс, композиционное ядро, звуковой движок, секвенсор и мастеринг
+- templates/catalog.json — только звуковые и инструментальные пресеты
+- knowledge/ — актуальная база знаний и производственные справочники
+- protocol/ — контракт задач
+- library/ — библиотека исходных звуков
+- tools/test-composition-intelligence.mjs — регрессионные тесты композиционного ядра
+- OPERATOR_POLICY.md — обязательные правила работы
+- .internal/MUSICAL_INTELLIGENCE_ROADMAP.md — дальнейшие этапы музыкального интеллекта
 
-## Project map
-- `app/` — mobile player and DSP engine
-- `templates/catalog.json` — registered synthesis recipes
-- `knowledge/` — architecture and sound-design knowledge base
-- `protocol/` — task contract
-- `library/` — source and generated sound library
-- `results/` — technical render reports
-- `OPERATOR_POLICY.md` — binding operating rules
-- `.internal/MUSICAL_INTELLIGENCE_ROADMAP.md` — cross-genre musical intelligence backlog (analysis, hooks, composition search, arrangement and feedback learning)
-- `archive/` — historical Python renderer, not used at runtime
-
-Generated WAVs are exported locally by the browser. Historical report JSON files were transferred; previous binary WAV artifacts were not copied in this pass. Perceptual sound quality remains pending until actual listening review.
+## Критерий качества
+Технический рендер не равен хорошей музыке. Эвристические оценки помогают сравнивать варианты, но финальное художественное решение требует прослушивания реального результата.
