@@ -89,15 +89,15 @@ I. Автономное кеширование/PWA, GitHub sync и провер�
 
 - **A — частично:** локальный browser render/export работает для нескольких активных семейств и генераторов; универсальный исполнитель всех шаблонов и полный экспорт фраз/проектов ещё не завершены.
 - **B — частично:** есть protocol JSON schema и проверки отдельных шаблонов; единая runtime-валидация по схеме не подключена ко всем путям UI и рендера.
-- **C — частично:** Web Audio keyboard, ADSR note-off и voice pool реализованы; sustain pedal, MIDI CC/input, loop/phrase recording и полноценный phrase export остаются.
+- **C — частично:** Web Audio keyboard, ADSR note-off, voice pool и MIDI file import/export в секвенсоре реализованы; sustain pedal, live MIDI input/CC, loop recording и полноценная запись фраз остаются.
 - **D — частично:** FM до 4 операторов, AM, additive, ADSR на оператор, фильтр и LFO есть; дальнейшие алгоритмы и Android/browser audio QA + пользовательское прослушивание остаются.
-- **E — частично:** есть групповой рендер и композиционные секции в beat generators, пространственные профили для отдельных событий и базовый stereo step sequencer; универсальные сцены, полноценный arrange timeline, automation и общий spatial mixer остаются.
+- **E — частично:** Sequencer v2 реализует 8 дорожек, Piano Roll, длительность нот, Velocity, track-gain automation, секционный arrange timeline, JSON project save/load, MIDI import/export, master WAV и 8 stem WAV в ZIP. Ограничения: до 16 тактов, automation пока только громкость дорожки с 16-step кривой на секцию; полноценный clip-based DAW, универсальные сцены и общий spatial mixer остаются.
 - **F — не реализовано:** импорт, индексация и лицензирование пользовательских sample/audio libraries.
 - **G — частично:** есть синтезаторы, пять гитарных и пять флейтовых тембров; гибридные шаблоны животных и механики, а также более реалистичные акустические семейства остаются.
 - **H — не реализовано:** AudioWorklet live engine; WASM не вводить без подтверждённой необходимости и только локально.
 - **I — частично:** GitHub Pages CI/deploy и error registry работают; PWA/offline cache, синхронизация пользовательских проектов и формализованные проверяемые релизы остаются.
 
-Первый многодорожечный секвенсор добавлен как отдельный browser-only инструмент: 8 дорожек, 16 шагов, 1–8 тактов, BPM 60–200, независимые mute/громкость, stereo preview и PCM24 WAV. Это не завершённый DAW: следующий слой — сохранение/загрузка проекта, velocity и длина нот/piano-roll, автоматизация, MIDI и arrange timeline. Все эти пункты должны оставаться отдельными задачами, а не отмечаться готовыми по наличию UI.
+Sequencer v2: browser-only проектный инструмент с 8 дорожками, 16 шагами на такт, 40–240 BPM, named sections, localStorage + JSON project save/load, piano roll MIDI 36–84, note duration, velocity per track/step, track-gain automation, section arrangement, Standard MIDI File import/export, master PCM24 WAV и 8 отдельных PCM24 stem WAV в ZIP. CI проверяет project schema, multi-section render, velocity, automation, MIDI roundtrip, WAV и ZIP. Границы: максимум 16 тактов на рендер, MIDI импорт квантуется к 1/16 и использует первый tempo event; SMPTE timing не поддерживается; Piano Roll сейчас редактирует первый такт выбранной секции; automation — только громкость дорожки, кривая повторяется по тактам секции. Проект сохраняется локально в браузере/JSON, облачной синхронизации нет. Это ещё не полноценный DAW. Browser/Android interaction и слуховая оценка остаются отдельной ручной проверкой.
 
 
 ## Генератор музыкальных групп Drill (1.4.0)
