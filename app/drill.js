@@ -27,6 +27,8 @@ function makeNightRhodes(sr,midi=60,duration=1.12,level=.075){
  }
  return a;
 }
+// Compatibility voice for the UK Drill keys/counter line; reuse the established warm Rhodes DSP.
+function makeDrillPiano(sr,midi=60,duration=1.12,level=.075){return makeNightRhodes(sr,midi,duration,level)}
 function makeDrillStrings(sr,midis,duration=2.8,level=.045){
  const n=Math.floor(sr*duration),a=new Float32Array(n);
  for(let i=0;i<n;i++){
