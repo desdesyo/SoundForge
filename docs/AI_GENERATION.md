@@ -43,3 +43,53 @@ A reliable always-on AI music service needs inference compute. There is no hones
 - A reachable API endpoint with CORS access is required for in-page generation. The upstream ACE-Step 1.5 API currently allows only null/localhost origins by default (`acestep/api/route_setup.py`). For a hosted SoundForge page, the server operator must add `https://desdesyo.github.io` to `allow_origins` (or configure an equivalent restricted origin allowlist) and redeploy the API. Do not use wildcard CORS together with credentialed requests. The browser must reach the API over HTTPS when the page is served over HTTPS.
 - The official ACE-Step Hugging Face Space (`https://huggingface.co/spaces/ACE-Music/Ace-Step-v1.5`) is linked as a hosted demo; it is a separate Gradio app, not a SoundForge API endpoint. The acemusic.ai website is also separate. Its developer API is a paid, credit-based product and must not be described as free or embedded directly in browser code.
 - No audio listening or perceptual quality approval is claimed by this integration.
+
+
+## Deploying a connected ACE-Step server
+
+This is an optional server deployment path. It is **not** deployed by GitHub Pages and requires a separate GPU machine or GPU cloud instance.
+
+### Hardware and install
+
+The upstream install guide currently lists Python 3.11–3.12, approximately 10 GB of core model storage, and at least 4 GB VRAM for DiT-only mode or 6 GB for LM+DiT mode. Performance and memory depend on model, duration, and offload settings. A phone is not a viable host.
+
+On a Linux GPU host:
+
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+git clone https://github.com/ACE-Music/ACE-Step-1.5.git
+cd ACE-Step-1.5
+uv sync
+```
+
+Configure the API to bind on loopback behind a TLS reverse proxy:
+
+```bash
+export ACESTEP_API_HOST=127.0.0.1
+export ACESTEP_API_PORT=8001
+export ACESTEP_API_KEY='generate-a-long-random-secret'
+uv run acestep-api
+```
+
+### CORS allowlist
+
+In the upstream checkout, edit `acestep/api/route_setup.py` and add only this origin to the existing `allow_origins` list:
+
+```python
+"https://desdesyo.github.io",
+```
+
+A minimal patch is included at `deploy/ace-step/soundforge-cors.patch`. Keep the API key enabled. Put the API behind HTTPS and a firewall; do not expose an unauthenticated generation endpoint to the public internet.
+
+### Connect SoundForge
+
+1. Open the AI Studio page served from this repository's `/app/` path.
+2. Enter the HTTPS API base URL (for example `https://music-api.example.com`) and the API key.
+3. Press **Check connection**. The page calls `/health` and `/v1/models`; model choices are populated from the actual server response.
+4. Generate. SoundForge submits `/release_task`, polls `/query_result`, and plays the returned `/v1/audio` file.
+
+Do not put the API key into GitHub files, Pages source, query strings, or a shared public link.
+
+### Free-use reality
+
+The open model weights are free to obtain under their published license, but inference still consumes GPU compute. A persistent, reliable, unlimited public service cannot be promised at zero cost. Community-hosted demos may be free but can sleep, queue, impose limits, or disappear. The linked Hugging Face Space is a separate hosted demo, not the SoundForge backend. The ACE Music developer API is credit-based; website access and API credits are separate.
