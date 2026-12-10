@@ -1,4 +1,4 @@
-import{masterStereo}from"./mastering.js?v=adaptive-mastering-1";
+import{masterStereo}from"./mastering.js?v=adaptive-mastering-2";
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function rng(seed){let s=(seed>>>0)||1;return()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return(s>>>0)/4294967296*2-1}}
 function osc(freq,t){return Math.sin(2*Math.PI*freq*t)}
