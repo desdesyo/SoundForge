@@ -99,8 +99,8 @@ Move SoundForge from rule-based pattern assembly toward a composition system tha
 
 ## Dependencies and relationship to existing work
 
-- This is a shared musical-intelligence workstream; it does not replace the dedicated UK Drill renderer roadmap.
-- Existing genre engines can consume validated analysis/features incrementally, but genre-specific rules and accepted projects remain protected.
+- This is the single cross-genre musical-intelligence workstream. Genre-specific production knowledge may shape groove, instrumentation and mix, but every genre must use the same context-aware composition process.
+- No legacy full-track composition engine remains active. Genre-specific production constraints may be applied only after the composition plan is formed.
 - The browser DSP remains useful for synthesis, editing and rendering. Learned or data-driven composition intelligence is a separate capability and must not be simulated by relabeling fixed templates.
 - Any learned model or external inference service must document its data, license, compute requirements, privacy behavior and actual availability. Do not promise free, unlimited or always-on inference without evidence.
 
@@ -108,6 +108,6 @@ Move SoundForge from rule-based pattern assembly toward a composition system tha
 
 - Binding policy: **APPROVED AND RECORDED** in OPERATOR_POLICY.md section 25.
 - Active phase: **MI-0 — Research corpus and analysis foundation**.
-- Implementation status: **NOT IMPLEMENTED**; MI-0 through MI-5 remain open.
-- Legacy full-track composition paths: **NON-COMPLIANT for new tracks until migrated**; preserve existing accepted projects and playback.
-- Musical/perceptual approval: **PENDING**.
+- Implementation status: **INITIAL COMPOSITION INTELLIGENCE v1 IMPLEMENTED** in app/composition-intelligence.js; MI-0 research/data foundation is partial, MI-1 harmony/motif search is an initial heuristic implementation, and MI-2 through MI-5 remain open. Full compliance is not yet proven.
+- Legacy full-track composition paths: **REMOVED from the active app and catalog**. Instrument synthesis, sequencer and mastering remain available.
+- Automated composition tests: **ADDED; CI verification pending**.\n- Musical/perceptual approval: **PENDING USER LISTENING**.
