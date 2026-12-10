@@ -1,4 +1,4 @@
-// SoundForge Browser DSP 1.2.0 — local FM synthesis, ADSR, LFO, filter and PCM WAV export.
+// SoundForge Browser DSP 1.3.0 — local FM synthesis, ADSR, LFO, filter and PCM WAV export.
 const createVoicePool=(limit=16)=>{const active=new Map(),all=new Set();function forget(v){all.delete(v);if(active.get(v.midi)===v)active.delete(v.midi)}function hardStop(v){if(!v||v.stopped)return;v.stopped=true;try{v.stopSources()}catch{}forget(v)}function begin(midi,v){const prior=active.get(midi);if(prior)hardStop(prior);if(all.size>=limit){let victim=null;for(const item of all)if(!victim||item.startedAt<victim.startedAt)victim=item;if(victim)hardStop(victim)}v.midi=midi;if(typeof v.startedAt!=="number")v.startedAt=Date.now();v.stopped=false;v.hardStop=()=>hardStop(v);all.add(v);active.set(midi,v)}function release(midi,fn){const v=active.get(midi);if(!v||v.stopped)return;active.delete(midi);fn(v)}function ended(v){forget(v)}return{begin,release,ended,hardStop,active,all,limit}}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function rng(seed){let s=(seed>>>0)||1;return()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return(s>>>0)/4294967296*2-1}}
@@ -6,7 +6,30 @@ function profile(name){return({wet_outdoor:{delay:0,early:0,decay:90,mix:.035},d
 function step(sr,seed,r,envName,variant=0){const random=rng(seed+variant*7919),duration=(r.body_ms+r.tail_ms)/1000,n=Math.ceil(sr*duration),x=new Float32Array(n),noise=new Float32Array(n),smooth=new Float32Array(n),a=Math.max(1,Math.floor(sr*r.attack_ms/1000)),d=Math.max(1,sr*r.body_ms*.75/1000);for(let i=0;i<n;i++)noise[i]=random();for(let i=0;i<n;i++){let sum=0,count=0;for(let j=Math.max(0,i-4);j<=Math.min(n-1,i+4);j++){sum+=noise[j];count++}smooth[i]=sum/count}const p=profile(envName);for(let i=0;i<n;i++){const t=i/sr,low=Math.sin(2*Math.PI*(r.low_body_hz*(1-.12*t/duration))*t)*Math.exp(-t*29),high=(noise[i]-smooth[i])*Math.exp(-t*34),trans=i<sr*r.transient_ms/1000?random()*(1-i/(sr*r.transient_ms/1000)):0,surf=i<sr*r.surface_noise_ms/1000?random()*Math.exp(-i/(sr*.018)):0,e=i<a?i/a:Math.exp(-(i-a)/d);x[i]=(.52*low+.12*high+.075*trans+.055*surf)*e}const delay=Math.floor(sr*p.delay/1000);if(delay>0)for(let i=delay;i<n;i++)x[i]+=x[i-delay]*p.early;for(const ms of [19,27,37,53,71,97,131]){const shift=Math.floor(sr*ms/1000),gain=p.mix*.42*Math.exp(-ms/1000/Math.max(.04,p.decay/1000));if(shift)for(let i=shift;i<n;i++)x[i]+=x[i-shift]*gain}let peak=0;for(const v of x)peak=Math.max(peak,Math.abs(v));const scale=.72/Math.max(1e-9,peak);for(let i=0;i<n;i++)x[i]*=scale;return x}
 function group(sr,seed,t,child,env){const r=t.recipe,random=rng(seed),events=[];let cursor=0;for(let i=0;i<12;i++){if(i)cursor+=r.default_interval_seconds*(1+random()*r.timing_variation_percent/100);events.push({at:cursor,gain:1+random()*r.gain_variation_percent/100,variant:i%2})}let end=0;const parts=events.map(e=>{const a=step(sr,seed,child.recipe,env,e.variant),start=Math.floor(e.at*sr);end=Math.max(end,start+a.length);return{start,a,gain:e.gain}}),mix=new Float32Array(end);for(const p of parts)for(let i=0;i<p.a.length;i++)mix[p.start+i]+=p.a[i]*p.gain;let peak=0;for(const v of mix)peak=Math.max(peak,Math.abs(v));const scale=1/Math.max(1,peak/.88);for(let i=0;i<mix.length;i++)mix[i]*=scale;return mix}
 function adsr(t,duration,p){const a=Math.max(.001,p.attack),d=Math.max(.001,p.decay),r=Math.max(.005,p.release),s=clamp(p.sustain,0,1);if(t<a)return t/a;if(t<a+d)return 1-(1-s)*(t-a)/d;if(t<duration-r)return s;return s*clamp((duration-t)/r,0,1)}
-export function renderFmNote(midi,p,sr=48000,duration=2.4){const n=Math.ceil(sr*duration),out=new Float32Array(n),freq=440*Math.pow(2,(midi-69)/12),ratio=p.mod_ratio,index=p.mod_index,attack=p.adsr.attack,decay=p.adsr.decay,sustain=p.adsr.sustain,release=p.adsr.release,depth=p.lfo_depth||0,lfoRate=p.lfo_rate||5,cut=p.filter_hz||18000;let carrier=0,modulator=0,lp=0;const alpha=1-Math.exp(-2*Math.PI*cut/sr);for(let i=0;i<n;i++){const t=i/sr,env=adsr(t,duration,{attack,decay,sustain,release}),lfo=Math.sin(2*Math.PI*lfoRate*t)*depth,modFreq=freq*ratio,mod= Math.sin(modulator)*index*freq,instFreq=freq*Math.pow(2,lfo/1200)+mod;modulator+=2*Math.PI*modFreq/sr;carrier+=2*Math.PI*instFreq/sr;const raw=Math.sin(carrier)*env;lp+=alpha*(raw-lp);out[i]=lp*.78}let peak=0;for(const v of out)peak=Math.max(peak,Math.abs(v));const gain=.86/Math.max(1,peak);for(let i=0;i<n;i++)out[i]*=gain;return out}
+function fmOperators(p){
+ if(Array.isArray(p.operators)&&p.operators.length>=2&&p.operators.length<=4){
+  const ops=p.operators.map(o=>({ratio:clamp(Number(o.ratio)||1,.125,16),level:clamp(Number(o.level??1),0,2),output:clamp(Number(o.output??0),0,2),wave:o.wave||"sine"}));
+  const edges=Array.isArray(p.routing)?p.routing.map(e=>({from:Math.floor(e.from),to:Math.floor(e.to),index:clamp(Number(e.index)||0,0,16)})).filter(e=>e.from>=0&&e.to>=0&&e.from<ops.length&&e.to<ops.length&&e.from!==e.to):[];
+  return{ops,edges}
+ }
+ return{ops:[{ratio:p.mod_ratio||1,level:1,output:0,wave:p.mod_wave||"sine"},{ratio:1,level:1,output:1,wave:p.carrier_wave||"sine"}],edges:[{from:0,to:1,index:p.mod_index||0}]}
+}
+function waveSample(type,phase){if(type==="triangle")return 2/Math.PI*Math.asin(Math.sin(phase));if(type==="square")return Math.tanh(Math.sin(phase)*8);if(type==="sawtooth")return 2*(phase/(2*Math.PI)-Math.floor(.5+phase/(2*Math.PI)));return Math.sin(phase)}
+export function renderFmNote(midi,p,sr=48000,duration=2.4){
+ const n=Math.ceil(sr*duration),out=new Float32Array(n),freq=440*Math.pow(2,(midi-69)/12),attack=p.adsr.attack,decay=p.adsr.decay,sustain=p.adsr.sustain,release=p.adsr.release,depth=p.lfo_depth||0,lfoRate=p.lfo_rate||5,cut=p.filter_hz||18000,{ops,edges}=fmOperators(p),phases=new Float64Array(ops.length),values=new Float64Array(ops.length);let lp=0;
+ const alpha=1-Math.exp(-2*Math.PI*clamp(cut,40,sr*.45)/sr);
+ for(let i=0;i<n;i++){
+  const t=i/sr,env=adsr(t,duration,{attack,decay,sustain,release}),lfo=Math.sin(2*Math.PI*lfoRate*t)*depth;
+  for(let j=0;j<ops.length;j++){
+   let modulation=0;for(const e of edges)if(e.to===j)modulation+=values[e.from]*e.index*freq;
+   const inst=freq*ops[j].ratio*Math.pow(2,lfo/1200)+modulation;
+   phases[j]+=2*Math.PI*inst/sr;values[j]=waveSample(ops[j].wave,phases[j])*ops[j].level;
+  }
+  let raw=0;for(let j=0;j<ops.length;j++)raw+=values[j]*ops[j].output;
+  raw=Math.tanh(raw*.8)*env;lp+=alpha*(raw-lp);out[i]=lp*.78;
+ }
+ let peak=0;for(const v of out)peak=Math.max(peak,Math.abs(v));const gain=.86/Math.max(1,peak);for(let i=0;i<n;i++)out[i]*=gain;return out
+}
 export function renderGuitarNote(midi,p,sr=48000,duration=3.2,seed=1){
  const n=Math.ceil(sr*duration),out=new Float32Array(n),freq=440*Math.pow(2,(midi-69)/12),len=Math.max(2,Math.round(sr/freq)),buf=new Float32Array(len),random=rng(seed+(midi+1)*104729);
  for(let i=0;i<len;i++)buf[i]=random()*(.65+.35*Math.sin(Math.PI*i/len));
@@ -37,11 +60,17 @@ export function createLiveSynth(){
  const C=window.AudioContext||window.webkitAudioContext;if(!C)throw Error("Web Audio API не поддерживается этим браузером");
  const ctx=new C(),master=ctx.createGain(),pool=createVoicePool(16);master.gain.value=.72;master.connect(ctx.destination);
  function envelopeAt(elapsed,p){const a=Math.max(.001,p.adsr.attack),d=Math.max(.001,p.adsr.decay),s=clamp(p.adsr.sustain,0,1);if(elapsed<=0)return .0001;if(elapsed<a)return .0001+(.9999*elapsed/a);if(elapsed<a+d)return 1-(1-s)*((elapsed-a)/d);return s}
- function noteOn(midi,p){ctx.resume();noteOff(midi);const now=ctx.currentTime,freq=440*Math.pow(2,(midi-69)/12),carrier=ctx.createOscillator(),mod=ctx.createOscillator(),modGain=ctx.createGain(),amp=ctx.createGain(),filter=ctx.createBiquadFilter(),lfo=ctx.createOscillator(),lfoGain=ctx.createGain();
- carrier.type=p.carrier_wave||"sine";mod.type=p.mod_wave||"sine";carrier.frequency.value=freq;mod.frequency.value=freq*p.mod_ratio;modGain.gain.value=p.mod_index*freq;mod.connect(modGain);modGain.connect(carrier.frequency);lfo.frequency.value=p.lfo_rate||5;lfoGain.gain.value=p.lfo_depth||0;lfo.connect(lfoGain);lfoGain.connect(carrier.detune);filter.type="lowpass";filter.frequency.value=p.filter_hz||18000;filter.Q.value=.7;
- amp.gain.setValueAtTime(.0001,now);amp.gain.linearRampToValueAtTime(1,now+Math.max(.001,p.adsr.attack));amp.gain.linearRampToValueAtTime(clamp(p.adsr.sustain,0,1),now+Math.max(.001,p.adsr.attack)+Math.max(.001,p.adsr.decay));carrier.connect(filter);filter.connect(amp);amp.connect(master);
- const v={amp,carrier,mod,lfo,release:Math.max(.005,p.adsr.release),startedAt:now,p,stopSources(){carrier.stop();mod.stop();lfo.stop()}};pool.begin(midi,v);carrier.addEventListener("ended",()=>pool.ended(v),{once:true});carrier.start(now);mod.start(now);lfo.start(now)}
- function noteOff(midi){pool.release(midi,v=>{const now=ctx.currentTime,elapsed=Math.max(0,now-v.startedAt),level=envelopeAt(elapsed,v.p);v.amp.gain.cancelScheduledValues(now);v.amp.gain.setValueAtTime(level,now);v.amp.gain.linearRampToValueAtTime(.0001,now+v.release);const stop=now+v.release+.015;v.carrier.stop(stop);v.mod.stop(stop);v.lfo.stop(stop)})}
+ function noteOn(midi,p){
+  ctx.resume();noteOff(midi);const now=ctx.currentTime,freq=440*Math.pow(2,(midi-69)/12),{ops,edges}=fmOperators(p),nodes=ops.map(o=>{const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=o.wave;osc.frequency.value=freq*o.ratio;gain.gain.value=o.level;osc.connect(gain);return{osc,gain,output:o.output}}),amp=ctx.createGain(),filter=ctx.createBiquadFilter(),lfo=ctx.createOscillator(),lfoGain=ctx.createGain();
+  for(const e of edges){const depth=ctx.createGain();depth.gain.value=e.index*freq;nodes[e.from].gain.connect(depth);depth.connect(nodes[e.to].osc.frequency)}
+  for(const node of nodes)if(node.output>0){const out=ctx.createGain();out.gain.value=node.output;node.gain.connect(out);out.connect(filter)}
+  lfo.frequency.value=p.lfo_rate||5;lfoGain.gain.value=p.lfo_depth||0;lfo.connect(lfoGain);
+  for(const node of nodes)lfoGain.connect(node.osc.detune);
+  filter.type="lowpass";filter.frequency.value=clamp(p.filter_hz||18000,40,ctx.sampleRate*.45);filter.Q.value=.7;
+  filter.connect(amp);amp.connect(master);amp.gain.setValueAtTime(.0001,now);amp.gain.linearRampToValueAtTime(1,now+Math.max(.001,p.adsr.attack));amp.gain.linearRampToValueAtTime(clamp(p.adsr.sustain,0,1),now+Math.max(.001,p.adsr.attack)+Math.max(.001,p.adsr.decay));
+  const v={amp,nodes,lfo,release:Math.max(.005,p.adsr.release),startedAt:now,p,stopSources(){for(const node of nodes)node.osc.stop();lfo.stop()}};pool.begin(midi,v);nodes[0].osc.addEventListener("ended",()=>pool.ended(v),{once:true});for(const node of nodes)node.osc.start(now);lfo.start(now)
+ }
+ function noteOff(midi){pool.release(midi,v=>{const now=ctx.currentTime,elapsed=Math.max(0,now-v.startedAt),level=envelopeAt(elapsed,v.p);v.amp.gain.cancelScheduledValues(now);v.amp.gain.setValueAtTime(level,now);v.amp.gain.linearRampToValueAtTime(.0001,now+v.release);const stop=now+v.release+.015;for(const node of v.nodes)node.osc.stop(stop);v.lfo.stop(stop)})}
  function stopAll(){for(const v of [...pool.all])pool.hardStop(v)}
  return{noteOn,noteOff,stopAll,setVolume(v){master.gain.setTargetAtTime(clamp(v,0,1),ctx.currentTime,.025)},get activeVoices(){return pool.all.size},maxVoices:pool.limit};
 }
