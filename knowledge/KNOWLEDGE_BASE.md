@@ -386,3 +386,25 @@ The v1 composition remains the accepted musical reference. v1.1 is a controlled 
 ## 26. Sequencer v2 — project workflow, MIDI, piano roll and arrangement (2026-12-10)
 
 Implemented browser-side: project schema v2 with named sections, BPM, track mute/gain, hit velocity, note events/duration and automation points; localStorage recovery and JSON save/load; arrangement timeline with add/clone/select/delete; piano roll for 808 and Synth across MIDI 36–84; track volume automation with linear sample interpolation; Standard MIDI File import/export with tempo, note events and 1/16 quantization; eight individual PCM24 WAV stems in a ZIP plus master stereo WAV. Render capped at 16 total bars for mobile memory. MIDI import does not yet preserve arbitrary unquantized timing or SMPTE time division. Piano roll UI edits the first bar of each section; imported events retain bar offsets. CI and Android interaction/listening checks required; tests do not establish subjective sound quality.
+
+
+## Adaptive Mastering — обязательный универсальный модуль
+
+Версия: 1.0. Работает локально в браузере, без облачного AI и без отправки аудио.
+
+### Принцип
+- Не существует универсального фиксированного уровня для каждой частоты. Тональный баланс зависит от жанра, аранжировки, тембра и референса.
+- Анализировать спектр по 15 логарифмически распределённым полосам от 31,5 Гц до 16 кГц; сравнивать относительный баланс, а не абсолютные dBFS отдельных полос.
+- Если загружен референс, использовать его спектральный профиль как мягкую цель. Без референса выбирать профиль Hip-Hop/Drill, Balanced Streaming, Acoustic/Pop или Dynamic/Natural.
+- Match EQ ограничивать примерно ±0,85 dB на полосу, с соседним сглаживанием и регулируемой силой коррекции. Не переносить кривую референса буквально.
+- Цепочка: удаление DC/субсоники около 24 Гц → адаптивный тональный EQ → мягкая стерео-связанная bus-компрессия → gain trim по интегральной громкости → peak limiter.
+- Для 48 кГц integrated loudness рассчитывается K-weighting и абсолютным/относительным gating в стиле ITU-R BS.1770. Показатель не заменяет сертифицированный внешний loudness meter.
+- True-peak ceiling по умолчанию −1 dBTP; встроенный детектор использует oversampled linear estimate, поэтому перед профессиональной доставкой проверять итоговый WAV внешним true-peak meter.
+- Профили по умолчанию: Hip-Hop/Drill −10 LUFS; Balanced Streaming −14 LUFS; Acoustic/Pop −14 LUFS; Dynamic/Natural −16 LUFS. Это стартовые цели, не обязательные стандарты для всех релизов.
+- На экспорт мастера применяется мастеринг; stems остаются pre-master, чтобы пользователь мог независимо сводить дорожки.
+- Универсальный UI принимает локальные аудиофайлы и опциональный референс. Ограничение браузерной мобильной обработки: 80 МБ и 180 секунд на файл.
+- Не обещать «коммерческое качество автоматически»: алгоритм — адаптивный стартовый мастеринг, финальное решение требует A/B-прослушивания, проверки моносовместимости, транзиентов и перевода на разных системах.
+
+### Регрессионная проверка
+- `tools/test-mastering.mjs`: анализ спектра, LUFS, профили, ограничение EQ, limiter ceiling и безопасность тишины.
+- Проверять также старые генераторы, секвенсор и экспорт отдельных stems; stems не должны получать мастеринг дважды.
