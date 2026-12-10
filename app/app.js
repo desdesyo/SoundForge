@@ -1,5 +1,5 @@
 import{encodeWav,technicalReport,createLiveSynth,renderFmNote,createLiveGuitarSynth,renderGuitarNote,createLiveFluteSynth,renderFluteNote}from"./engine.js";
-import{renderReferenceBeatProject,renderDrillProject,renderGuitarHookBeat,renderPhonkBeat,renderOriginalNightCityBeat}from"./drill.js?v=night-city-146-v1";
+import{renderReferenceBeatProject,renderDrillProject,renderGuitarHookBeat,renderPhonkBeat,renderOriginalNightCityBeat}from"./drill.js?v=marlow-mode-128-v1";
 import{masterStereo,analyzeMaster}from"./mastering.js?v=guitar-hook-v2-3";
 
 const $=id=>document.getElementById(id);
