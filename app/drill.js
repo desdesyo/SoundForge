@@ -777,7 +777,7 @@ export function renderGuitarHookBeat(seed=781042,task={}){
   const count=Math.floor(sr*duration),out=new Float32Array(count),f=440*Math.pow(2,(midi-69)/12),rand=rng(seed+midi*37+salt);
   let phase=0,body=0,lp=0;
   for(let i=0;i<count;i++){
-   const t=i/sr,attack=1-Math.exp(-t*135),env=attack*Math.exp(-t*1.18);
+   const t=i/sr,attack=1-Math.exp(-t*135),tail=Math.min(1,Math.max(0,(duration-t)/.14)),env=attack*Math.exp(-t*1.18)*tail;
    const bend=t<.065?.006*(1-t/.065):0,vib=t>.22?.00105*Math.sin(2*Math.PI*4.45*(t-.22))*Math.min(1,(t-.22)/.3):0;
    phase+=2*Math.PI*f*(1+bend+vib)/sr;
    const string=Math.sin(phase)+.34*Math.sin(phase*2.003+.035)+.18*Math.sin(phase*3.009+.09)+.095*Math.sin(phase*4.02+.14)+.043*Math.sin(phase*5.04+.2);
