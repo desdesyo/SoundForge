@@ -3,7 +3,7 @@ import {composeIntelligently,renderIntelligentTrack} from "../app/composition-in
 const brief="A bittersweet, memorable vocal-first night-time pop rap instrumental with a rising hook and space for the singer.";
 const input={brief,genre:"Melodic rap / pop",mood:"sad",bpm:118,key:"A",bars:16,variation:20261210};
 const plan=composeIntelligently(input);
-assert.equal(plan.engine,"soundforge_contextual_composition_intelligence_v1");
+assert.equal(plan.engine,"soundforge_contextual_composition_intelligence_v2");
 assert.equal(plan.candidates.length,12,"must compare twelve candidates");
 assert.ok(plan.composition_checks.distinct_candidates>=2,"must retain genuinely distinct candidates");
 assert.equal(plan.harmony.length,4);
