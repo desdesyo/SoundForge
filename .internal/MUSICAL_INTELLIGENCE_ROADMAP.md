@@ -6,7 +6,15 @@
 
 Move SoundForge from rule-based pattern assembly toward a composition system that can study musical examples, identify useful musical relationships, generate alternatives, evaluate them, and revise weak ideas. The system must learn *why* a phrase works in context rather than treating a scale, BPM, chord loop, or genre label as a complete composition.
 
-## Mandatory operating contract\n\n- Every new complete track must use context-aware, motif-led composition intelligence: interpret intent, establish coherent harmony, compose identifiable phrases, balance expectation/surprise, generate genuinely distinct candidates, compare, revise, develop the full arrangement and evaluate the rendered result.\n- No fixed loop, random-note process, preset recipe or single unreviewed candidate may serve as the primary composition mechanism.\n- Existing synthesis templates remain available for sound generation, but cannot dictate or substitute for the composition.\n- Previously accepted tracks remain preserved. A legacy renderer that does not implement this method is not compliant for new full-track generation until upgraded.\n- This is a mandatory target, not a claim that the current software already implements it.\n\n## Non-negotiable principles
+## Mandatory operating contract
+
+- Every new complete track must use context-aware, motif-led composition intelligence: interpret intent, establish coherent harmony, compose identifiable phrases, balance expectation/surprise, generate genuinely distinct candidates, compare, revise, develop the full arrangement and evaluate the rendered result.
+- No fixed loop, random-note process, preset recipe or single unreviewed candidate may serve as the primary composition mechanism.
+- Existing synthesis templates remain available for sound generation, but cannot dictate or substitute for the composition.
+- Previously accepted tracks remain preserved. A legacy renderer that does not implement this method is not compliant for new full-track generation until upgraded.
+- This is a mandatory target, not a claim that the current software already implements it.
+
+## Non-negotiable principles
 
 - Analyze musical context: melody, harmony, bass, rhythm, phrasing, arrangement and sound all interact.
 - Do not claim that any note, scale, chord progression, interval or formula is universally catchy.
@@ -98,6 +106,8 @@ Move SoundForge from rule-based pattern assembly toward a composition system tha
 
 ## Status ledger
 
-- Active phase: **MI-0 — Research corpus and analysis foundation**
-- MI-0 through MI-5: **NOT STARTED**
-- Musical/perceptual approval: **PENDING**
+- Binding policy: **APPROVED AND RECORDED** in OPERATOR_POLICY.md section 25.
+- Active phase: **MI-0 — Research corpus and analysis foundation**.
+- Implementation status: **NOT IMPLEMENTED**; MI-0 through MI-5 remain open.
+- Legacy full-track composition paths: **NON-COMPLIANT for new tracks until migrated**; preserve existing accepted projects and playback.
+- Musical/perceptual approval: **PENDING**.
