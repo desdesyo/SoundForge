@@ -108,7 +108,7 @@ Move SoundForge from rule-based pattern assembly toward a composition system tha
 
 - Binding policy: **APPROVED AND RECORDED** in OPERATOR_POLICY.md section 25.
 - Active phase: **MI-0 — Research corpus and analysis foundation**.
-- Implementation status: **INITIAL COMPOSITION INTELLIGENCE v1 IMPLEMENTED** in app/composition-intelligence.js; MI-0 rights-aware corpus and audio/MIDI analysis are not started; MI-1 harmony/motif search has an initial heuristic implementation, and MI-2 through MI-5 remain open. Full compliance is not yet proven.
+- Implementation status: **INITIAL COMPOSITION INTELLIGENCE v2 IMPLEMENTED** in app/composition-intelligence.js; MI-0 rights-aware corpus and audio/MIDI analysis are not started; MI-1 harmony/motif search has an initial heuristic implementation, and MI-2 through MI-5 remain open. Full compliance is not yet proven.
 - Legacy full-track composition paths: **REMOVED from the active app and catalog**. Instrument synthesis, sequencer and mastering remain available.
 - Automated composition tests: **PASS** in GitHub Actions run #539; Pages build/deploy **SUCCESS** at commit 3e9bfaa1b6453756102350a8753ed03e050d968e.
 - Musical/perceptual approval: **PENDING USER LISTENING**; no claim of artistic acceptance.
@@ -119,3 +119,12 @@ Move SoundForge from rule-based pattern assembly toward a composition system tha
 - The main composition form is preconfigured for an original 32-bar idea at 177 BPM in F# minor, with a user-authored brief describing the desired direction. This is a starting composition brief, not a reproduction of the reference recording.
 - GitHub Actions run #544: build and Pages deploy SUCCESS at `ad9be748a63a7fc6967d92fd4ac5a1d046559ced`.
 - A rendered WAV has not yet been generated or auditioned; the browser app will render it when the user presses the compose/play control. Do not claim audio quality acceptance until listened to.
+
+
+## Candidate diversity correction (2026-12-10)
+- The first composer used a small fixed contour/rhythm lookup and could return near-identical melodic skeletons; a changed seed could be mistaken for a genuinely new idea. This was a structural generation defect, not a user prompt problem.
+- Replaced that path with per-candidate seeded motif construction: variable phrase lengths, multiple contour archetypes, independently generated rhythmic patterns, scale-aware interval movement, chord-context scoring and pitch/rhythm fingerprint deduplication.
+- Search pool: 24 candidate constructions; retain up to 12 structurally distinct candidates. Candidate metadata now exposes archetype and fingerprint for regression checks. This is still heuristic composition, not a trained music model and not proof of artistic quality.
+- Added regression assertions for distinct fingerprints, rhythmic patterns, contours, archetypes and new-variation changes. Browser cache token advanced to ci-5.
+- Current CI run #548 is queued at the time of this note; do not claim the new version is deployed until that run succeeds.
+- Remaining limitation: full-track arrangement still reuses a motif within section phrases and has not passed perceptual listening. MI-0…MI-5 remain incomplete.
