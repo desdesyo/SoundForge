@@ -55,14 +55,14 @@ function buildCandidate(index,root,mode,progression,mood,seed){
   if(i>0&&rand()>.68){const step=[-2,-1,1,2,3][Math.floor(rand()*5)];midi=prev+step;while(!scale.includes(((midi-root)%12+12)%12))midi+=step>0?1:-1}
   const strong=Math.abs(rhythm[i]-Math.round(rhythm[i]))<.001;
   // Strong beats resolve toward the tonic chord; pickups may use any contextual scale tone.
-  const tonicChord=harmony[0];
-  if(strong){let best=midi,bestDistance=Infinity;for(let candidate=midi-12;candidate<=midi+12;candidate++){if(tonicChord.pcs.includes(((candidate%12)+12)%12)&&Math.abs(candidate-midi)<bestDistance){best=candidate;bestDistance=Math.abs(candidate-midi)}}midi=best}
-  const chord=tonicChord,pc=((midi%12)+12)%12,anchor=chord.pcs.includes(pc);
+  const barIndex=i>=4?1:0,phraseChord=harmony[barIndex];
+  if(strong){let best=midi,bestDistance=Infinity;for(let candidate=midi-12;candidate<=midi+12;candidate++){if(phraseChord.pcs.includes(((candidate%12)+12)%12)&&Math.abs(candidate-midi)<bestDistance){best=candidate;bestDistance=Math.abs(candidate-midi)}}midi=best}
+  const chord=phraseChord,pc=((midi%12)+12)%12,anchor=chord.pcs.includes(pc);
   if(anchor)score+=strong?2.4:1.1;else score+=strong?-.8:.8;
   const distance=Math.abs(midi-prev);
   if(distance>7){leaps++;score-=distance>12?2:0.7}else if(distance>=2&&distance<=5)score+=.8;else if(distance===0){repeats++;score+=archetype.name==="repeated-hook"?.35:-.65}
   const nextBeat=rhythm[i+1]??4,delta=nextBeat-rhythm[i],duration=Math.max(.32,Math.min(1.65,delta*(rand()>.72?.94:.82)));
-  notes.push({midi,beat:rhythm[i],duration,degree,anchor,velocity:.78+rand()*.2});
+  notes.push({midi,beat:rhythm[i],duration,degree,anchor,barIndex,chordPcs:[...chord.pcs],velocity:.78+rand()*.2});
   prev=midi;
  }
  const last=notes.at(-1),tonic=(root+scale[0])%12,third=(root+scale[2])%12;
@@ -109,15 +109,27 @@ function addNote(buf,sr,start,midi,duration,level,wave="pluck",pan=0){
   buf[(at+i)*2]+=v*l;buf[(at+i)*2+1]+=v*r;
  }
 }
+function kickHit(buf,sr,start,level,seed){
+ const at=Math.floor(start*sr),n=Math.min(Math.floor(.24*sr),buf.length/2-at);if(n<=0)return;
+ const rand=rng(seed);let phase=0,lp=0;
+ for(let i=0;i<n;i++){
+  const t=i/sr,freq=48+92*Math.exp(-t*34);phase+=2*Math.PI*freq/sr;
+  const body=Math.sin(phase)*Math.exp(-t*17);
+  const noise=rand()*2-1;lp+=.22*(noise-lp);
+  const click=(noise-lp)*Math.exp(-t*210);
+  const sample=(body*.92+click*.22)*level;
+  buf[(at+i)*2]+=sample*.707;buf[(at+i)*2+1]+=sample*.707;
+ }
+}
 function noiseHit(buf,sr,start,duration,level,seed,filter=1){const n=Math.min(Math.floor(duration*sr),buf.length/2-Math.floor(start*sr));if(n<=0)return;const at=Math.floor(start*sr),r=rng(seed);let lp=0;for(let i=0;i<n;i++){const t=i/sr,w=r()*2-1;lp+=filter*(w-lp);const env=Math.exp(-t*(duration>0.2?19:45)),v=(w-lp)*env*level;buf[(at+i)*2]+=v*.707;buf[(at+i)*2+1]+=v*.707}}
 export function renderIntelligentTrack(input={}){const plan=composeIntelligently(input),sr=48000,beat=60/plan.bpm,seconds=plan.bars*4*beat,n=Math.ceil(seconds*sr),mix=new Float32Array(n*2),sectionAt=bar=>plan.sections.find(s=>bar>=s.from&&bar<s.to)?.name||"verse",chords=plan.harmony,profile=plan.genre_profile;
  const patterns={rocktrap:{verseKick:[0,1.5,2.75],hookKick:[0,1,2,2.75,3.5],verseHat:[0,.5,1,1.5,2.5,3],hookHat:[0,.5,1,1.5,2,2.5,3,3.5],snare:2},drill:{verseKick:[0,1.75,3.25],hookKick:[0,1.5,2.75,3.5],verseHat:[0,.75,1.5,2.5,3.25],hookHat:[0,.5,1.25,1.75,2.5,3,3.5],snare:2.5},afro:{verseKick:[0,1.5,2.5],hookKick:[0,1,2.5,3.5],verseHat:[0,.5,1.5,2,3,3.5],hookHat:[0,.5,1,1.5,2,2.5,3,3.5],snare:2},rnb:{verseKick:[0,2.5],hookKick:[0,1.5,2.5],verseHat:[0,1,2,3],hookHat:[0,.5,1.5,2,3,3.5],snare:2},pop:{verseKick:[0,2],hookKick:[0,1,2,3],verseHat:[0,1,2,3],hookHat:[0,.5,1,1.5,2,2.5,3,3.5],snare:2},electronic:{verseKick:[0,1,2,3],hookKick:[0,1,2,3],verseHat:[0,.5,1,1.5,2,2.5,3,3.5],hookHat:[0,.5,1,1.5,2,2.5,3,3.5],snare:2},acoustic:{verseKick:[0,2.5],hookKick:[0,2,3.5],verseHat:[1,3],hookHat:[0,1,2,3],snare:2},ambient:{verseKick:[],hookKick:[0],verseHat:[],hookHat:[0,2],snare:2},melodic:{verseKick:[0,2.5],hookKick:[0,1,2,3],verseHat:[0,1,2,3],hookHat:[0,.5,1,1.5,2,2.5,3,3.5],snare:2}};
- const groove=patterns[profile]||patterns.melodic;
+ const groove=patterns[profile]||patterns.melodic;let kickEvents=0;
  for(let bar=0;bar<plan.bars;bar++){const sec=sectionAt(bar),ch=chords[bar%4],start=bar*4*beat,hook=sec.includes("hook"),intro=sec==="intro",bridge=sec==="bridge",pre=sec==="pre_hook";for(const midi of ch.tones)addNote(mix,sr,start,midi,beat*(profile==="ambient"?4.2:3.8),(intro?.009:bridge?.008:hook?.013:.01)*(profile==="rocktrap"?.62:1),"pad",midi%2?.18:-.18);if(profile==="rocktrap"&&!intro){const riff=[0,1.5,2.5,3.25],powerRoot=ch.tones[0]-12,powerFifth=powerRoot+7;for(let q=0;q<riff.length;q++){const at=start+beat*riff[q],dur=beat*(q===3?.48:.9),level=hook?.058:bridge?.032:.045;addNote(mix,sr,at,powerRoot,dur,level,"rock",-.28);addNote(mix,sr,at,powerFifth,dur,level*.72,"rock",.28);if(q===0)addNote(mix,sr,at,powerRoot+12,dur*.7,level*.22,"rock",.05)}}addNote(mix,sr,start+beat*(profile==="drill"?.12:0),ch.tones[0]-12,beat*2.7,profile==="ambient"?.026:profile==="rnb"?.048:hook?.072:.052,"bass",0);
-  if(!intro&&!bridge&&profile!=="ambient"){const snareAt=start+beat*groove.snare;noiseHit(mix,sr,snareAt,.16,hook?.075:.052,plan.seed+bar*7,.18);const kickBeats=pre?[...groove.verseKick,3.5]:hook?groove.hookKick:groove.verseKick;for(const b of kickBeats)addNote(mix,sr,start+beat*b,36,.19,hook?.085:.062,"bass",0);const hats=pre?groove.hookHat:hook?groove.hookHat:groove.verseHat;for(const h of hats)noiseHit(mix,sr,start+beat*h,.035,profile==="afro"?.024:.018,plan.seed+bar*31+Math.round(h*10),.8);if(profile==="afro"){for(const p of [.75,2.25,3.25])noiseHit(mix,sr,start+beat*p,.07,.032,plan.seed+bar*53+Math.round(p*10),.32)}if(profile==="rocktrap"){noiseHit(mix,sr,start+beat*groove.snare,.075,.045,plan.seed+bar*91,.65);if(hook)noiseHit(mix,sr,start+beat*3.5,.055,.045,plan.seed+bar*19,.7)}}
+  if(!intro&&!bridge&&profile!=="ambient"){const snareAt=start+beat*groove.snare;noiseHit(mix,sr,snareAt,.16,hook?.075:.052,plan.seed+bar*7,.18);const kickBeats=pre?[...groove.verseKick,3.5]:hook?groove.hookKick:groove.verseKick;for(const b of kickBeats){kickHit(mix,sr,start+beat*b,hook?.255:.205,plan.seed+bar*101+Math.round(b*16));kickEvents++}const hats=pre?groove.hookHat:hook?groove.hookHat:groove.verseHat;for(const h of hats)noiseHit(mix,sr,start+beat*h,.035,profile==="afro"?.024:.018,plan.seed+bar*31+Math.round(h*10),.8);if(profile==="afro"){for(const p of [.75,2.25,3.25])noiseHit(mix,sr,start+beat*p,.07,.032,plan.seed+bar*53+Math.round(p*10),.32)}if(profile==="rocktrap"){noiseHit(mix,sr,start+beat*groove.snare,.075,.045,plan.seed+bar*91,.65);if(hook)noiseHit(mix,sr,start+beat*3.5,.055,.045,plan.seed+bar*19,.7)}}
   else if(bridge&&bar%2===0&&profile!=="ambient")addNote(mix,sr,start+beat*2.5,36,.18,.07,"bass",0);
-  if(bar%2===0){const phrase=plan.phrase_variants[sec==="final_hook"?2:hook?1:0];for(let i=0;i<phrase.length;i++){const ev=phrase[i],chord=chords[(bar+(i>=4?1:0))%4],when=start+beat*(ev.beat+(i>=4?4:0)),chordTone=chord.pcs.includes(ev.midi%12),scaleNote=SCALES[plan.mode].includes(((ev.midi-(PC[plan.key]??0))%12+12)%12),weak=ev.beat%1!==0;if(scaleNote&&when<seconds){addNote(mix,sr,when,ev.midi,beat*ev.duration,hook?.062:.045,profile==="rocktrap"?"rock":"lead",i%2?.16:-.16);if(profile==="rocktrap"&&hook&&i%4===0)addNote(mix,sr,when,ev.midi+12,beat*ev.duration*.7,.024,"rock",i%2?-.25:.25)}}}
+  if(bar%2===0){const phrase=plan.phrase_variants[sec==="final_hook"?2:hook?1:0];for(let i=0;i<phrase.length;i++){const ev=phrase[i],chord=chords[(bar+(i>=4?1:0))%4],when=start+beat*(ev.beat+(i>=4?4:0)),chordTone=chord.pcs.includes(ev.midi%12),scaleNote=SCALES[plan.mode].includes(((ev.midi-(PC[plan.key]??0))%12+12)%12),weak=ev.beat%1!==0;if(scaleNote&&when<seconds){addNote(mix,sr,when,ev.midi,beat*ev.duration,hook?.062:.045,profile==="rocktrap"?"rock":"lead",i%2?.16:-.16);}}}
  }
  let peak=0;for(let i=0;i<mix.length;i++)peak=Math.max(peak,Math.abs(mix[i]));const premasterGain=peak>.62?.62/peak:1;for(let i=0;i<mix.length;i++)mix[i]*=premasterGain;
- const manifest={project:"SoundForge Intelligent Original Composition",engine:plan.engine,genre:plan.genre,genre_profile:profile,mood:plan.mood,bpm:plan.bpm,key:plan.key+" "+plan.mode,meter:"4/4",bars:plan.bars,duration_seconds:Number(seconds.toFixed(2)),sample_rate:sr,master_channels:2,master_bit_depth:24,composition:plan,technical_peak:peak,perceptual_status:"pending_user_listening"};return{masterAudio:mix,manifest,duration:seconds}}
+ const manifest={project:"SoundForge Intelligent Original Composition",engine:plan.engine,genre:plan.genre,genre_profile:profile,mood:plan.mood,bpm:plan.bpm,key:plan.key+" "+plan.mode,meter:"4/4",bars:plan.bars,duration_seconds:Number(seconds.toFixed(2)),sample_rate:sr,master_channels:2,master_bit_depth:24,composition:plan,technical_peak:peak,kick_events:kickEvents,perceptual_status:"pending_user_listening"};return{masterAudio:mix,manifest,duration:seconds}}
 export{composeIntelligently};
