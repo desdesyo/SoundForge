@@ -879,19 +879,19 @@
       }
     ],
     "development_roadmap": {
-      "document": ".internal/UK_DRILL_PRODUCTION_ROADMAP.md",
-      "policy": "mandatory_ordered_implementation",
+      "document": ".internal/MUSICAL_INTELLIGENCE_ROADMAP.md",
+      "policy": "single_mandatory_cross_genre_composition_pipeline",
       "phase_order": [
-        "P0",
-        "P1",
-        "P2",
-        "P3",
-        "P4"
+        "MI-0",
+        "MI-1",
+        "MI-2",
+        "MI-3",
+        "MI-4",
+        "MI-5"
       ],
-      "active_phase": "P0",
+      "active_phase": "MI-0",
       "later_phases_blocked_until_previous_acceptance": true,
-      "perceptual_approval_required": true,
-      "protected_reference": "Night Drive Melodic Rap v1.1"
+      "perceptual_approval_required": true
     }
   }
 }
