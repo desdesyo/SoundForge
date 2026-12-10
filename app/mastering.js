@@ -26,9 +26,10 @@ function bandRms(data,sr,f,q=1.7){
  return Math.sqrt(sum/Math.max(1,count));
 }
 function spectrum(data,sr){
- const mono=new Float32Array(data.length/2);for(let i=0;i<mono.length;i++)mono[i]=(data[i*2]+data[i*2+1])*.5;
+ const total=data.length/2,windowFrames=Math.min(total,Math.round(sr*6)),starts=total<=windowFrames?[0]:[0,Math.floor((total-windowFrames)/2),total-windowFrames],mono=new Float32Array(windowFrames*starts.length);let offset=0;
+ for(const start of starts){for(let i=0;i<windowFrames;i++){const p=(start+i)*2;mono[offset+i]=(data[p]+data[p+1])*.5}offset+=windowFrames}
  const levels=BANDS.map(f=>db(bandRms(mono,sr,f)));const mean=levels.reduce((a,b)=>a+b,0)/levels.length;
- return{centers:BANDS,db:levels,relative:levels.map(x=>x-mean)};
+ return{centers:BANDS,db:levels,relative:levels.map(x=>x-mean),sampled_seconds:Number((mono.length/sr).toFixed(2))};
 }
 function kWeightLufs(data,sr){
  if(sr!==48000)return null;
@@ -71,7 +72,7 @@ export function masterStereo(input,sr=48000,options={}){
  const before=analyzeMaster(input,sr),audio=new Float32Array(input);
  // Remove DC and inaudible rumble before tonal correction.
  for(let ch=0;ch<2;ch++){const lane=new Float32Array(audio.length/2);for(let i=0;i<lane.length;i++)lane[i]=audio[i*2+ch];biquad(lane,sr,"highpass",24,.707);for(let i=0;i<lane.length;i++)audio[i*2+ch]=lane[i]}
- const current=spectrum(audio,sr),target=options.referenceSpectrum?.relative?.length===BANDS.length?options.referenceSpectrum.relative:profile.shape;
+ const current=before.spectrum,target=options.referenceSpectrum?.relative?.length===BANDS.length?options.referenceSpectrum.relative:profile.shape;
  const delta=smooth(target.map((v,i)=>clamp(v-current.relative[i],-1.6,1.6)));
  const corrections=[];
  for(let i=0;i<EQ.length;i++){const band=BANDS.reduce((best,f,j)=>Math.abs(Math.log(f/EQ[i]))<Math.abs(Math.log(BANDS[best]/EQ[i]))?j:best,0);const g=clamp(delta[band]*amount*.48,-.85,.85);if(Math.abs(g)>.06)corrections.push({frequency:EQ[i],gain_db:Number(g.toFixed(2))})}
