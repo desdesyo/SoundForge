@@ -19,6 +19,7 @@ const bright=composeIntelligently({...input,mood:"bright",mode:undefined,variati
 assert.equal(bright.mode,"major");
 assert.equal(composeIntelligently({...input,mood:"bright",mode:"minor",variation:3}).mode,"minor");
 assert.equal(composeIntelligently({...input,genre:"Drill"}).genre_profile,"drill");
+assert.equal(composeIntelligently({...input,genre:"Trap rock"}).genre_profile,"rocktrap");
 assert.equal(composeIntelligently({...input,genre:"Afro-pop"}).genre_profile,"afro");
 assert.equal(composeIntelligently({...input,genre:"Ambient cinematic"}).genre_profile,"ambient");
 const rendered=renderIntelligentTrack({...input,bars:16});
