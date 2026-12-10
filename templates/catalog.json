@@ -778,8 +778,8 @@
   },
   "genre_knowledge_base": {
     "version": "1.0.0",
-    "policy": "mandatory_before_every_genre_beat_generation",
-    "rule": "Genre is not a decorative label. Select a regional substyle, then enforce its tempo feel, drum pocket, bass behavior, melodic palette, arrangement and mix rules in the actual renderer. Never substitute a generic trap/EDM groove and call it drill.",
+    "policy": "production_profile_after_mandatory_composition_intelligence",
+    "rule": "Genre is not a decorative label. First create the full musical plan through Composition Intelligence: key, harmony, motifs, candidate comparison and section development. Only after the composition plan is selected may genre production profiles shape drum pocket, bass behavior, instrumentation, arrangement density and mix. Genre recipes must never write the melody or replace the composition pipeline.",
     "shared_drill_identity": {
       "meter": "4/4",
       "feel": "half_time",
