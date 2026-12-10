@@ -301,3 +301,22 @@ Mandatory synthesis rules carried forward from the user's production method and 
 - Keep the artist references (ANDRO, Palagin, Slava Marlow, HammAli & Navai, Cakeboy, GONE.Fludd, Баста, Bugatti Music / Black Star) as broad original production principles only. Never copy exact melodies, MIDI, samples, presets or arrangements.
 
 The v1 composition remains the accepted musical reference. v1.1 is a controlled bass-only refinement. Technical tests and deployment do not replace the user's listening review of the revised bass.
+
+## Synthesizer runtime iteration 1.9.0 — live FM envelope correctness
+
+Дата: 2026-12-10.
+
+### Реализовано в браузерном движке
+- Live FM note-off теперь вычисляет фактический уровень ADSR на момент отпускания клавиши: раннее отпускание во время Attack/Decay больше не начинает Release с ошибочного уровня Sustain.
+- Release выполняется отдельным линейным спадом до практически нулевого уровня, после чего carrier, modulator и LFO останавливаются.
+- Сохранены значения Attack, Decay, Sustain и Release из зарегистрированного пресета; новые неутверждённые параметры не добавлялись.
+- Общий регулятор громкости теперь управляет FM, гитарным и флейтовым движками одинаково.
+
+### Изменённые файлы
+- app/engine.js
+- app/app.js
+
+### Статус проверки
+- Кодовые изменения внесены в main.
+- Требуется браузерная проверка на Android и desktop: короткое нажатие в каждой фазе ADSR, длинное удержание, полифония, повторное нажатие той же ноты, остановка и синхронная работа громкости всех семейств.
+- Перцептивная оценка тембров остаётся pending_listening. Не считать этап акустически принятым только по факту изменения кода.
