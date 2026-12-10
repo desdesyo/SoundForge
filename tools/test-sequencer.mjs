@@ -3,7 +3,7 @@ import {DEFAULT_PATTERN,renderStepProject,encodeStepWav,TRACKS} from "../app/seq
 const a=renderStepProject(DEFAULT_PATTERN,{bpm:142,bars:2});
 assert.equal(a.track_ids.length,8);assert.equal(a.left.length,a.right.length);
 assert.ok(Math.abs(a.duration_seconds-2*4*60/142)<.001);
-assert.ok(a.peak>0&&a.peak<=.961);
+assert.ok(a.peak>0&&a.peak<=.961);assert.ok(a.raw_peak>=a.peak);
 const b=renderStepProject(DEFAULT_PATTERN,{bpm:142,bars:2});
 assert.deepEqual(a.left,b.left);assert.deepEqual(a.right,b.right);
 const muted=renderStepProject(DEFAULT_PATTERN,{bpm:142,bars:2,mutes:{kick:true}});
