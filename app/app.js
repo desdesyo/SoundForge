@@ -34,7 +34,7 @@ async function boot(){
   $("toneDescription").textContent=selectedPreset().description;
   $("octave").addEventListener("change",()=>{octave=Number($("octave").value);releaseAll();renderKeys()});
   $("volume").addEventListener("input",()=>{const v=Number($("volume").value);fmSynth.setVolume(v/100);guitarSynth.setVolume(v/100);fluteSynth.setVolume(v/100);document.querySelector(".vol-value").textContent=v+"%"});
-  $("stop").addEventListener("click",releaseAll);$("export").addEventListener("click",exportNote);$("drillExport").addEventListener("click",exportDrill);$("drillPlay").addEventListener("click",playDrill);$("drillStop").addEventListener("click",stopDrill);for(const id of ["compositionBrief","compositionGenre","compositionMood","compositionBpm","compositionKey","compositionMode","compositionBars"]){$(id).addEventListener("input",invalidateComposition);$(id).addEventListener("change",invalidateComposition)}
+  $("stop").addEventListener("click",releaseAll);$("export").addEventListener("click",exportNote);for(const id of ["compositionBrief","compositionGenre","compositionMood","compositionBpm","compositionKey","compositionMode","compositionBars"]){$(id).addEventListener("input",invalidateComposition);$(id).addEventListener("change",invalidateComposition)}
   $("drillPlay").addEventListener("click",playDrill);$("drillStop").addEventListener("click",stopDrill);$("drillExport").addEventListener("click",exportDrill);
   $("playDemo").addEventListener("click",()=>{const midi=selectedMidi,p=selectedPreset(),voice=synthFor(p);voice.noteOn(midi,p);setTimeout(()=>voice.noteOff(midi),1400)});
   state("Готов · звук создаётся на устройстве");
@@ -93,7 +93,7 @@ async function playDrill(){
  try{
   if(drillPlaying){drillOffset=Math.min(drillMasterBuffer.duration,drillOffset+(drillContext.currentTime-drillStartedAt));drillSource?.stop();drillSource=null;drillPlaying=false;b.textContent="▶ Продолжить";state("Пауза · музыкальная композиция");return}
   if(!drillContext){const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)throw Error("Браузер не поддерживает Web Audio");drillContext=new Ctx({sampleRate:48000})}
-  await drillContext.resume();await ensureDrillAudio();
+  await drillContext.resume();await ensureDrillAudio(drillOffset===0);
   if(drillOffset>=drillMasterBuffer.duration)drillOffset=0;
   drillSource=drillContext.createBufferSource();drillSource.buffer=drillMasterBuffer;drillSource.connect(drillContext.destination);
   drillStartedAt=drillContext.currentTime;drillPlaying=true;b.textContent="Ⅱ Пауза";
