@@ -110,5 +110,5 @@ Move SoundForge from rule-based pattern assembly toward a composition system tha
 - Active phase: **MI-0 — Research corpus and analysis foundation**.
 - Implementation status: **INITIAL COMPOSITION INTELLIGENCE v1 IMPLEMENTED** in app/composition-intelligence.js; MI-0 rights-aware corpus and audio/MIDI analysis are not started; MI-1 harmony/motif search has an initial heuristic implementation, and MI-2 through MI-5 remain open. Full compliance is not yet proven.
 - Legacy full-track composition paths: **REMOVED from the active app and catalog**. Instrument synthesis, sequencer and mastering remain available.
-- Automated composition tests: **ADDED; CI verification pending**.
-- Musical/perceptual approval: **PENDING USER LISTENING**.
+- Automated composition tests: **PASS** in GitHub Actions run #539; Pages build/deploy **SUCCESS** at commit 3e9bfaa1b6453756102350a8753ed03e050d968e.
+- Musical/perceptual approval: **PENDING USER LISTENING**; no claim of artistic acceptance.
