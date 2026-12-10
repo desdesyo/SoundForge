@@ -26,7 +26,7 @@ export function renderFmNote(midi,p,sr=48000,duration=2.4){
   for(let j=0;j<ops.length;j++){
    let fm=0,am=0;for(const edge of edges)if(edge.to===j){if(edge.type==="am")am+=values[edge.from]*edge.index;else fm+=values[edge.from]*edge.index*freq}
    phases[j]+=2*Math.PI*(freq*ops[j].ratio*Math.pow(2,lfo/1200)+fm)/sr;
-   const opEnv=ops[j].envelope?envelopeAtTime(t,ops[j].envelope):1;
+   const opEnv=ops[j].envelope?adsr(t,duration,ops[j].envelope):1;
    envs[j]=opEnv;values[j]=waveSample(ops[j].wave,phases[j])*ops[j].level*opEnv*(mode==="am"?clamp(1+am,0,2):1);
   }
   let raw=0;for(let j=0;j<ops.length;j++)raw+=values[j]*ops[j].output;
@@ -65,8 +65,8 @@ export function createLiveSynth(){
  const ctx=new C(),master=ctx.createGain(),pool=createVoicePool(16);master.gain.value=.72;master.connect(ctx.destination);
  function envelopeAt(elapsed,p){return envelopeReleaseLevel(elapsed,p)}
  function noteOn(midi,p){
-  ctx.resume();noteOff(midi);const now=ctx.currentTime,freq=440*Math.pow(2,(midi-69)/12),{ops,edges,mode}=fmOperators(p),nodes=ops.map(o=>{const osc=ctx.createOscillator(),env=ctx.createGain(),ampMod=ctx.createGain(),out=ctx.createGain();osc.type=o.wave;osc.frequency.value=freq*o.ratio;env.gain.value=o.level;osc.connect(env);env.connect(ampMod);ampMod.gain.value=1;out.gain.value=o.output;env.connect(out);return{osc,env,ampMod,out,output:o.output,operatorEnv:o.envelope}}),amp=ctx.createGain(),filter=ctx.createBiquadFilter(),lfo=ctx.createOscillator(),lfoGain=ctx.createGain();
-  for(let i=0;i<nodes.length;i++){const node=nodes[i];if(node.operatorEnv){const a=node.operatorEnv.attack,d=node.operatorEnv.decay;node.env.gain.setValueAtTime(.0001,now);node.env.gain.linearRampToValueAtTime(node.operatorEnv.sustain>0?node.env.gain.value:1,now+a);node.env.gain.linearRampToValueAtTime(node.operatorEnv.sustain,now+a+d)}}
+  ctx.resume();noteOff(midi);const now=ctx.currentTime,freq=440*Math.pow(2,(midi-69)/12),{ops,edges,mode}=fmOperators(p),nodes=ops.map(o=>{const osc=ctx.createOscillator(),env=ctx.createGain(),ampMod=ctx.createGain(),out=ctx.createGain();osc.type=o.wave;osc.frequency.value=freq*o.ratio;env.gain.value=o.level;osc.connect(env);env.connect(ampMod);ampMod.gain.value=1;out.gain.value=o.output;ampMod.connect(out);return{osc,env,ampMod,out,output:o.output,operatorEnv:o.envelope,level:o.level}}),amp=ctx.createGain(),filter=ctx.createBiquadFilter(),lfo=ctx.createOscillator(),lfoGain=ctx.createGain();
+  for(let i=0;i<nodes.length;i++){const node=nodes[i];if(node.operatorEnv){const a=node.operatorEnv.attack,d=node.operatorEnv.decay;node.env.gain.setValueAtTime(.0001,now);node.env.gain.linearRampToValueAtTime(node.level,now+a);node.env.gain.linearRampToValueAtTime(node.level*node.operatorEnv.sustain,now+a+d)}}
   for(const edge of edges){const depth=ctx.createGain();depth.gain.value=edge.index*(edge.type==="fm"?freq:1);nodes[edge.from].env.connect(depth);if(edge.type==="am"){depth.connect(nodes[edge.to].ampMod.gain);nodes[edge.to].ampMod.gain.setValueAtTime(1,now)}else depth.connect(nodes[edge.to].osc.frequency)}
   for(const node of nodes)if(node.output>0)node.out.connect(filter);
   lfo.frequency.value=p.lfo_rate||5;lfoGain.gain.value=p.lfo_depth||0;lfo.connect(lfoGain);for(const node of nodes)lfoGain.connect(node.osc.detune);
@@ -74,7 +74,7 @@ export function createLiveSynth(){
   amp.gain.setValueAtTime(.0001,now);amp.gain.linearRampToValueAtTime(1,now+Math.max(.001,p.adsr.attack));amp.gain.linearRampToValueAtTime(clamp(p.adsr.sustain,0,1),now+Math.max(.001,p.adsr.attack)+Math.max(.001,p.adsr.decay));
   const v={amp,nodes,lfo,release:Math.max(.005,p.adsr.release),startedAt:now,p,stopSources(){for(const node of nodes)node.osc.stop();lfo.stop()}};pool.begin(midi,v);nodes[0].osc.addEventListener("ended",()=>pool.ended(v),{once:true});for(const node of nodes)node.osc.start(now);lfo.start(now)
  }
- function noteOff(midi){pool.release(midi,v=>{const now=ctx.currentTime,elapsed=Math.max(0,now-v.startedAt),level=envelopeAt(elapsed,v.p.adsr);v.amp.gain.cancelScheduledValues(now);v.amp.gain.setValueAtTime(level,now);v.amp.gain.linearRampToValueAtTime(.0001,now+v.release);for(const node of v.nodes){if(node.operatorEnv){const env=node.operatorEnv,opLevel=envelopeReleaseLevel(elapsed,env);node.env.gain.cancelScheduledValues(now);node.env.gain.setValueAtTime(node.env.gain.value,now);node.env.gain.linearRampToValueAtTime(.0001,now+env.release)} }const stop=now+Math.max(v.release,...v.nodes.map(x=>x.operatorEnv?.release||0))+.015;for(const node of v.nodes)node.osc.stop(stop);v.lfo.stop(stop)})}
+ function noteOff(midi){pool.release(midi,v=>{const now=ctx.currentTime,elapsed=Math.max(0,now-v.startedAt),level=envelopeAt(elapsed,v.p.adsr);v.amp.gain.cancelScheduledValues(now);v.amp.gain.setValueAtTime(level,now);v.amp.gain.linearRampToValueAtTime(.0001,now+v.release);for(const node of v.nodes){if(node.operatorEnv){const env=node.operatorEnv,opLevel=envelopeReleaseLevel(elapsed,env)*node.level;node.env.gain.cancelScheduledValues(now);node.env.gain.setValueAtTime(opLevel,now);node.env.gain.linearRampToValueAtTime(.0001,now+env.release)} }const stop=now+Math.max(v.release,...v.nodes.map(x=>x.operatorEnv?.release||0))+.015;for(const node of v.nodes)node.osc.stop(stop);v.lfo.stop(stop)})}
  function stopAll(){for(const v of [...pool.all])pool.hardStop(v)}
  return{noteOn,noteOff,stopAll,setVolume(v){master.gain.setTargetAtTime(clamp(v,0,1),ctx.currentTime,.025)},get activeVoices(){return pool.all.size},maxVoices:pool.limit};
 }
