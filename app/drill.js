@@ -955,7 +955,7 @@ export function renderOriginalNightCityBeat(seed=14612026,task={}){
   {name:"Dadd9",root:38,notes:[50,54,57,64],tones:[69,74,78,81]},
   {name:"A6",root:33,notes:[57,61,64,66],tones:[69,73,76,78]}
  ];
- const sectionAt=bar=>bar<8?"intro":bar<24?"verse_a":bar<32?"pre_hook":bar<48?"hook_a":bar<64?"verse_b":bar<72?"breakdown":bar<76?"build":"hook_b";
+ const sectionAt=bar=>bar<8?"intro":bar<24?"verse_a":bar<32?"pre_hook":bar<48?"hook_a":bar<64?"verse_b":bar<72?"breakdown":bar<76?"build":bar<92?"hook_b":"outro";
  const kickPatterns={verse:[[0,2.5,3.25],[0,1.75,3],[0,2.25,3.5],[0,1.5,2.75]],pre:[[0,1.75,2.75,3.5],[0,2,3.25]],hook:[[0,1.5,2.75,3.5],[0,1.25,2.5,3.25],[0,1.75,2.5,3.5],[0,1.5,2.75,3.25]],build:[[0,2],[0,1.5,3]],breakdown:[[],[2.5]]};
  const hatPatterns={verse:[[0,.75,1.5,2.5,3.25],[0,.5,1.75,2.5,3.5],[0,1,1.75,2.75,3.5]],pre:[[0,.5,1.25,2,2.75,3.5],[0,.75,1.5,2.25,3,3.5]],hook:[[0,.5,1.25,1.75,2.5,3,3.5],[0,.75,1.25,2,2.5,3.25,3.75],[0,.5,1.5,2.25,2.75,3.5]],build:[[0,.5,1,1.5,2,2.5,3,3.5]]};
  const leadCache=new Map(),counterCache=new Map(),pianoCache=new Map(),padCache=new Map(),stringCache=new Map();
@@ -969,13 +969,13 @@ export function renderOriginalNightCityBeat(seed=14612026,task={}){
  const phrases=[phraseA,phraseB,phraseC];
  for(let bar=0;bar<bars;bar++){
   const sec=sectionAt(bar),ci=bar%4,ch=chords[ci],start=bar*4*beat,cycle=Math.floor(bar/4);
-  const hook=sec==="hook_a"||sec==="hook_b",verse=sec==="verse_a"||sec==="verse_b",intro=sec==="intro",pre=sec==="pre_hook",breakdown=sec==="breakdown",build=sec==="build",outro=sec==="hook_b"&&bar>=92;
+  const hook=sec==="hook_a"||sec==="hook_b",verse=sec==="verse_a"||sec==="verse_b",intro=sec==="intro",pre=sec==="pre_hook",breakdown=sec==="breakdown",build=sec==="build",outro=sec==="outro";
   const kset=verse?kickPatterns.verse[cycle%4]:pre?kickPatterns.pre[cycle%2]:hook?kickPatterns.hook[cycle%4]:build?kickPatterns.build[cycle%2]:breakdown?kickPatterns.breakdown[cycle%2]:[];
   for(const x of kset)at(drums,kick,start+x*beat,hook?.68:verse?.52:pre?.58:.42);
   if(!intro&&!breakdown&&bar<92)at(drums,snare,start+2*beat,hook?.72:verse?.58:pre?.62:.46);
   if(hook&&bar%4===3)at(drums,clap,start+2*beat,.24);
   const hset=verse?hatPatterns.verse[cycle%3]:pre?hatPatterns.pre[cycle%2]:hook?hatPatterns.hook[cycle%3]:build?hatPatterns.build[0]:[];
-  for(let i=0;i<hset.length;i++)at(drums,hat,start+hset[i]*beat,(i===0||i===hset.length-1?.08:.055)*(hook?1:.82));
+  for(let i=0;i<hset.length;i++)at(drums,hat,start+hset[i]*beat,((i===0||i===hset.length-1)?.08:.055)*(hook?1:.82));
   if((hook||pre||build)&&bar%4===3)for(const x of [3.25,3.5,3.6667,3.8333])at(drums,hat,start+x*beat,.042);
   if(hook&&bar%2===1)at(drums,shaker,start+3.75*beat,.18);
   if(!intro&&!breakdown){
