@@ -77,8 +77,8 @@ Required musical principles:
 **Legacy compatibility and release gate:**
 - Only instrument and sound-design templates remain usable for synthesis, timbre, instrument behavior, rendering, editing and export. No full-track composition template remains in the active catalog.
 - At the user's direction, all prior generated beat compositions, beat presets, and track-specific references are being removed from the active project. No old beat may be reused, treated as a reference, or restored as a fallback. Instrument synthesis assets and the mastering/sequencer tools remain.
-- Until a renderer actually implements the required composition-intelligence path, it is not compliant for creating a new complete track. It may remain available for playback, editing, sound design and technical experiments, but must not be represented as satisfying this composition standard.
-- External generative models are not exempt: a prompt alone is not proof of compliance. SoundForge must analyze the returned composition, produce evidence/features, compare or revise where supported, and label unsupported capabilities honestly.
+- The active browser renderer now routes new tracks through an initial heuristic implementation in app/composition-intelligence.js. This is the only active full-track composition path. It is a partial implementation, not proof that MI-0 through MI-5 are complete; keep unsupported analysis/revision capabilities explicitly marked as incomplete.
+- External full-track generation is currently disabled because returned audio cannot yet be reliably analyzed and revised through this pipeline. Do not re-enable it until it passes the same analysis, comparison, revision, test and listening gates.
 - No phase or track may be marked complete without implementation evidence, tests, and listening review. If listening is unavailable, perceptual acceptance remains pending.
 
 This rule is mandatory for every future SoundForge track. There is no user-facing “old/simple/random composition” mode that bypasses it.
