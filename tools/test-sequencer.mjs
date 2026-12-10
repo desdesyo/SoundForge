@@ -6,5 +6,6 @@ const auto=structuredClone(p);auto.sections[0].automation.kick=[{step:0,value:0}
 const multi=structuredClone(p);multi.sections.push({...structuredClone(p.sections[0]),id:"s2",name:"Hook",bars:2});assert.equal(renderStepProject(multi).bars,6);assert.equal(validateSequencerProject(multi),true);
 assert.equal(await encodeStepWav(r).slice(0,4).text(),"RIFF");
 const midi=exportMidi(p),file=Object.assign(new Blob([midi]),{name:"roundtrip.mid"}),round=await importMidi(file);assert.equal(round.bpm,142);assert.ok(round.sections[0].bars>=4);assert.ok(round.sections[0].hits.kick.length);assert.ok(round.sections[0].notes.bass.length);assert.ok(round.sections[0].notes.bass.some(x=>x.bar===3));
-const zip=await encodeStemsZip(r);assert.equal(await zip.slice(0,2).text(),"PK");\nconst bad=structuredClone(p);bad.sections[0].bars=30;assert.throws(()=>validateSequencerProject(bad));
+const zip=await encodeStemsZip(r);assert.equal(await zip.slice(0,2).text(),"PK");
+const bad=structuredClone(p);bad.sections[0].bars=30;assert.throws(()=>validateSequencerProject(bad));
 console.log("Sequencer v2 tests passed: project schema, arrangement, note duration/velocity, automation, MIDI roundtrip and PCM24 WAV.");
