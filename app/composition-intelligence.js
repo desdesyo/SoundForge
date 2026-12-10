@@ -137,7 +137,7 @@ export function renderIntelligentTrack(input={}){const plan=composeIntelligently
 export function renderMelodySample(input={}){
  const plan=composeIntelligently(input),sr=48000,beat=60/plan.bpm,seconds=8*beat,n=Math.ceil(seconds*sr),mix=new Float32Array(n*2),section=input.previewSection||"hook",timbre=input.ensemble?.[section]?.lead||"lead_synth";
  const phrase=plan.lead_motif;
- for(let i=0;i<phrase.length;i++){const ev=phrase[i],when=beat*(ev.beat+(i>=4?4:0));if(when>=seconds)continue;addNote(mix,sr,when,ev.midi,beat*ev.duration,.11,"lead",0,timbre)}
+ if(timbre!=="none")for(let i=0;i<phrase.length;i++){const ev=phrase[i],when=beat*(ev.beat+(i>=4?4:0));if(when>=seconds)continue;addNote(mix,sr,when,ev.midi,beat*ev.duration,.11,"lead",0,timbre)}
  let peak=0;for(const x of mix)peak=Math.max(peak,Math.abs(x));const gain=peak>.55?.55/peak:1;for(let i=0;i<mix.length;i++)mix[i]*=gain;
  return{masterAudio:mix,duration:seconds,manifest:{sample_rate:sr,duration_seconds:Number(seconds.toFixed(2)),composition:plan,kind:"isolated_melody_sample",instrument:timbre,technical_peak:peak*gain}};
 }
