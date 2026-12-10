@@ -737,3 +737,54 @@ export function renderReferenceBeatProject(template,seed=912604,task={}){
  const data=task.operation==="preview"?null:zip(files);
  return{data,manifest,validation,files:files.map(x=>x.name),duration,peak:peak*gain,metrics,masterAudio:stereo};
 }
+
+
+// Original Guitar Hook Drill: straight pocket, acoustic-string foundation and restrained synthetic vocal texture.
+function makeGHAcoustic(sr,midi,duration=2.15,level=.105,seed=1){
+ const n=Math.floor(sr*duration),out=new Float32Array(n),f=440*Math.pow(2,(midi-69)/12),rand=rng(seed);let phase=0,body=0,low=0;
+ for(let i=0;i<n;i++){const t=i/sr,attack=1-Math.exp(-t*180),release=t<.11?1:Math.exp(-(t-.11)*1.55),env=attack*release;phase+=2*Math.PI*f*(1+.00025*Math.sin(2*Math.PI*3.1*t))/sr;const string=Math.sin(phase)+.36*Math.sin(phase*2.002+.04)+.19*Math.sin(phase*3.01+.1)+.105*Math.sin(phase*4.02+.16)+.045*Math.sin(phase*5.04+.22);const pick=i<sr*.012?rand()*Math.exp(-t*260)*.11:0;body+=.27*((string*env+pick)-body);low+=.08*(body-low);out[i]=(body*.78+low*.22)*level}return out;
+}
+function makeGHChoir(sr,midis,duration=3.7,level=.018){
+ const n=Math.floor(sr*duration),out=new Float32Array(n);
+ for(let i=0;i<n;i++){const t=i/sr,fade=Math.min(1,t/.48)*Math.min(1,(duration-t)/.62),env=Math.max(0,fade);let sum=0;for(let j=0;j<midis.length;j++){const f=440*Math.pow(2,(midis[j]-69)/12),vib=1+.002*Math.sin(2*Math.PI*(4.1+j*.17)*t+j*.6),ph=2*Math.PI*f*vib*t;const vowel=Math.sin(ph)+.48*Math.sin(ph*2.03)+.18*Math.sin(ph*3.9)+.055*Math.sin(ph*6.1),breath=(Math.sin(2*Math.PI*1730*t+j*1.7)+.5*Math.sin(2*Math.PI*2460*t+j))*.008;sum+=vowel+breath}out[i]=sum/midis.length*env*level}return out;
+}
+function makeGHBass(sr,midi,duration=1.72,level=.34){
+ const n=Math.floor(sr*duration),out=new Float32Array(n),f=440*Math.pow(2,(midi-69)/12);let ph=0,lp=0;for(let i=0;i<n;i++){const t=i/sr,env=Math.min(1,t/.0045)*Math.exp(-t*.78);ph+=2*Math.PI*f/sr;const raw=Math.sin(ph)+.18*Math.sin(ph*2.005)+.055*Math.sin(ph*3.01);lp+=.24*(raw-lp);out[i]=Math.tanh(lp*2.25)*env*level}return out;
+}
+export function renderGuitarHookBeat(seed=781042,task={}){
+ const sr=48000,bpm=140,beat=60/bpm,bars=32,duration=bars*4*beat,n=Math.ceil(duration*sr);
+ const tracks={kick:new Float32Array(n),snare:new Float32Array(n),hats:new Float32Array(n),bass:new Float32Array(n),guitar:new Float32Array(n),hook:new Float32Array(n),choir:new Float32Array(n),fx:new Float32Array(n)};
+ const kick=makeKick(sr,{duration:.31,base_hz:48,sweep_hz:88,sweep_decay:23,decay:19,level:.82,transient_seconds:.009,transient_gain:.13});
+ const snare=makeSnare(sr,{duration:.22,lowpass:.105,noise_gain:.66,tone_hz:198,tone_gain:.14,decay:28,attack_seconds:.007,attack_boost:1.24});
+ const hat=makeHat(sr,false,{closed:{duration:.052,lowpass:.13,metallic_hz:[7200,9300,11400],metallic_gain:.025,noise_gain:.68,decay:62,level:.48},open:{duration:.12,lowpass:.12,metallic_hz:[6800,8900,10800],metallic_gain:.022,noise_gain:.65,decay:24,level:.34}});
+ const progression=[{root:42,chord:[54,57,61],hook:[73,76,78]},{root:38,chord:[50,54,57],hook:[69,73,74]},{root:45,chord:[52,57,61],hook:[73,76,81]},{root:40,chord:[52,56,59],hook:[71,74,76]}];
+ const section=bar=>bar<4?"intro":bar<12?"verse_a":bar<16?"pre_hook":bar<24?"hook_a":bar<28?"verse_b":"hook_b";
+ const guitarVoice=new Map(),hookVoice=new Map(),choirVoice=new Map(),kickTimes=[];
+ const getG=m=>{if(!guitarVoice.has(m))guitarVoice.set(m,makeGHAcoustic(sr,m,2.25,.095,seed+m*11));return guitarVoice.get(m)};
+ const getH=m=>{if(!hookVoice.has(m))hookVoice.set(m,makeGHAcoustic(sr,m,.94,.082,seed+m*19));return hookVoice.get(m)};
+ const getC=v=>{const k=v.join("-");if(!choirVoice.has(k))choirVoice.set(k,makeGHChoir(sr,v,3.7,.017));return choirVoice.get(k)};
+ const addAt=(dst,src,sec,g=1)=>{const at=Math.floor(sec*sr);for(let i=0;i<src.length&&at+i<dst.length;i++)dst[at+i]+=src[i]*g};
+ for(let bar=0;bar<bars;bar++){
+  const sec=section(bar),v=bar%4,ch=progression[v],start=bar*4*beat,hook=sec==="hook_a"||sec==="hook_b",intro=sec==="intro",pre=sec==="pre_hook",verse=sec.startsWith("verse");
+  if(!intro||bar>=2)for(const beatNo of [0,2])ch.chord.forEach((m,j)=>addAt(tracks.guitar,getG(m),start+beatNo*beat+j*.008,(hook?.72:pre?.66:.62)*(j===0?1:.82)));
+  for(const b of [0,2]){const at=start+b*beat;kickTimes.push(at);addAt(tracks.kick,kick,at,.72);addAt(tracks.bass,makeGHBass(sr,ch.root,1.72,.36),at,.94)}
+  if(!intro)for(const b of [1,3])addAt(tracks.snare,snare,start+b*beat,hook?.47:.4);
+  if(!intro)for(let h=0;h<8;h++)addAt(tracks.hats,hat,start+h*.5*beat,(h%2===0?.105:.073)*(hook?1.06:1));
+  if(hook||pre){const notes=ch.hook,phrase=[{b:.5,n:notes[0]},{b:1.5,n:notes[1]},{b:2.5,n:notes[2]}];if(bar%4===3)phrase.push({b:3.5,n:notes[1]});for(const e of phrase)addAt(tracks.hook,getH(e.n),start+e.b*beat,hook?.94:.58)}
+  else if(verse&&bar%2===1)addAt(tracks.hook,getH(ch.hook[0]),start+2.5*beat,.28);
+  if(hook&&bar%2===0)addAt(tracks.choir,getC(ch.chord.map(m=>m+12)),start,.92);
+  if(pre&&bar%4===3){const rise=makeRiser(sr,{duration:.55,filter_start:.025,filter_sweep:.42,rise_power:1.7,level:.07});addAt(tracks.fx,rise,start+3.45*beat,.7)}
+ }
+ for(const at of kickTimes){const s=Math.floor(at*sr);for(let j=0;j<sr*.085&&s+j<n;j++)tracks.bass[s+j]*=1-.13*Math.exp(-j/(sr*.025))}
+ highpassInPlace(tracks.guitar,sr,105);highpassInPlace(tracks.hook,sr,145);highpassInPlace(tracks.choir,sr,260);highpassInPlace(tracks.hats,sr,6500);highpassInPlace(tracks.snare,sr,120);
+ lowpassInPlace(tracks.guitar,sr,7800);lowpassInPlace(tracks.hook,sr,9200);lowpassInPlace(tracks.choir,sr,5200);
+ const master=new Float32Array(n*2);let peak=0;
+ for(let i=0;i<n;i++){const low=tracks.kick[i]*.84+tracks.bass[i]*.82,mid=tracks.guitar[i]*.83+tracks.hook[i]*.91+tracks.choir[i]*.5+tracks.fx[i]*.45,drum=tracks.snare[i]*.78+tracks.hats[i]*.62,l=low+mid*.9+drum;master[i*2]=l;master[i*2+1]=l;peak=Math.max(peak,Math.abs(l))}
+ const gain=Math.min(1,.89/Math.max(.000001,peak));for(let i=0;i<master.length;i++)master[i]*=gain;for(const a of Object.values(tracks))for(let i=0;i<a.length;i++)a[i]*=gain;
+ const files=[{name:"Guitar_Hook_Drill_140_BPM.wav",data:encodeWav(master,sr,2,24)}];for(const [name,data] of Object.entries(tracks))files.push({name:"stems/"+name+".wav",data:encodeWav(data,sr,1,24)});
+ const manifest={project:"Guitar Hook Drill · Original",version:"1.0",bpm,key:"F# minor",meter:"4/4",bars,duration_seconds:Number(duration.toFixed(3)),sample_rate:sr,master_channels:2,master_bit_depth:24,lead_instrument:"acoustic guitar with natural release",lead:"acoustic guitar hook",vocal_layer:"synthetic female-voiced background vowel pad",drum_programming:"straight 4/4; kick and bass aligned; backbeat snare; even eighth hats",mix:"restrained, centered low end, clear transient hats, no dense rolls",seed};
+ files.push({name:"project.json",data:JSON.stringify({...manifest,arrangement:["intro 4 bars","verse A 8 bars","pre-hook 4 bars","hook A 8 bars","verse B 4 bars","hook B 4 bars"],production:{kick_and_bass:"same beat anchors 1 and 3",hats:"straight eighth notes, alternating velocity",guitar:"procedural acoustic-string model with pick transient and natural decay",background_vocal:"synthetic female-voiced wordless vowel pad; not a real or cloned singer"}},null,2)});
+ files.push({name:"report.json",data:JSON.stringify({status:"rendered_pending_listening",sample_rate:sr,channels:2,bit_depth:24,peak_dbfs:Number((20*Math.log10(Math.max(1e-9,peak*gain))).toFixed(3)),clipping:false,listening_status:"pending_listening"},null,2)});
+ if(task.operation==="preview")return{data:null,manifest,files:[],duration,peak:peak*gain,masterAudio:master};
+ return{data:zip(files),manifest,files:files.map(x=>x.name),duration,peak:peak*gain,masterAudio:master};
+}
