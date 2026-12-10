@@ -4,7 +4,7 @@ const brief="A bittersweet, memorable vocal-first night-time pop rap instrumenta
 const input={brief,genre:"Melodic rap / pop",mood:"sad",bpm:118,key:"A",bars:16,variation:20261210};
 const plan=composeIntelligently(input);
 assert.equal(plan.engine,"soundforge_contextual_composition_intelligence_v2");
-assert.equal(plan.candidates.length,12,"must compare twelve candidates");
+assert.equal(plan.candidates.length,16,"must retain sixteen diverse candidates from a larger search");
 assert.ok(plan.composition_checks.distinct_candidates>=2,"must retain genuinely distinct candidates");
 assert.equal(plan.harmony.length,4);
 assert.ok(plan.lead_motif.length>=6 && plan.lead_motif.length<=10,"motifs should have varied phrase lengths");
@@ -33,11 +33,11 @@ assert.equal(composeIntelligently({...input,genre:"Drill"}).genre_profile,"drill
 assert.equal(composeIntelligently({...input,genre:"Trap rock"}).genre_profile,"rocktrap");
 assert.equal(composeIntelligently({...input,genre:"Afro-pop"}).genre_profile,"afro");
 assert.equal(composeIntelligently({...input,genre:"Ambient cinematic"}).genre_profile,"ambient");
-const sample=renderMelodySample({...input,ensemble:{hook:{lead:"piano_felt"}}});assert.ok(sample.masterAudio instanceof Float32Array);assert.equal(sample.manifest.kind,"isolated_melody_sample");assert.equal(sample.manifest.instrument,"piano_felt");
+const sample=renderMelodySample({...input,ensemble:{hook:{lead:"piano_felt"}}});assert.ok(sample.masterAudio instanceof Float32Array);assert.equal(sample.manifest.kind,"ensemble_sample");assert.ok(sample.manifest.roles.includes("piano_felt"));assert.ok(sample.manifest.roles.includes("bass_808"));assert.ok(sample.manifest.roles.includes("kick_punch"));assert.ok(sample.manifest.instrument_count>=4,"sample must audition the selected ensemble, not only one instrument");
 const silentEnsemble=Object.fromEntries(["intro","verse","pre_hook","hook","bridge","final_hook"].map(section=>[section,{bass:"none",harmony:"none",lead:"none",kick:"none",hat:"none",snare:"none"}]));
 const silentTrack=renderIntelligentTrack({...input,bars:16,ensemble:silentEnsemble});
 assert.equal(silentTrack.manifest.kick_events,0,"none must disable kick events");
-assert.ok(silentTrack.masterAudio.every(x=>Math.abs(x)<1e-12),"all roles set to none must produce silence");assert.ok(sample.manifest.duration_seconds>0);
+assert.ok(silentTrack.masterAudio.every(x=>Math.abs(x)<1e-12),"all roles set to none must produce silence");assert.ok(sample.manifest.duration_seconds>0);\nconst sampleAlt=renderMelodySample({...input,variation:20261211,sampleMode:true,previewSection:"hook",ensemble:{hook:{lead:"lead_guitar",harmony:"guitar_acoustic",bass:"bass_pick",kick:"kick_deep",hat:"hat_shaker",snare:"snare_clap"}}});\nassert.notDeepEqual(sample.masterAudio,sampleAlt.masterAudio,"new sample generation must produce a distinct phrase and ensemble sound");\nconst leadOnly=renderMelodySample({...input,previewSection:"hook",ensemble:{hook:{lead:"lead_synth",harmony:"none",bass:"none",kick:"none",hat:"none",snare:"none"}}});\nassert.deepEqual(leadOnly.manifest.roles,["lead_synth"],"single-role audition must remain possible");
 const rendered=renderIntelligentTrack({...input,bars:16,lockedMelody:sample.manifest.composition.lead_motif,ensemble:{hook:{bass:"bass_pick",harmony:"piano_grand",kick:"kick_deep",hat:"hat_bright",lead:"lead_guitar"}}});
 assert.ok(rendered.masterAudio instanceof Float32Array);
 assert.equal(rendered.manifest.sample_rate,48000);
@@ -50,4 +50,4 @@ assert.ok(rendered.manifest.composition.composition_checks.candidate_count===12)
 assert.ok(rendered.manifest.technical_peak<=.621,"premaster must retain headroom instead of clipping");
 assert.ok(rendered.manifest.kick_events>0,"non-ambient arrangement must contain dedicated audible kick events");assert.equal(rendered.manifest.locked_melody,true,"full track must retain the approved melody sample");
 const altEnsemble=renderIntelligentTrack({...input,bars:16,lockedMelody:sample.manifest.composition.lead_motif,ensemble:{hook:{bass:"bass_sub",harmony:"piano_felt",kick:"kick_soft",hat:"hat_shaker",lead:"lead_piano"}}});assert.notDeepEqual(rendered.masterAudio,altEnsemble.masterAudio,"per-section ensemble choices must alter the rendered sound");
-console.log("Composition intelligence OK: 12 candidates, tonal checks, mood-aware harmony, reproducibility, variation, arrangement and finite 48 kHz stereo render.");
+console.log("Composition intelligence OK: 48 searched candidates / 16 distinct options, tonal checks, mood-aware harmony, reproducibility, variation, arrangement and finite 48 kHz stereo render.");
