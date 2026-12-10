@@ -112,3 +112,10 @@ Move SoundForge from rule-based pattern assembly toward a composition system tha
 - Legacy full-track composition paths: **REMOVED from the active app and catalog**. Instrument synthesis, sequencer and mastering remain available.
 - Automated composition tests: **PASS** in GitHub Actions run #539; Pages build/deploy **SUCCESS** at commit 3e9bfaa1b6453756102350a8753ed03e050d968e.
 - Musical/perceptual approval: **PENDING USER LISTENING**; no claim of artistic acceptance.
+
+
+## Genre profile added: original Trap Rock (2026-12-10)
+- Added a dedicated `Trap rock` composition profile to the main composer, with original electric-guitar-like saturated power-chord voicing, half-time snare, trap hats, 808 bass and hook/verse density contrast.
+- The main composition form is preconfigured for an original 32-bar idea at 177 BPM in F# minor, with a user-authored brief describing the desired direction. This is a starting composition brief, not a reproduction of the reference recording.
+- GitHub Actions run #544: build and Pages deploy SUCCESS at `ad9be748a63a7fc6967d92fd4ac5a1d046559ced`.
+- A rendered WAV has not yet been generated or auditioned; the browser app will render it when the user presses the compose/play control. Do not claim audio quality acceptance until listened to.
