@@ -80,7 +80,7 @@ async function ensureDrillAudio(force=false){
  $("drillStatus").textContent="Анализирую контекст, гармонию и музыкальные мотивы…";
  await new Promise(resolve=>setTimeout(resolve,20));
  const result=renderIntelligentTrack(input);
- const mastering=masterStereo(result.masterAudio,48000,{profile:"hiphop",amount:.34,targetLufs:-12,ceilingDbtp:-1});
+ const genre=input.genre.toLowerCase(),masterProfile=genre.includes("ambient")?"dynamic":genre.includes("acoustic")?"acoustic":genre.includes("pop")||genre.includes("electronic")?"balanced":"hiphop",targetLufs=masterProfile==="dynamic"?-15:masterProfile==="acoustic"?-14:masterProfile==="balanced"?-12:-11;const mastering=masterStereo(result.masterAudio,48000,{profile:masterProfile,amount:.34,targetLufs,ceilingDbtp:-1});
  result.masterAudio=mastering.audio;result.manifest.mastering=mastering.report;
  currentComposition=result;currentCompositionKey=fingerprint;drillMasterBuffer=buildDrillBuffer(result);drillBufferVariant=fingerprint;
  const plan=result.manifest.composition,top=plan.candidates[0];
