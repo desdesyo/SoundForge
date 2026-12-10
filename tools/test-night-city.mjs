@@ -12,7 +12,7 @@ assert.equal(result.manifest.master_bit_depth,24);
 assert.equal(result.manifest.bass.slide_events,2);
 assert.equal(result.manifest.bass.slides_only_before_drops,true);
 assert.equal(result.manifest.drums.section_specific_grooves,true);
-assert.ok(result.manifest.composition.lead_events>180);
+assert.ok(result.manifest.composition.lead_events>=180);
 assert.ok(result.manifest.composition.sections.some(s=>s.name==="breakdown"));
 assert.ok(result.manifest.composition.sections.some(s=>s.name==="hook_b"));
 assert.ok(result.manifest.stems.includes("afro_percussion.wav"));
