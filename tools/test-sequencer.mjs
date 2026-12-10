@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import {createSequencerProject,renderStepProject,encodeStepWav,exportMidi,importMidi,validateSequencerProject,encodeStemsZip,TRACKS} from "../app/sequencer.js";
 const p=createSequencerProject(),r=renderStepProject(p);assert.equal(TRACKS.length,8);assert.equal(r.track_ids.length,8);assert.ok(r.peak>0&&r.peak<=.961);assert.equal(r.bars,4);assert.ok(r.stems.bass.some(x=>x!==0));
 const changed=structuredClone(p);changed.sections[0].notes.bass[0].duration=8;changed.sections[0].notes.bass[0].velocity=40;assert.notDeepEqual(r.stems.bass,renderStepProject(changed).stems.bass);
+const velocity=structuredClone(p);velocity.sections[0].velocity.kick={0:12};assert.notDeepEqual(r.stems.kick,renderStepProject(velocity).stems.kick);
 const auto=structuredClone(p);auto.sections[0].automation.kick=[{step:0,value:0},{step:15,value:1}];assert.notDeepEqual(r.stems.kick,renderStepProject(auto).stems.kick);
 const multi=structuredClone(p);const shortSection={...structuredClone(p.sections[0]),id:"s2",name:"Hook",bars:2,notes:{bass:p.sections[0].notes.bass.filter(x=>x.bar<2),synth:p.sections[0].notes.synth.filter(x=>x.bar<2)}};multi.sections.push(shortSection);assert.equal(renderStepProject(multi).bars,6);assert.equal(validateSequencerProject(multi),true);
 assert.equal(await encodeStepWav(r).slice(0,4).text(),"RIFF");
