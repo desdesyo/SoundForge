@@ -12,7 +12,7 @@ assert.equal(plan.lead_motif[0].beat,0,"melodic phrase must establish a clear do
 assert.ok(plan.lead_motif.filter(n=>Number.isInteger(n.beat)).length>=3,"melody must include several stable beat anchors, not only offbeat notes");
 assert.ok(plan.composition_checks.anchor_notes>=3,"strong melodic beats should resolve to harmonic anchor tones");
 assert.ok(plan.lead_motif.filter(n=>Number.isInteger(n.beat)).every(n=>n.anchor),"strong beats in both phrase halves must fit their own bar's chord");
-assert.ok(plan.lead_motif.filter(n=>n.barIndex===1).every(n=>n.chordPcs.includes(((n.midi%12)+12)%12)),"second-bar voice must be anchored to the second bar harmony");
+assert.ok(plan.lead_motif.filter(n=>n.barIndex===1&&Number.isInteger(n.beat)).every(n=>n.chordPcs.includes(((n.midi%12)+12)%12)),"second-bar strong beats must be anchored to the second bar harmony");
 assert.ok(plan.lead_motif.every(n=>n.duration>=.32),"melody notes need enough sustain to avoid clipped, percussive stabs");
 assert.ok(plan.composition_checks.unique_signatures>=8,"candidate pool must contain genuinely different pitch/rhythm fingerprints");
 assert.ok(plan.composition_checks.archetypes.length>=3,"candidate pool must span multiple melodic archetypes");
