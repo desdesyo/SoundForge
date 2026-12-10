@@ -1,3 +1,5 @@
+> **Scope restriction:** this document is a production/sound-design reference only (instrument roles, rhythm feel, arrangement, mix and workflow observations). It is not an alternative method for writing melodies or harmony. All composition decisions must go through SoundForge Composition Intelligence as defined in OPERATOR_POLICY.md §25.
+
 # Методика «Школа Битмейкинга» — рабочая база для SoundForge
 
 Версия: 1.0.0  
