@@ -137,3 +137,5 @@ Move SoundForge from rule-based pattern assembly toward a composition system tha
 - Reduced mastering loudness targets and processing amount; ceiling now -1.5 dBTP.
 - Added regression checks for downbeat start, stable beat anchors, note sustain and premaster headroom. CI run #553 pending at time of update; do not call deployed until it passes.
 - This is a technical correction; actual melody quality still needs listening and further composition work.
+
+- Additional melodic correction: strong beats are now explicitly pulled toward tonic-chord tones; random interval substitutions are reduced, and the renderer no longer suppresses strong scale notes merely because they are not chord tones of the current bar. This addresses the prior bug that could leave only weak-subdivision notes audible.
