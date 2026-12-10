@@ -1,5 +1,5 @@
 import{encodeWav,technicalReport,createLiveSynth,renderFmNote,createLiveGuitarSynth,renderGuitarNote,createLiveFluteSynth,renderFluteNote}from"./engine.js";
-import{renderIntelligentTrack}from"./composition-intelligence.js?v=ci-5";
+import{renderIntelligentTrack}from"./composition-intelligence.js?v=ci-6";
 import{masterStereo,analyzeMaster}from"./mastering.js?v=guitar-hook-v2-3";
 
 const $=id=>document.getElementById(id);
@@ -80,7 +80,7 @@ async function ensureDrillAudio(force=false){
  $("drillStatus").textContent="Анализирую контекст, гармонию и музыкальные мотивы…";
  await new Promise(resolve=>setTimeout(resolve,20));
  const result=renderIntelligentTrack(input);
- const genre=input.genre.toLowerCase(),masterProfile=genre.includes("ambient")?"dynamic":genre.includes("acoustic")?"acoustic":genre.includes("pop")||genre.includes("electronic")?"balanced":"hiphop",targetLufs=masterProfile==="dynamic"?-15:masterProfile==="acoustic"?-14:masterProfile==="balanced"?-12:-11;const mastering=masterStereo(result.masterAudio,48000,{profile:masterProfile,amount:.34,targetLufs,ceilingDbtp:-1});
+ const genre=input.genre.toLowerCase(),masterProfile=genre.includes("ambient")?"dynamic":genre.includes("acoustic")?"acoustic":genre.includes("pop")||genre.includes("electronic")?"balanced":"hiphop",targetLufs=masterProfile==="dynamic"?-16:masterProfile==="acoustic"?-15:masterProfile==="balanced"?-14:-13.5;const mastering=masterStereo(result.masterAudio,48000,{profile:masterProfile,amount:.16,targetLufs,ceilingDbtp:-1.5});
  result.masterAudio=mastering.audio;result.manifest.mastering=mastering.report;
  currentComposition=result;currentCompositionKey=fingerprint;drillMasterBuffer=buildDrillBuffer(result);drillBufferVariant=fingerprint;
  const plan=result.manifest.composition,top=plan.candidates[0];
