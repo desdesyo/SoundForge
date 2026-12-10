@@ -1,5 +1,5 @@
 import{encodeWav,technicalReport,createLiveSynth,renderFmNote,createLiveGuitarSynth,renderGuitarNote,createLiveFluteSynth,renderFluteNote}from"./engine.js";
-import{renderIntelligentTrack}from"./composition-intelligence.js?v=ci-9";
+import{renderIntelligentTrack,renderMelodySample}from"./composition-intelligence.js?v=ensemble-v1";
 import{masterStereo,analyzeMaster}from"./mastering.js?v=guitar-hook-v2-3";
 
 const $=id=>document.getElementById(id);
@@ -35,7 +35,7 @@ async function boot(){
   $("octave").addEventListener("change",()=>{octave=Number($("octave").value);releaseAll();renderKeys()});
   $("volume").addEventListener("input",()=>{const v=Number($("volume").value);fmSynth.setVolume(v/100);guitarSynth.setVolume(v/100);fluteSynth.setVolume(v/100);document.querySelector(".vol-value").textContent=v+"%"});
   $("stop").addEventListener("click",releaseAll);$("export").addEventListener("click",exportNote);for(const id of ["compositionBrief","compositionGenre","compositionMood","compositionBpm","compositionKey","compositionMode","compositionBars"]){$(id).addEventListener("input",invalidateComposition);$(id).addEventListener("change",invalidateComposition)}
-  $("drillPlay").addEventListener("click",playDrill);$("drillStop").addEventListener("click",stopDrill);$("drillExport").addEventListener("click",exportDrill);
+  $("drillPlay").addEventListener("click",playDrill);$("drillStop").addEventListener("click",()=>{stopDrill();stopSample()});$("drillExport").addEventListener("click",exportDrill);$("sampleGenerate").addEventListener("click",generateSample);$("samplePlay").addEventListener("click",playSample);$("sampleAccept").addEventListener("click",acceptSample);bindEnsemble();
   $("playDemo").addEventListener("click",()=>{const midi=selectedMidi,p=selectedPreset(),voice=synthFor(p);voice.noteOn(midi,p);setTimeout(()=>voice.noteOff(midi),1400)});
   state("Готов · звук создаётся на устройстве");
  }catch(e){state("Ошибка запуска: "+e.message);$("toneDescription").textContent="Не удалось загрузить звуковой движок."}
@@ -65,18 +65,27 @@ function buildDrillBuffer(result){
  for(let i=0;i<frames;i++){left[i]=result.masterAudio[i*2];right[i]=result.masterAudio[i*2+1]}
  return buffer;
 }
-let currentComposition=null,currentCompositionKey="";
-function compositionInput(){
+let currentComposition=null,currentCompositionKey="",sampleBuffer=null,sampleSource=null,samplePlaying=false,lastSampleInput=null,acceptedSampleInput=null;\nconst ensembleSections=["intro","verse","pre_hook","hook","bridge","final_hook"];\nconst ensembleDefaults={bass:"bass_808",harmony:"guitar_clean",lead:"lead_synth",kick:"kick_punch",hat:"hat_closed",snare:"snare_tight"};\nlet ensembleBySection=Object.fromEntries(ensembleSections.map(s=>[s,{...ensembleDefaults}]));
+function currentEnsembleSection(){return $("ensembleSection")?.value||"verse"}
+function syncEnsembleControls(){const cfg=ensembleBySection[currentEnsembleSection()]||ensembleDefaults;for(const role of Object.keys(ensembleDefaults))$("ensemble"+role[0].toUpperCase()+role.slice(1)).value=cfg[role]}
+function compositionInput(variation=Date.now()){
  const brief=$("compositionBrief").value.trim()||"Original instrumental with a memorable melodic hook, coherent harmony, expressive development and clear vocal space.";
  const mode=$("compositionMode").value;
- return{brief,genre:$("compositionGenre").value,mood:$("compositionMood").value,bpm:Number($("compositionBpm").value)||118,key:$("compositionKey").value||undefined,mode:mode==="auto"?undefined:mode,bars:Number($("compositionBars").value)||32,variation:Date.now()};
+ return{brief,genre:$("compositionGenre").value,mood:$("compositionMood").value,bpm:Number($("compositionBpm").value)||118,key:$("compositionKey").value||undefined,mode:mode==="auto"?undefined:mode,bars:Number($("compositionBars").value)||32,variation,ensemble:structuredClone(ensembleBySection)};
 }
-function invalidateComposition(){currentComposition=null;currentCompositionKey="";drillMasterBuffer=null;drillBufferVariant=null;if(drillPlaying)stopDrill();$("compositionReport").textContent="Параметры изменены. Следующая генерация заново исследует музыкальные варианты."}
+function invalidateComposition(){currentComposition=null;currentCompositionKey="";drillMasterBuffer=null;drillBufferVariant=null;acceptedSampleInput=null;lastSampleInput=null;sampleBuffer=null;if(drillPlaying)stopDrill();if(samplePlaying)stopSample();$("samplePlay").disabled=true;$("sampleAccept").disabled=true;$("sampleStatus").textContent="Параметры или инструменты изменены. Создай новый семпл."; $("compositionReport").textContent="Параметры изменены. Сначала выбери новую мелодию."}
+function invalidateEnsemble(){invalidateComposition();$("ensembleStatus").textContent="Настройки сохранены для секции «"+$("ensembleSection").selectedOptions[0].textContent+"». Сгенерируй новый семпл, чтобы услышать выбранный тембр."}
+function bindEnsemble(){syncEnsembleControls();$("ensembleSection").addEventListener("change",syncEnsembleControls);for(const role of Object.keys(ensembleDefaults)){const id="ensemble"+role[0].toUpperCase()+role.slice(1);$(id).addEventListener("change",()=>{ensembleBySection[currentEnsembleSection()][role]=$(id).value;invalidateEnsemble()})}}
+async function generateSample(){const b=$("sampleGenerate");b.disabled=true;b.textContent="Генерирую…";try{if(!drillContext){const C=window.AudioContext||window.webkitAudioContext;if(!C)throw Error("Web Audio не поддерживается");drillContext=new C({sampleRate:48000})}await drillContext.resume();if(samplePlaying)stopSample();const input=compositionInput(Date.now()),result=renderMelodySample(input);lastSampleInput=input;acceptedSampleInput=null;sampleBuffer=buildDrillBuffer(result);$("samplePlay").disabled=false;$("sampleAccept").disabled=false;$("sampleStatus").textContent="Новый вариант · "+result.manifest.composition.key+" "+result.manifest.composition.mode+" · "+result.manifest.composition.bpm+" BPM · 2 такта. Прослушай отдельно и зафиксируй, если нравится.";await playSample()}catch(e){$("sampleStatus").textContent="Не удалось создать семпл: "+e.message}finally{b.disabled=false;b.textContent="♫ Сгенерировать семпл"}}
+async function playSample(){if(!sampleBuffer)return;try{if(!drillContext){const C=window.AudioContext||window.webkitAudioContext;drillContext=new C({sampleRate:48000})}await drillContext.resume();if(samplePlaying){stopSample();return}sampleSource=drillContext.createBufferSource();sampleSource.buffer=sampleBuffer;sampleSource.connect(drillContext.destination);samplePlaying=true;$("samplePlay").textContent="Ⅱ Остановить семпл";sampleSource.onended=()=>{samplePlaying=false;sampleSource=null;$("samplePlay").textContent="▶ Слушать семпл"};sampleSource.start()}catch(e){$("sampleStatus").textContent="Ошибка воспроизведения: "+e.message}}
+function stopSample(){if(sampleSource){sampleSource.onended=null;try{sampleSource.stop()}catch{}sampleSource=null}samplePlaying=false;if($("samplePlay"))$("samplePlay").textContent="▶ Слушать семпл"}
+function acceptSample(){if(!lastSampleInput||!sampleBuffer)return;acceptedSampleInput=structuredClone(lastSampleInput);$("sampleStatus").textContent="✓ Мелодия зафиксирована. Теперь можно собирать полный трек — выбранная фраза и ансамбль сохранятся.";state("Мелодия зафиксирована")}
+
 function compositionFingerprint(x){return JSON.stringify({...x,variation:0})}
 async function ensureDrillAudio(force=false){
- const input=compositionInput(),fingerprint=compositionFingerprint(input);
+ if(!acceptedSampleInput)throw Error("Сначала сгенерируй и зафиксируй понравившийся семпл мелодии.");\n const input={...acceptedSampleInput,ensemble:structuredClone(ensembleBySection)},fingerprint=compositionFingerprint(input);
  if(!force&&currentComposition&&currentCompositionKey===fingerprint&&drillMasterBuffer)return currentComposition;
- $("drillPlay").disabled=true;$("drillPlay").textContent="Сочиняю…";
+ $("drillPlay").disabled=true;$("drillPlay").textContent="Собираю трек…";
  $("drillStatus").textContent="Анализирую контекст, гармонию и музыкальные мотивы…";
  await new Promise(resolve=>setTimeout(resolve,20));
  const result=renderIntelligentTrack(input);
