@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>SoundForge · AI Studio</title>
+<link rel="stylesheet" href="./ai-studio.css?v=ace-step-1">
+</head>
+<body>
+<main class="studio">
+<header class="top">
+  <a class="back" href="./index.html">← SoundForge</a>
+  <div class="brand"><span class="logo">SF</span><div><small>GENERATIVE MUSIC WORKSTATION</small><h1>AI Studio</h1></div></div>
+  <span class="model">ACE-Step 1.5</span>
+</header>
+<section class="intro">
+  <div class="eyebrow">TEXT → FULL MUSIC</div>
+  <h2>Создавай полноценные треки, а не MIDI-заготовки</h2>
+  <p>Опиши звучание, выбери параметры и получи аудио от генеративной музыкальной модели. Можно создавать инструменталы и песни с вокалом.</p>
+</section>
+<section class="workspace">
+  <div class="section-title"><span>01 / COMPOSITION</span><b>Задание для модели</b></div>
+  <label class="field">Описание музыки<textarea id="prompt" rows="5" maxlength="4000" placeholder="Например: dark drift phonk, aggressive distorted 808 bass, syncopated cowbell lead, tight punchy drums, atmospheric night drive mood, evolving arrangement, clean professional mix...">Original drift phonk instrumental, dark night-drive atmosphere, hypnotic syncopated cowbell lead in G-sharp minor, punchy tight kick and snare, deep controlled distorted 808 bass locked to the kick, crisp varied hi-hats, subtle atmospheric textures, strong memorable main motif, evolving arrangement with intro, drops, breakdown and outro, polished modern mix, no vocals.</textarea></label>
+  <div class="presets" id="presets">
+    <button type="button" data-prompt="Original drift phonk instrumental, dark night-drive atmosphere, hypnotic syncopated cowbell lead, punchy drums, deep distorted 808, crisp hats, evolving drops and breakdowns, polished mix, no vocals.">Drift Phonk</button>
+    <button type="button" data-prompt="Modern UK drill instrumental, dark minor-key piano and atmospheric textures, syncopated sliding 808 bass, tight half-time drums, crisp hats, sparse arrangement with strong vocal space, professional mix, no vocals.">UK Drill</button>
+    <button type="button" data-prompt="Melodic trap instrumental, expressive guitar motif with long sustain, warm piano support, deep controlled 808, varied trap percussion, spacious emotional atmosphere, modern polished mix, no vocals.">Melodic Trap</button>
+    <button type="button" data-prompt="Afrobeat instrumental, warm melodic guitar, syncopated percussion, rounded bass groove, layered organic rhythm, bright but smooth keys, dynamic arrangement, polished mix, no vocals.">Afrobeat</button>
+    <button type="button" data-prompt="Cinematic electronic pop song, memorable melodic hook, evolving synth layers, punchy rhythmic foundation, wide but clear production, emotional build and satisfying chorus, professional modern mix.">Pop / Electronic</button>
+  </div>
+  <label class="field">Текст песни <span class="optional">необязательно · оставь пустым для инструментала</span><textarea id="lyrics" rows="4" maxlength="6000" placeholder="[Verse 1]&#10;Текст куплета...&#10;&#10;[Chorus]&#10;Текст припева..."></textarea></label>
+  <div class="section-title"><span>02 / CONTROL</span><b>Музыкальные параметры</b></div>
+  <div class="controls">
+    <label class="field">Жанр / стиль<select id="genre"><option value="phonk">Drift Phonk</option><option value="trap">Trap</option><option value="drill">UK Drill</option><option value="afrobeat">Afrobeat</option><option value="pop">Pop / Electronic</option><option value="custom">Свой стиль из описания</option></select></label>
+    <label class="field">Длительность<select id="duration"><option value="30">30 секунд · эскиз</option><option value="60">1 минута</option><option value="120" selected>2 минуты</option><option value="180">3 минуты</option><option value="240">4 минуты</option></select></label>
+    <label class="field">Темп BPM<input id="bpm" type="number" min="30" max="300" value="150"></label>
+    <label class="field">Тональность<select id="key"><option>G# minor</option><option>F minor</option><option>A minor</option><option>C minor</option><option>D minor</option><option>E minor</option><option>F# minor</option><option>C# minor</option><option>G minor</option><option>A major</option><option>C major</option><option>Custom / infer from prompt</option></select></label>
+    <label class="field">Модель<select id="model"><option value="acestep-v15-turbo">ACE-Step 1.5 Turbo · быстрее</option><option value="acestep-v15-sft">ACE-Step 1.5 SFT · базовая</option><option value="">Модель сервера по умолчанию</option></select></label>
+    <label class="field">Варианты<select id="batch"><option value="1">1 вариант</option><option value="2" selected>2 варианта</option><option value="3">3 варианта</option><option value="4">4 варианта</option></select></label>
+  </div>
+  <label class="toggle"><input id="thinking" type="checkbox" checked><span><b>AI Composition Planner</b><small>Планирование композиции, метаданные и улучшение следования описанию. Требует LM на сервере.</small></span></label>
+  <div class="section-title"><span>03 / GENERATION</span><b>Подключение движка</b></div>
+  <div class="engine-box">
+    <label class="field">Адрес ACE-Step API<input id="endpoint" type="url" inputmode="url" placeholder="https://your-ace-step-server.example"></label>
+    <label class="field">API key <span class="optional">если сервер защищён</span><input id="apiKey" type="password" autocomplete="off" placeholder="Ключ остаётся только в этом браузере"></label>
+    <div class="engine-actions"><button id="testConnection" class="secondary" type="button">Проверить соединение</button><span id="connectionStatus" role="status">Движок не подключён</span></div>
+    <p class="privacy">Адрес и ключ хранятся только в настройках этого браузера. Ключ не записывается в репозиторий. Аудио отправляется только на указанный тобой сервер после нажатия «Создать трек».</p>
+  </div>
+  <div class="generate-row"><button id="generate" class="primary" type="button">✦ Создать трек</button><span id="jobStatus" role="status">Ожидает задачу</span></div>
+  <div class="progress" id="progress" hidden><div id="progressBar"></div></div>
+  <section class="result" id="result" hidden>
+    <div class="section-title"><span>04 / RESULT</span><b>Сгенерированное аудио</b></div>
+    <div id="resultList"></div>
+  </section>
+</section>
+<section class="no-server">
+  <b>Нет собственного сервера?</b>
+  <p>На телефоне модель локально не запустить. Для бесплатной генерации без настройки GPU можно открыть официальный онлайн-сервис ACE Music. Это отдельный сервис, не встроенный API SoundForge.</p>
+  <a href="https://acemusic.ai" target="_blank" rel="noopener">Открыть ACE Music — бесплатная онлайн-генерация ↗</a>
+</section>
+<footer>SoundForge AI Studio · ACE-Step integration · Audio generation runs on the connected model server.</footer>
+</main>
+<script type="module" src="./ai-studio.js?v=ace-step-1"></script>
+</body>
+</html>
