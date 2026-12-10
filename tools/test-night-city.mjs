@@ -10,6 +10,10 @@ assert.ok(result.manifest.duration_seconds>=150&&result.manifest.duration_second
 assert.equal(result.manifest.master_channels,2);
 assert.equal(result.manifest.master_bit_depth,24);
 assert.equal(result.manifest.bass.slide_events,2);
+assert.equal(result.manifest.mix.bass_bus_gain,.34);
+assert.equal(result.manifest.mix.bass_synth_drive,1.22);
+assert.equal(result.manifest.mix.target_lufs,-11.5);
+assert.equal(result.manifest.mix.mastering_amount,.42);
 assert.equal(result.manifest.bass.slides_only_before_drops,true);
 assert.equal(result.manifest.drums.section_specific_grooves,true);
 assert.ok(result.manifest.composition.lead_events>=180);
