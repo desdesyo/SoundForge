@@ -17,7 +17,14 @@
 <section class="intro">
   <div class="eyebrow">TEXT → FULL MUSIC</div>
   <h2>Создавай полноценные треки, а не MIDI-заготовки</h2>
-  <p>Опиши звучание, выбери параметры и получи аудио от генеративной музыкальной модели. Можно создавать инструменталы и песни с вокалом.</p>
+  <p>Сразу открой встроенный облачный генератор ниже. Для собственного ACE-Step сервера доступны расширенные параметры и прямой API-режим.</p>
+</section>
+<section class="no-server">
+  <div class="section-title"><span>FREE HOSTED ENGINE</span><b>Генерация без своего сервера</b></div>
+  <p>Официальная демо-версия ACE-Step 1.5 от команды ACE-Music. Она работает на облачном ZeroGPU и может иметь очередь или временные ограничения. Это уже настоящая нейросетевая генерация, встроенная в окно SoundForge.</p>
+  <div class="embed-actions"><a href="https://huggingface.co/spaces/ACE-Music/Ace-Step-v1.5" target="_blank" rel="noopener">Открыть отдельно ↗</a><button type="button" id="reloadDemo" class="secondary">Перезагрузить демо</button></div>
+  <div class="demo-frame"><iframe id="aceDemo" title="Официальный ACE-Step 1.5 hosted music generation demo" src="https://ace-music-ace-step-v1-5.hf.space" loading="lazy" allow="clipboard-write" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+  <p class="privacy">Демо управляется ACE-Music / Hugging Face, а не SoundForge. У него свои правила доступности и очередь. Для собственного API используй подключение выше.</p>
 </section>
 <section class="workspace">
   <div class="section-title"><span>01 / COMPOSITION</span><b>Задание для модели</b></div>
@@ -40,27 +47,21 @@
     <label class="field">Варианты<select id="batch"><option value="1">1 вариант</option><option value="2" selected>2 варианта</option><option value="3">3 варианта</option><option value="4">4 варианта</option></select></label>
   </div>
   <label class="toggle"><input id="thinking" type="checkbox" checked><span><b>AI Composition Planner</b><small>Планирование композиции, метаданные и улучшение следования описанию. Требует LM на сервере.</small></span></label>
-  <div class="section-title"><span>03 / GENERATION</span><b>Подключение движка</b></div>
+  <div class="section-title"><span>03 / GENERATION</span><b>Свой ACE-Step сервер · расширенный режим</b></div>
   <div class="engine-box">
     <label class="field">Адрес ACE-Step API<input id="endpoint" type="url" inputmode="url" placeholder="https://your-ace-step-server.example"></label>
     <label class="field">API key <span class="optional">если сервер защищён</span><input id="apiKey" type="password" autocomplete="off" placeholder="Ключ остаётся только в этом браузере"></label>
     <div class="engine-actions"><button id="testConnection" class="secondary" type="button">Проверить соединение</button><span id="connectionStatus" role="status">Движок не подключён</span></div>
     <p class="privacy">Адрес и ключ хранятся только в настройках этого браузера. Ключ не записывается в репозиторий. Аудио отправляется только на указанный тобой сервер после нажатия «Создать трек».</p>
   </div>
-  <div class="generate-row"><button id="generate" class="primary" type="button">✦ Создать трек</button><span id="jobStatus" role="status">Ожидает задачу</span></div>
+  <div class="generate-row"><button id="generate" class="primary" type="button">✦ Создать через свой сервер</button><span id="jobStatus" role="status">Ожидает задачу</span></div>
   <div class="progress" id="progress" hidden><div id="progressBar"></div></div>
   <section class="result" id="result" hidden>
     <div class="section-title"><span>04 / RESULT</span><b>Сгенерированное аудио</b></div>
     <div id="resultList"></div>
   </section>
 </section>
-<section class="no-server">
-  <div class="section-title"><span>FREE HOSTED ENGINE</span><b>Генерация без своего сервера</b></div>
-  <p>Официальная демо-версия ACE-Step 1.5 от команды ACE-Music. Она работает на облачном ZeroGPU и может иметь очередь или временные ограничения. Это уже настоящая нейросетевая генерация, встроенная в окно SoundForge.</p>
-  <div class="embed-actions"><a href="https://huggingface.co/spaces/ACE-Music/Ace-Step-v1.5" target="_blank" rel="noopener">Открыть отдельно ↗</a><button type="button" id="reloadDemo" class="secondary">Перезагрузить демо</button></div>
-  <div class="demo-frame"><iframe id="aceDemo" title="Официальный ACE-Step 1.5 hosted music generation demo" src="https://ace-music-ace-step-v1-5.hf.space" loading="lazy" allow="clipboard-write" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
-  <p class="privacy">Демо управляется ACE-Music / Hugging Face, а не SoundForge. У него свои правила доступности и очередь. Для собственного API используй подключение выше.</p>
-</section>
+
 <footer>SoundForge AI Studio · ACE-Step integration · Audio generation runs on the connected model server.</footer>
 </main>
 <script type="module" src="./ai-studio.js?v=ace-step-1"></script>
