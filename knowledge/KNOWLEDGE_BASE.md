@@ -359,3 +359,10 @@ The v1 composition remains the accepted musical reference. v1.1 is a controlled 
 - Added AM Glass Motion and Additive Warm Keys presets. Existing FM presets retain their FM routing and gain independent envelopes on selected operators.
 - Live Web Audio schedules per-operator envelopes and release; offline WAV rendering evaluates the same catalog data. No new advanced controls are exposed in the public player.
 - Technical/browser verification and listening remain pending; the code update is not acoustic acceptance.
+
+
+## 25. Многодорожечный секвенсор — первая реализация (2026-12-10)
+
+Реализован отдельный browser-only step sequencer: 8 независимых дорожек (kick, snare, closed hat, open hat, clap, percussion, 808, synth), 16 редактируемых шагов на такт, 1/2/4/8 тактов, BPM 60–200, mute каждой дорожки, детерминированный stereo renderer, прослушивание и экспорт PCM 24-bit WAV при 48 kHz. DSP генерируется локально; платные и серверные зависимости не добавлены.
+
+Границы первой версии: пока нет piano-roll/длины нот, velocity-редактора, автоматизации, сохранения/загрузки проектов, MIDI import/export, AudioWorklet и полноценного arrange timeline. Не считать секвенсор завершённым DAW. Требуются CI и браузерная проверка на Android, включая нагрузку 8 дорожек и длинные паттерны; акустическая оценка остаётся за пользователем.
