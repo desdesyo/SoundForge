@@ -115,6 +115,7 @@ async function exportDrill(){
 
 // Multitrack step sequencer — independent patterns, mute, preview and stereo WAV export.
 const seqPattern=Object.fromEntries(Object.entries(DEFAULT_PATTERN).map(([k,v])=>[k,[...v]]));
+const seqGains=Object.fromEntries(TRACKS.map(t=>[t.id,1]));
 let seqRender=null,seqContext=null,seqSource=null;
 function initSequencer(){
  const grid=$("seqGrid");if(!grid)return;
@@ -124,13 +125,14 @@ function initSequencer(){
    const row=document.createElement("div");row.className="seq-row";
    const name=document.createElement("div");name.className="seq-name";name.textContent=track.name;
    const mute=document.createElement("button");mute.className="seq-mute";mute.textContent="M";mute.type="button";mute.setAttribute("aria-label","Отключить "+track.name);mute.dataset.track=track.id;
+   const level=document.createElement("input");level.type="range";level.min="0";level.max="150";level.value="100";level.className="seq-level";level.setAttribute("aria-label","Громкость "+track.name);level.addEventListener("input",()=>{seqGains[track.id]=Number(level.value)/100;seqRender=null});
    const cells=document.createElement("div");cells.className="seq-cells";
    for(let i=0;i<16;i++){const b=document.createElement("button");b.type="button";b.className="seq-step"+(seqPattern[track.id].includes(i)?" on":"")+(i%4===0?" beat":"");b.dataset.track=track.id;b.dataset.step=i;b.setAttribute("aria-label",track.name+", шаг "+(i+1));b.addEventListener("click",()=>{const list=seqPattern[track.id],at=list.indexOf(i);if(at>=0)list.splice(at,1);else list.push(i);list.sort((a,b)=>a-b);b.classList.toggle("on",at<0);seqRender=null});cells.append(b)}
    mute.addEventListener("click",()=>{mute.classList.toggle("muted");mute.setAttribute("aria-pressed",String(mute.classList.contains("muted")));seqRender=null});
-   row.append(name,mute,cells);grid.append(row);
+   row.append(name,mute,level,cells);grid.append(row);
   }
  }
- function render(){const mutes={};grid.querySelectorAll(".seq-mute").forEach(b=>mutes[b.dataset.track]=b.classList.contains("muted"));seqRender=renderStepProject(seqPattern,{bpm:Number($("seqBpm").value),bars:Number($("seqBars").value),mutes});return seqRender}
+ function render(){const mutes={};grid.querySelectorAll(".seq-mute").forEach(b=>mutes[b.dataset.track]=b.classList.contains("muted"));seqRender=renderStepProject(seqPattern,{bpm:Number($("seqBpm").value),bars:Number($("seqBars").value),mutes,gains:seqGains});return seqRender}
  function stop(){if(seqSource){seqSource.onended=null;try{seqSource.stop()}catch{}seqSource=null}if($("seqPlay"))$("seqPlay").textContent="▶ Слушать паттерн"}
  $("seqPlay").addEventListener("click",async()=>{try{stop();const r=render();if(!seqContext){const C=window.AudioContext||window.webkitAudioContext;seqContext=new C({sampleRate:r.sampleRate})}await seqContext.resume();const b=seqContext.createBuffer(2,r.left.length,r.sampleRate);b.copyToChannel(r.left,0);b.copyToChannel(r.right,1);seqSource=seqContext.createBufferSource();seqSource.buffer=b;seqSource.connect(seqContext.destination);seqSource.onended=()=>{seqSource=null;$("seqPlay").textContent="▶ Слушать паттерн"};seqSource.start();$("seqPlay").textContent="Играет…";$("seqStatus").textContent="Воспроизведение · "+$("seqBpm").value+" BPM · "+$("seqBars").value+" такт(а)"}catch(e){$("seqStatus").textContent="Ошибка: "+e.message}});
  $("seqStop").addEventListener("click",stop);
