@@ -55,9 +55,11 @@
   </section>
 </section>
 <section class="no-server">
-  <b>Нет собственного сервера?</b>
-  <p>На телефоне модель локально не запустить. Для бесплатной генерации без настройки GPU можно открыть официальный онлайн-сервис ACE Music. Это отдельный сервис, не встроенный API SoundForge.</p>
-  <div class="external-links"><a href="https://huggingface.co/spaces/ACE-Music/Ace-Step-v1.5" target="_blank" rel="noopener">Открыть официальный демо ACE-Step на Hugging Face ↗</a><a href="https://acemusic.ai" target="_blank" rel="noopener">Открыть ACE Music ↗</a></div>
+  <div class="section-title"><span>FREE HOSTED ENGINE</span><b>Генерация без своего сервера</b></div>
+  <p>Официальная демо-версия ACE-Step 1.5 от команды ACE-Music. Она работает на облачном ZeroGPU и может иметь очередь или временные ограничения. Это уже настоящая нейросетевая генерация, встроенная в окно SoundForge.</p>
+  <div class="embed-actions"><a href="https://huggingface.co/spaces/ACE-Music/Ace-Step-v1.5" target="_blank" rel="noopener">Открыть отдельно ↗</a><button type="button" id="reloadDemo" class="secondary">Перезагрузить демо</button></div>
+  <div class="demo-frame"><iframe id="aceDemo" title="Официальный ACE-Step 1.5 hosted music generation demo" src="https://ace-music-ace-step-v1-5.hf.space" loading="lazy" allow="clipboard-write" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+  <p class="privacy">Демо управляется ACE-Music / Hugging Face, а не SoundForge. У него свои правила доступности и очередь. Для собственного API используй подключение выше.</p>
 </section>
 <footer>SoundForge AI Studio · ACE-Step integration · Audio generation runs on the connected model server.</footer>
 </main>
