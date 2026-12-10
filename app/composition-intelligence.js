@@ -111,9 +111,9 @@ function addNote(buf,sr,start,midi,duration,level,wave="pluck",pan=0,timbre=""){
  for(let i=0;i<n;i++){
   const t=i/sr,attackEnv=Math.min(1,i/attack),releaseEnv=Math.min(1,(n-i)/release);
   const env=attackEnv*releaseEnv*(wave==="pad"?1:Math.exp(-t*(wave==="bass"?1.15:wave==="rock"?1.05:wave==="lead"?.55:1.25)));
-  const piano=timbre.startsWith("piano")||timbre==="electric_keys"||timbre==="lead_piano",guitar=timbre.startsWith("guitar")||timbre==="lead_guitar",flute=timbre==="lead_flute",felt=timbre==="piano_felt",drive=timbre==="guitar_drive",acoustic=timbre==="guitar_acoustic";
-   const raw=piano?(Math.sin(ph)+(.28*(felt?.45:1))*Math.sin(ph*2)+.11*Math.sin(ph*3)+.045*Math.sin(ph*4))*Math.exp(-t*(felt?2.8:1.8)):guitar?(Math.sin(ph)+(.32+(drive?.25:0))*Math.sin(ph*2.003)+.13*Math.sin(ph*3.01)+.05*Math.sin(ph*4.02)+(acoustic?.035*Math.sin(ph*5):0)):timbre==="warm_pad"||wave==="pad"?Math.sin(2*Math.PI*freq*t)+.08*Math.sin(2*Math.PI*freq*2*t):timbre==="bass_sub"?Math.sin(ph)+.025*Math.sin(ph*2):timbre==="bass_808"?Math.sin(ph)+.2*Math.sin(ph*2)+.08*Math.sin(ph*3):timbre==="bass_pick"?.72*Math.sin(ph)+.34*Math.sin(ph*2.01)+.12*Math.sin(ph*3):flute?Math.sin(ph)+.07*Math.sin(ph*2)+.015*Math.sin(ph*3):Math.sin(ph)+.13*Math.sin(ph*2.003)+.025*Math.sin(ph*3.01);
-  ph+=2*Math.PI*freq/sr;lp+=(wave==="rock"?.22:.16)*(raw-lp);
+  const piano=timbre.startsWith("piano")||timbre==="electric_keys"||timbre==="lead_piano",guitar=timbre.startsWith("guitar")||timbre==="lead_guitar",flute=timbre==="lead_flute",sax=timbre==="sample_sax",violin=timbre==="sample_violin",vibrato=sax||violin?1+Math.sin(2*Math.PI*5.1*t)*.003:1,felt=timbre==="piano_felt",drive=timbre==="guitar_drive",acoustic=timbre==="guitar_acoustic";
+   const raw=piano?(Math.sin(ph)+(.28*(felt?.45:1))*Math.sin(ph*2)+.11*Math.sin(ph*3)+.045*Math.sin(ph*4))*Math.exp(-t*(felt?2.8:1.8)):guitar?(Math.sin(ph)+(.32+(drive?.25:0))*Math.sin(ph*2.003)+.13*Math.sin(ph*3.01)+.05*Math.sin(ph*4.02)+(acoustic?.035*Math.sin(ph*5):0)):timbre==="warm_pad"||wave==="pad"?Math.sin(2*Math.PI*freq*t)+.08*Math.sin(2*Math.PI*freq*2*t):timbre==="bass_sub"?Math.sin(ph)+.025*Math.sin(ph*2):timbre==="bass_808"?Math.sin(ph)+.2*Math.sin(ph*2)+.08*Math.sin(ph*3):timbre==="bass_pick"?.72*Math.sin(ph)+.34*Math.sin(ph*2.01)+.12*Math.sin(ph*3):flute?Math.sin(ph)+.07*Math.sin(ph*2)+.015*Math.sin(ph*3):sax?(Math.sin(ph)+.42*Math.sin(ph*2)+.2*Math.sin(ph*3)+.08*Math.sin(ph*4)):violin?(Math.sin(ph)+.32*Math.sin(ph*2.01)+.2*Math.sin(ph*3.02)+.12*Math.sin(ph*4.03)):Math.sin(ph)+.13*Math.sin(ph*2.003)+.025*Math.sin(ph*3.01);
+  ph+=2*Math.PI*freq*vibrato/sr;lp+=(wave==="rock"?.22:.16)*(raw-lp);
   const source=wave==="pad"?raw:lp;
   const v=source*level*.62*env;
   buf[(at+i)*2]+=v*l;buf[(at+i)*2+1]+=v*r;
@@ -144,29 +144,14 @@ export function renderIntelligentTrack(input={}){const plan=composeIntelligently
  const manifest={project:"SoundForge Intelligent Original Composition",engine:plan.engine,genre:plan.genre,genre_profile:profile,mood:plan.mood,bpm:plan.bpm,key:plan.key+" "+plan.mode,meter:"4/4",bars:plan.bars,duration_seconds:Number(seconds.toFixed(2)),sample_rate:sr,master_channels:2,master_bit_depth:24,composition:plan,technical_peak:peak,kick_events:kickEvents,locked_melody:!!input.lockedMelody,perceptual_status:"pending_user_listening"};return{masterAudio:mix,manifest,duration:seconds}}
 
 export function renderMelodySample(input={}){
- const plan=composeIntelligently({...input,sampleMode:true}),sr=48000,beat=60/plan.bpm,seconds=8*beat,n=Math.ceil(seconds*sr),mix=new Float32Array(n*2),section=input.previewSection||"hook",inst=input.ensemble?.[section]||{},profile=plan.genre_profile,phrase=plan.lead_motif,chords=plan.harmony,roles=[];
- // Two-bar ensemble audition: render every selected role, not just the lead.
- for(let bar=0;bar<2;bar++){
-  const start=bar*4*beat,chord=chords[bar%chords.length];
-  if(inst.harmony!=="none"){roles.push(inst.harmony||"warm_pad");for(let i=0;i<chord.tones.length;i++)addNote(mix,sr,start,chord.tones[i],beat*3.85,.026,"pad",i===0?-.22:i===2?.22:0,inst.harmony||"warm_pad")}
-  if(inst.bass!=="none"){roles.push(inst.bass||"bass_808");addNote(mix,sr,start,chord.tones[0]-12,beat*3.1,.075,"bass",0,inst.bass||"bass_808");if(bar===1)addNote(mix,sr,start+beat*2.5,chord.tones[0]-12,beat*.42,.045,"bass",0,inst.bass||"bass_808")}
- }
- if(inst.lead!=="none"){roles.push(inst.lead||"lead_synth");for(let i=0;i<phrase.length;i++){const ev=phrase[i],when=beat*(ev.beat+(i>=4?4:0));if(when<seconds)addNote(mix,sr,when,ev.midi,beat*ev.duration,.13*ev.velocity,"lead",i%2?.17:-.17,inst.lead||"lead_synth")}}
- const groove={
-  drill:{kick:[0,1.75,3.25,5.5,7.25],hat:[0,.75,1.5,2.5,3.25,4,4.75,5.5,6.5,7.25],snare:[2.5,6.5]},
-  afro:{kick:[0,1.5,2.5,4,5.5,6.5],hat:[0,.5,1.5,2,3,3.5,4,4.5,5.5,6,7,7.5],snare:[2,6]},
-  rnb:{kick:[0,2.5,4,6.5],hat:[0,1,2,3,4,5,6,7],snare:[2,6]},
-  pop:{kick:[0,2,4,6],hat:[0,1,2,3,4,5,6,7],snare:[2,6]},
-  electronic:{kick:[0,1,2,3,4,5,6,7],hat:[0,.5,1,1.5,2,2.5,3,3.5,4,4.5,5,5.5,6,6.5,7,7.5],snare:[2,6]},
-  acoustic:{kick:[0,2.5,4,6.5],hat:[1,3,5,7],snare:[2,6]},
-  ambient:{kick:[0,6],hat:[1,3,5,7],snare:[]},
-  rocktrap:{kick:[0,1.5,2.75,4,5.5,6.75],hat:[0,.5,1,1.5,2.5,3,4,4.5,5,5.5,6,6.5,7,7.5],snare:[2,6]},
-  melodic:{kick:[0,2.5,4,6.5],hat:[0,1,2,3,4,5,6,7],snare:[2,6]}
- }[profile]||{kick:[0,2.5,4,6.5],hat:[0,1,2,3,4,5,6,7],snare:[2,6]};
- if(inst.kick!=="none"){roles.push(inst.kick||"kick_punch");for(let i=0;i<groove.kick.length;i++)kickHit(mix,sr,beat*groove.kick[i],.23,i+plan.seed,inst.kick||"kick_punch")}
- if(inst.hat!=="none"){roles.push(inst.hat||"hat_closed");const style=inst.hat||"hat_closed",level=style==="hat_bright"?.027:style==="hat_shaker"?.019:style==="hat_trap"?.025:.021,filter=style==="hat_shaker"?.35:style==="hat_bright"?.96:style==="hat_trap"?.88:.62;for(let i=0;i<groove.hat.length;i++)noiseHit(mix,sr,beat*groove.hat[i],.045,level,plan.seed+i*37,filter)}
- if(inst.snare!=="none"){roles.push(inst.snare||"snare_tight");const style=inst.snare||"snare_tight",duration=style==="snare_rim"?.07:style==="snare_clap"?.13:.16,filter=style==="snare_rim"?.92:style==="snare_clap"?.58:.18;for(const beatAt of groove.snare)noiseHit(mix,sr,beat*beatAt,duration,.075,plan.seed+Math.round(beatAt*11),filter)}
+ const plan=composeIntelligently({...input,sampleMode:true}),sr=48000,beat=60/plan.bpm,seconds=8*beat,n=Math.ceil(seconds*sr),mix=new Float32Array(n*2),selected=[...new Set(Array.isArray(input.sampleInstruments)?input.sampleInstruments:[])],phrase=plan.lead_motif,chords=plan.harmony,roles=[];
+ const has=id=>selected.includes(id),addRole=id=>{if(!roles.includes(id))roles.push(id)};
+ if(has("piano")||has("guitar")){const timbre=has("piano")?"piano_grand":"guitar_clean";addRole(has("piano")?"piano":"guitar");for(let bar=0;bar<2;bar++){const chord=chords[bar%chords.length],start=bar*4*beat;for(let i=0;i<chord.tones.length;i++)addNote(mix,sr,start,chord.tones[i],beat*3.7,.045,"pad",i===0?-.2:i===2?.2:0,timbre)}}
+ if(has("bass")){addRole("bass");for(let bar=0;bar<2;bar++){const chord=chords[bar%chords.length],start=bar*4*beat;addNote(mix,sr,start,chord.tones[0]-12,beat*3.2,.09,"bass",0,"bass_808");addNote(mix,sr,start+beat*2.5,chord.tones[0]-12,beat*.4,.06,"bass",0,"bass_808")}}
+ for(const instrument of ["sax","violin","flute"]){if(!has(instrument))continue;addRole(instrument);const timbre=instrument==="sax"?"sample_sax":instrument==="violin"?"sample_violin":"lead_flute";for(let i=0;i<phrase.length;i++){const ev=phrase[i],when=beat*(ev.beat+(i>=4?4:0));if(when<seconds)addNote(mix,sr,when,ev.midi,beat*ev.duration,.115*ev.velocity,"lead",instrument==="sax"?.04:instrument==="violin"?.2:-.18,timbre)}}
+ if(has("drums")){addRole("drums");const kicks=[0,1.75,3.25,4,5.75,7.25],snares=[2,6];for(let i=0;i<kicks.length;i++)kickHit(mix,sr,beat*kicks[i],.25,plan.seed+i*19,"kick_punch");for(const b of snares)noiseHit(mix,sr,beat*b,.16,.095,plan.seed+Math.round(b*31),.18)}
+ if(has("cymbals")){addRole("cymbals");const hits=[0,1,2,3,4,5,6,7],crashes=[0,4];for(const b of hits)noiseHit(mix,sr,beat*b,.32,.055,plan.seed+Math.round(b*47),.97);for(const b of crashes)noiseHit(mix,sr,beat*b,.85,.075,plan.seed+Math.round(b*83),.985)}
  let peak=0;for(const x of mix)peak=Math.max(peak,Math.abs(x));const gain=peak>.62?.62/peak:1;for(let i=0;i<mix.length;i++)mix[i]*=gain;
- return{masterAudio:mix,duration:seconds,manifest:{sample_rate:sr,duration_seconds:Number(seconds.toFixed(2)),composition:plan,kind:"ensemble_sample",section,roles:[...new Set(roles)],instrument_count:new Set(roles).size,technical_peak:peak*gain}};
+ return{masterAudio:mix,duration:seconds,manifest:{sample_rate:sr,duration_seconds:Number(seconds.toFixed(2)),composition:plan,kind:"instrument_picker_sample",roles,instruments:selected,instrument_count:roles.length,technical_peak:peak*gain}};
 }
 export{composeIntelligently};
