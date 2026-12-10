@@ -22,7 +22,11 @@ function buildCandidate(index,root,mode,progression,mood,seed){
   {name:"wide-leap",shape:[0,4,1,5,2,4,1,0],density:"sparse"},
   {name:"repeated-hook",shape:[0,0,2,0,3,2,1,0],density:"hook"},
   {name:"low-start-rise",shape:[-2,0,1,3,4,2,3,1,0],density:"busy"},
-  {name:"high-fall",shape:[5,4,3,1,2,0,-1,0],density:"sparse"}
+  {name:"high-fall",shape:[5,4,3,1,2,0,-1,0],density:"sparse"},
+  {name:"syncopated-stutter",shape:[0,2,2,4,1,3,2,0],density:"busy"},
+  {name:"long-note-lift",shape:[0,1,3,3,4,2,1,0],density:"sparse"},
+  {name:"call-response",shape:[0,3,1,0,4,2,5,1],density:"medium"},
+  {name:"octave-fall",shape:[5,1,4,0,3,-1,2,0],density:"hook"}
  ];
  const archetype=archetypes[Math.floor(rand()*archetypes.length)];
  const rhythmFamilies=[
@@ -33,7 +37,11 @@ function buildCandidate(index,root,mode,progression,mood,seed){
   [0,1,2.5,3],
   [0,.75,2,2.75,3.5],
   [0,1.5,2,3.25],
-  [0,1,2.25,3,3.75]
+  [0,1,2.25,3,3.75],
+  [0,.25,1.5,2.25,3.5],
+  [0,1.75,2.25,3,3.75],
+  [0,.5,1,2.75,3.25],
+  [0,1.25,1.75,2.5,3.5]
  ];
  let rhythm=[...rhythmFamilies[Math.floor(rand()*rhythmFamilies.length)]];
  if(archetype.density==="sparse") rhythm=rhythm.filter((_,i)=>i%2===0||rand()>.55);
@@ -75,7 +83,7 @@ function buildCandidate(index,root,mode,progression,mood,seed){
 }
 function composeIntelligently(input={}){
  const brief=String(input.brief||"").slice(0,1200),genre=String(input.genre||"melodic pop/rap"),mood=inferMood(input.mood||"",brief),genreProfile=profileForGenre(genre),bpm=clamp(Number(input.bpm)||118,70,180),bars=clamp(Number(input.bars)||32,16,64),mode=input.mode==="major"?"major":input.mode==="minor"?"minor":input.mode==="dorian"?"dorian":input.mode==="harmonicMinor"?"harmonicMinor":mood==="bright"?"major":mood==="driving"?"dorian":"minor",root=PC[input.key]??(hashSeed(brief+"|"+genre)%12),seed=hashSeed(brief+"|"+genre+"|"+mood+"|"+bpm+"|"+root+"|"+(input.variation||0)),rng0=rng(seed),progressions=PROGRESSIONS[mode],ranked=[];
- for(let i=0;i<24;i++){const prog=progressions[Math.floor(rng0()*progressions.length)];ranked.push(buildCandidate(i,root,mode,prog,mood,seed+0x9e3779b9*(i+1)))}
+ for(let i=0;i<48;i++){const prog=progressions[Math.floor(rng0()*progressions.length)];ranked.push(buildCandidate(i,root,mode,prog,mood,seed+0x9e3779b9*(i+1)))}
  ranked.sort((a,b)=>b.score-a.score);
  // Keep candidates only when their pitch + rhythm fingerprints are meaningfully different.
  const diverse=[];for(const candidate of ranked){const near=diverse.some(other=>{
@@ -84,14 +92,15 @@ function composeIntelligently(input={}){
   const rhythmA=candidate.rhythm.join(","),rhythmB=other.rhythm.join(",");
   const lengthDiff=Math.abs(a.length-b.length);
   return pitchDiff<Math.max(3,common*.35)&&rhythmA===rhythmB&&lengthDiff<2;
- });if(!near)diverse.push(candidate);if(diverse.length===12)break}
- const lead=diverse[0]||ranked[0],progression=lead.progression,harmony=makeHarmony(root,mode,progression);
+ });if(!near)diverse.push(candidate);if(diverse.length===16)break}
+ const selectedIndex=input.sampleMode?hashSeed("sample:"+String(input.variation??seed))%diverse.length:0;
+ const lead=diverse[selectedIndex]||ranked[0],progression=lead.progression,harmony=makeHarmony(root,mode,progression);
  const phraseVariants=[
   lead.notes.map(n=>({...n})),
   lead.notes.map((n,i)=>({...n,midi:fitScale(n.midi+(i%3===1?2:i%3===2?-2:0),root,mode),beat:(n.beat+.25)%4,duration:n.duration*.82})),
   [...lead.notes].reverse().map((n,i)=>({...n,midi:fitScale(n.midi+(i%2? -2:2),root,mode),beat:(3.75-n.beat+4)%4,duration:n.duration*.9}))
  ];
- return{engine:"soundforge_contextual_composition_intelligence_v2",brief,genre,genre_profile:genreProfile,mood,bpm,bars,key:NAMES[root],mode,seed,harmony:harmony.map((h,i)=>({...h,bar:i+1})),progression:progression.slice(),candidates:diverse.map(c=>({id:c.id,score:c.score,contour:c.contour,rhythm:c.rhythm,leaps:c.leaps,repeats:c.repeats,archetype:c.archetype,signature:c.signature})),selected_candidate:lead.id,lead_motif:lead.notes,phrase_variants:phraseVariants,composition_checks:{candidate_count:diverse.length,distinct_candidates:diverse.length,unique_signatures:new Set(diverse.map(c=>c.signature)).size,archetypes:[...new Set(diverse.map(c=>c.archetype))],anchor_notes:lead.notes.filter(n=>n.anchor).length,leaps:lead.leaps,repeated_notes:lead.repeats,ending_note:lead.notes.at(-1)?.midi,score_is_heuristic:true,perceptual_review:"required"},sections:[{name:"intro",from:0,to:Math.max(1,Math.floor(bars*.125))},{name:"verse",from:Math.floor(bars*.125),to:Math.floor(bars*.375)},{name:"pre_hook",from:Math.floor(bars*.375),to:Math.floor(bars*.5)},{name:"hook",from:Math.floor(bars*.5),to:Math.floor(bars*.75)},{name:"bridge",from:Math.floor(bars*.75),to:Math.floor(bars*.875)},{name:"final_hook",from:Math.floor(bars*.875),to:bars}]};
+ return{engine:"soundforge_contextual_composition_intelligence_v2",brief,genre,genre_profile:genreProfile,mood,bpm,bars,key:NAMES[root],mode,seed,harmony:harmony.map((h,i)=>({...h,bar:i+1})),progression:progression.slice(),candidates:diverse.map(c=>({id:c.id,score:c.score,contour:c.contour,rhythm:c.rhythm,leaps:c.leaps,repeats:c.repeats,archetype:c.archetype,signature:c.signature})),selected_candidate:lead.id,lead_motif:lead.notes,phrase_variants:phraseVariants,composition_checks:{candidate_count:48,retained_candidates:diverse.length,distinct_candidates:diverse.length,unique_signatures:new Set(diverse.map(c=>c.signature)).size,archetypes:[...new Set(diverse.map(c=>c.archetype))],anchor_notes:lead.notes.filter(n=>n.anchor).length,leaps:lead.leaps,repeated_notes:lead.repeats,ending_note:lead.notes.at(-1)?.midi,score_is_heuristic:true,perceptual_review:"required"},sections:[{name:"intro",from:0,to:Math.max(1,Math.floor(bars*.125))},{name:"verse",from:Math.floor(bars*.125),to:Math.floor(bars*.375)},{name:"pre_hook",from:Math.floor(bars*.375),to:Math.floor(bars*.5)},{name:"hook",from:Math.floor(bars*.5),to:Math.floor(bars*.75)},{name:"bridge",from:Math.floor(bars*.75),to:Math.floor(bars*.875)},{name:"final_hook",from:Math.floor(bars*.875),to:bars}]};
 }
 function addNote(buf,sr,start,midi,duration,level,wave="pluck",pan=0,timbre=""){
  const at=Math.floor(start*sr),available=Math.floor(buf.length/2)-at,n=Math.min(Math.floor(duration*sr),available);if(n<=0)return;
@@ -135,10 +144,29 @@ export function renderIntelligentTrack(input={}){const plan=composeIntelligently
  const manifest={project:"SoundForge Intelligent Original Composition",engine:plan.engine,genre:plan.genre,genre_profile:profile,mood:plan.mood,bpm:plan.bpm,key:plan.key+" "+plan.mode,meter:"4/4",bars:plan.bars,duration_seconds:Number(seconds.toFixed(2)),sample_rate:sr,master_channels:2,master_bit_depth:24,composition:plan,technical_peak:peak,kick_events:kickEvents,locked_melody:!!input.lockedMelody,perceptual_status:"pending_user_listening"};return{masterAudio:mix,manifest,duration:seconds}}
 
 export function renderMelodySample(input={}){
- const plan=composeIntelligently(input),sr=48000,beat=60/plan.bpm,seconds=8*beat,n=Math.ceil(seconds*sr),mix=new Float32Array(n*2),section=input.previewSection||"hook",timbre=input.ensemble?.[section]?.lead||"lead_synth";
- const phrase=plan.lead_motif;
- if(timbre!=="none")for(let i=0;i<phrase.length;i++){const ev=phrase[i],when=beat*(ev.beat+(i>=4?4:0));if(when>=seconds)continue;addNote(mix,sr,when,ev.midi,beat*ev.duration,.11,"lead",0,timbre)}
- let peak=0;for(const x of mix)peak=Math.max(peak,Math.abs(x));const gain=peak>.55?.55/peak:1;for(let i=0;i<mix.length;i++)mix[i]*=gain;
- return{masterAudio:mix,duration:seconds,manifest:{sample_rate:sr,duration_seconds:Number(seconds.toFixed(2)),composition:plan,kind:"isolated_melody_sample",instrument:timbre,technical_peak:peak*gain}};
+ const plan=composeIntelligently({...input,sampleMode:true}),sr=48000,beat=60/plan.bpm,seconds=8*beat,n=Math.ceil(seconds*sr),mix=new Float32Array(n*2),section=input.previewSection||"hook",inst=input.ensemble?.[section]||{},profile=plan.genre_profile,phrase=plan.lead_motif,chords=plan.harmony,roles=[];
+ // Two-bar ensemble audition: render every selected role, not just the lead.
+ for(let bar=0;bar<2;bar++){
+  const start=bar*4*beat,chord=chords[bar%chords.length];
+  if(inst.harmony!=="none"){roles.push(inst.harmony||"warm_pad");for(let i=0;i<chord.tones.length;i++)addNote(mix,sr,start,chord.tones[i],beat*3.85,.026,"pad",i===0?-.22:i===2?.22:0,inst.harmony||"warm_pad")}
+  if(inst.bass!=="none"){roles.push(inst.bass||"bass_808");addNote(mix,sr,start,chord.tones[0]-12,beat*3.1,.075,"bass",0,inst.bass||"bass_808");if(bar===1)addNote(mix,sr,start+beat*2.5,chord.tones[0]-12,beat*.42,.045,"bass",0,inst.bass||"bass_808")}
+ }
+ if(inst.lead!=="none"){roles.push(inst.lead||"lead_synth");for(let i=0;i<phrase.length;i++){const ev=phrase[i],when=beat*(ev.beat+(i>=4?4:0));if(when<seconds)addNote(mix,sr,when,ev.midi,beat*ev.duration,.13*ev.velocity,"lead",i%2?.17:-.17,inst.lead||"lead_synth")}}
+ const groove={
+  drill:{kick:[0,1.75,3.25,5.5,7.25],hat:[0,.75,1.5,2.5,3.25,4,4.75,5.5,6.5,7.25],snare:[2.5,6.5]},
+  afro:{kick:[0,1.5,2.5,4,5.5,6.5],hat:[0,.5,1.5,2,3,3.5,4,4.5,5.5,6,7,7.5],snare:[2,6]},
+  rnb:{kick:[0,2.5,4,6.5],hat:[0,1,2,3,4,5,6,7],snare:[2,6]},
+  pop:{kick:[0,2,4,6],hat:[0,1,2,3,4,5,6,7],snare:[2,6]},
+  electronic:{kick:[0,1,2,3,4,5,6,7],hat:[0,.5,1,1.5,2,2.5,3,3.5,4,4.5,5,5.5,6,6.5,7,7.5],snare:[2,6]},
+  acoustic:{kick:[0,2.5,4,6.5],hat:[1,3,5,7],snare:[2,6]},
+  ambient:{kick:[0,6],hat:[1,3,5,7],snare:[]},
+  rocktrap:{kick:[0,1.5,2.75,4,5.5,6.75],hat:[0,.5,1,1.5,2.5,3,4,4.5,5,5.5,6,6.5,7,7.5],snare:[2,6]},
+  melodic:{kick:[0,2.5,4,6.5],hat:[0,1,2,3,4,5,6,7],snare:[2,6]}
+ }[profile]||{kick:[0,2.5,4,6.5],hat:[0,1,2,3,4,5,6,7],snare:[2,6]};
+ if(inst.kick!=="none"){roles.push(inst.kick||"kick_punch");for(let i=0;i<groove.kick.length;i++)kickHit(mix,sr,beat*groove.kick[i],.23,i+plan.seed,inst.kick||"kick_punch")}
+ if(inst.hat!=="none"){roles.push(inst.hat||"hat_closed");const style=inst.hat||"hat_closed",level=style==="hat_bright"?.027:style==="hat_shaker"?.019:style==="hat_trap"?.025:.021,filter=style==="hat_shaker"?.35:style==="hat_bright"?.96:style==="hat_trap"?.88:.62;for(let i=0;i<groove.hat.length;i++)noiseHit(mix,sr,beat*groove.hat[i],.045,level,plan.seed+i*37,filter)}
+ if(inst.snare!=="none"){roles.push(inst.snare||"snare_tight");const style=inst.snare||"snare_tight",duration=style==="snare_rim"?.07:style==="snare_clap"?.13:.16,filter=style==="snare_rim"?.92:style==="snare_clap"?.58:.18;for(const beatAt of groove.snare)noiseHit(mix,sr,beat*beatAt,duration,.075,plan.seed+Math.round(beatAt*11),filter)}
+ let peak=0;for(const x of mix)peak=Math.max(peak,Math.abs(x));const gain=peak>.62?.62/peak:1;for(let i=0;i<mix.length;i++)mix[i]*=gain;
+ return{masterAudio:mix,duration:seconds,manifest:{sample_rate:sr,duration_seconds:Number(seconds.toFixed(2)),composition:plan,kind:"ensemble_sample",section,roles:[...new Set(roles)],instrument_count:new Set(roles).size,technical_peak:peak*gain}};
 }
 export{composeIntelligently};
