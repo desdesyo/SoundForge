@@ -12,14 +12,18 @@ function makePluck(sr,midi=68,p){const n=Math.floor(sr*p.duration),a=new Float32
 
 function makeSoftElectricGuitar(sr,midi=65,p){const n=Math.floor(sr*p.duration),a=new Float32Array(n),f=440*Math.pow(2,(midi-69)/12),r=rng(midi*97+13);let lp=0;for(let i=0;i<n;i++){const t=i/sr,env=(1-Math.exp(-t*95))*Math.exp(-t*p.decay),vibrato=1+0.0015*Math.sin(2*Math.PI*4.2*t),phase=2*Math.PI*f*vibrato*t;const body=osc(f,t)+p.harmonic2*osc(f*2.01,t+0.0004)+p.harmonic3*osc(f*3.98,t)+0.045*osc(f*6.02,t);const pick=i<sr*0.012?r()*Math.exp(-t*240)*0.12:0;const raw=body*env+pick;lp+=p.lowpass*(raw-lp);a[i]=Math.tanh(lp*p.drive)*p.level}return a}
 function addEcho(dst,src,at,gain=1){add(dst,src,at,gain);add(dst,src,at+0.235,gain*0.16);add(dst,src,at+0.47,gain*0.06)}
-function makeDrillPiano(sr,midi=60,duration=.62,level=.1){
+function makeNightRhodes(sr,midi=60,duration=1.12,level=.075){
+ // Warm tine-style electric piano: rounded fundamental, quickly decaying tine partials,
+ // soft key attack and restrained tremolo. Avoids the short, hard, piano-like transient.
  const n=Math.floor(sr*duration),a=new Float32Array(n),f=440*Math.pow(2,(midi-69)/12);
- let lp=0;
+ let body=0;
  for(let i=0;i<n;i++){
-  const t=i/sr,attack=1-Math.exp(-t*210),env=attack*Math.exp(-t*8.5);
-  const hammer=Math.exp(-t*190)*.12;
-  const raw=Math.sin(2*Math.PI*f*t)+.31*Math.sin(2*Math.PI*f*2.01*t)+.095*Math.sin(2*Math.PI*f*3.98*t)+hammer*Math.sin(2*Math.PI*f*5.7*t);
-  lp+=.22*(raw-lp);a[i]=Math.tanh(lp*1.25)*env*level;
+  const t=i/sr,attack=1-Math.exp(-t*42),env=attack*Math.exp(-t*2.55);
+  const tremolo=1+.009*Math.sin(2*Math.PI*4.7*t);
+  const tine=Math.exp(-t*7.2),bell=Math.exp(-t*15);
+  const raw=Math.sin(2*Math.PI*f*t)+.205*tine*Math.sin(2*Math.PI*f*2.006*t+.08)+.035*bell*Math.sin(2*Math.PI*f*4.01*t);
+  body+=.16*(raw-body);
+  a[i]=body*env*tremolo*level;
  }
  return a;
 }
@@ -948,7 +952,7 @@ export function renderOriginalNightCityBeat(seed=14612026,task={}){
  const conga=makePerc(sr,{duration:.17,start_hz:205,sweep_hz:75,decay:19,level:.32});
  const bongo=makePerc(sr,{duration:.12,start_hz:330,sweep_hz:120,decay:28,level:.23});
  const shaker=makeHat(sr,false,{closed:{duration:.032,lowpass:.22,metallic_hz:[5200,7100,9100],metallic_gain:.003,noise_gain:.9,decay:95,level:.18},open:{duration:.04,lowpass:.22,metallic_hz:[5200,7100,9100],metallic_gain:.003,noise_gain:.9,decay:85,level:.15}});
- const bassP={attack_seconds:.006,decay:.92,harmonic2:.28,harmonic3:.085,drive:2.15,level:.72,slide_seconds:.13};
+ const bassP={attack_seconds:.008,decay:.78,harmonic2:.17,harmonic3:.035,drive:1.22,level:.43,slide_seconds:.13};
  const chords=[
   {name:"Bm9",root:35,notes:[59,62,66,69,73],tones:[71,74,78,81]},
   {name:"Gmaj7",root:31,notes:[55,59,62,66],tones:[67,71,74,78]},
@@ -960,8 +964,8 @@ export function renderOriginalNightCityBeat(seed=14612026,task={}){
  const hatPatterns={verse:[[0,.75,1.5,2.5,3.25],[0,.5,1.75,2.5,3.5],[0,1,1.75,2.75,3.5]],pre:[[0,.5,1.25,2,2.75,3.5],[0,.75,1.5,2.25,3,3.5]],hook:[[0,.5,1.25,1.75,2.5,3,3.5],[0,.75,1.25,2,2.5,3.25,3.75],[0,.5,1.5,2.25,2.75,3.5]],build:[[0,.5,1,1.5,2,2.5,3,3.5]]};
  const leadCache=new Map(),counterCache=new Map(),pianoCache=new Map(),padCache=new Map(),stringCache=new Map();
  const pluck=m=>{if(!leadCache.has(m))leadCache.set(m,makeSoftElectricGuitar(sr,m,{duration:1.32,decay:2.55,level:.105,harmonic2:.2,harmonic3:.065,lowpass:.22,drive:1.15}));return leadCache.get(m)};
- const piano=m=>{if(!pianoCache.has(m))pianoCache.set(m,makeDrillPiano(sr,m,.92,.065));return pianoCache.get(m)};
- const lowVoice=m=>{if(!counterCache.has(m))counterCache.set(m,makeDrillPiano(sr,m,.82,.052));return counterCache.get(m)};
+ const piano=m=>{if(!pianoCache.has(m))pianoCache.set(m,makeNightRhodes(sr,m,1.12,.075));return pianoCache.get(m)};
+ const lowVoice=m=>{if(!counterCache.has(m))counterCache.set(m,makeNightRhodes(sr,m,.92,.052));return counterCache.get(m)};
  const padFor=(idx)=>{if(!padCache.has(idx))padCache.set(idx,makePad(sr,chords[idx].notes,beat*7.4,{fade_in:.85,fade_out:1.1,detune:.0012,harmonic2:.12,level:.025}));return padCache.get(idx)};
  const stringsFor=idx=>{if(!stringCache.has(idx))stringCache.set(idx,makeDrillStrings(sr,chords[idx].notes.slice(0,4).map(x=>x+12),beat*7.2,.022));return stringCache.get(idx)};
  const at=(dst,src,sec,g=1)=>add(dst,src,sec,g);
@@ -1036,17 +1040,17 @@ export function renderOriginalNightCityBeat(seed=14612026,task={}){
  highpassInPlace(afro,sr,120);highpassInPlace(harmony,sr,145);highpassInPlace(lead,sr,190);highpassInPlace(counter,sr,180);highpassInPlace(air,sr,420);lowpassInPlace(lead,sr,8200);lowpassInPlace(air,sr,9200);
  const stereo=new Float32Array(n*2);let peak=0;
  for(let i=0;i<n;i++){
-  const lo=drums[i]*.82+bass[i]*.74,mid=harmony[i]*.86+lead[i]*.96+counter[i]*.58+air[i]*.52+fx[i]*.34,percBus=afro[i]*.62;
+  const lo=drums[i]*.74+bass[i]*.34,mid=harmony[i]*.94+lead[i]*1.0+counter[i]*.62+air[i]*.58+fx[i]*.22,percBus=afro[i]*.54;
   const mono=lo+mid+percBus+drums[i]*.18,width=air[i]*.12+lead[i]*.035;
   stereo[i*2]=mono+width;stereo[i*2+1]=mono-width;peak=Math.max(peak,Math.abs(mono+width),Math.abs(mono-width));
  }
  const preGain=Math.min(1,.88/Math.max(.000001,peak));for(let i=0;i<stereo.length;i++)stereo[i]*=preGain;
  for(const a of Object.values(tracks))for(let i=0;i<a.length;i++)a[i]*=preGain;
- const mastering=task.operation==="test"?{audio:stereo,report:{engine:"SoundForge Adaptive Mastering 1.0",status:"skipped_in_unit_test"}}:masterStereo(stereo,sr,{profile:"hiphop",targetLufs:-10.5,amount:.62,ceilingDbtp:-1});
+ const mastering=task.operation==="test"?{audio:stereo,report:{engine:"SoundForge Adaptive Mastering 1.0",status:"skipped_in_unit_test"}}:masterStereo(stereo,sr,{profile:"hiphop",targetLufs:-11.5,amount:.42,ceilingDbtp:-1});
  if(task.operation!=="test")stereo.set(mastering.audio);
  let finalPeak=0;for(const x of stereo)finalPeak=Math.max(finalPeak,Math.abs(x));
  const stems=names.map(name=>({name,data:tracks[name]}));
- const manifest={project:"SoundForge · Night City Melodic Drill · Original",version:"1.0",genre:"melodic_drill_night_city",bpm,key:"B minor",meter:"4/4",bars,duration_seconds:Number(duration.toFixed(3)),sample_rate:sr,master_channels:2,master_bit_depth:24,lead_instrument:"warm expressive picked electric-guitar hook",lead:"singable syncopated B-minor motif with a lower answer line",composition:{original:true,progression:chords.map(c=>c.name),sections:[{name:"intro",bars:8},{name:"verse_a",bars:16},{name:"pre_hook",bars:8},{name:"hook_a",bars:16},{name:"verse_b",bars:16},{name:"breakdown",bars:8},{name:"build",bars:4},{name:"hook_b",bars:16},{name:"outro",bars:4}],lead_events:melodyEvents.length,lead_and_counter_events:melodyEvents,voice_space:"sparse lower-density verses with deliberate phrase gaps",melodic_roles:["warm picked electric-guitar lead","independent low-register answer line","Rhodes chord bed","soft analog pad","hook-only strings"]},drums:{section_specific_grooves:true,half_time_snare:true,hat_patterns:Object.keys(hatPatterns),afro_percussion:["shaker","conga","bongo"],fills:"short phrase-end rolls only"},bass:{monophonic:true,root_notes:chords.map(c=>c.root),slide_events:2,slides_only_before_drops:true,attack_seconds:bassP.attack_seconds,centered:true},mix:{target_lufs:-10.5,true_peak_ceiling_dbtp:-1,frequency_role_separation:true,lead_not_bell_based:true,airy_atmosphere:true},stems:names.map(x=>x+".wav"),seed,mastering:mastering.report,quality_status:"rendered_pending_listening"};
+ const manifest={project:"SoundForge · Night City Melodic Drill · Original",version:"1.0",genre:"melodic_drill_night_city",bpm,key:"B minor",meter:"4/4",bars,duration_seconds:Number(duration.toFixed(3)),sample_rate:sr,master_channels:2,master_bit_depth:24,lead_instrument:"warm expressive picked electric-guitar hook",lead:"singable syncopated B-minor motif with a lower answer line",composition:{original:true,progression:chords.map(c=>c.name),sections:[{name:"intro",bars:8},{name:"verse_a",bars:16},{name:"pre_hook",bars:8},{name:"hook_a",bars:16},{name:"verse_b",bars:16},{name:"breakdown",bars:8},{name:"build",bars:4},{name:"hook_b",bars:16},{name:"outro",bars:4}],lead_events:melodyEvents.length,lead_and_counter_events:melodyEvents,voice_space:"sparse lower-density verses with deliberate phrase gaps",melodic_roles:["warm picked electric-guitar lead","independent low-register answer line","Rhodes chord bed","soft analog pad","hook-only strings"]},drums:{section_specific_grooves:true,half_time_snare:true,hat_patterns:Object.keys(hatPatterns),afro_percussion:["shaker","conga","bongo"],fills:"short phrase-end rolls only"},bass:{monophonic:true,root_notes:chords.map(c=>c.root),slide_events:2,slides_only_before_drops:true,attack_seconds:bassP.attack_seconds,centered:true},mix:{target_lufs:-11.5,true_peak_ceiling_dbtp:-1,mastering_amount:.42,bass_bus_gain:.34,bass_synth_drive:1.22,frequency_role_separation:true,lead_not_bell_based:true,airy_atmosphere:true},stems:names.map(x=>x+".wav"),seed,mastering:mastering.report,quality_status:"rendered_pending_listening"};
  if(task.operation==="preview"||task.operation==="test")return{data:null,manifest,files:[],duration,peak:finalPeak,masterAudio:stereo};
  const files=[{name:"SoundForge_Night_City_Melodic_Drill_146_BPM_B_Minor.wav",data:encodeWav(stereo,sr,2,24)}];
  for(const s of stems)files.push({name:"stems/"+s.name+".wav",data:encodeWav(s.data,sr,1,24)});
