@@ -14,15 +14,78 @@ function profileForGenre(genre){const g=String(genre||"").toLowerCase();if(g.inc
 function inferMood(mood,brief){const s=(mood+" "+brief).toLowerCase();if(/bright|happy|uplift|sun|радост|светл|счаст/.test(s))return"bright";if(/sad|melanch|grief|lonely|груст|печал|тоск|ностальг/.test(s))return"sad";if(/dark|tense|myster|cinematic|тём|темн|тревог|драм/.test(s))return"dark";if(/confident|energetic|dance|aggress|увер|энерг|танц|жестк/.test(s))return"driving";return"emotional"}
 function makeHarmony(root,mode,progression){const scale=SCALES[mode],triads=CHORDS[mode];return progression.map((degree,i)=>{const degrees=triads[degree],tones=degrees.map(d=>root+scale[d]+60),pcs=degrees.map(d=>(root+scale[d])%12),third=(scale[degrees[1]]-scale[degrees[0]]+12)%12,fifth=(scale[degrees[2]]-scale[degrees[0]]+12)%12,quality=third===4&&fifth===7?"":third===3&&fifth===7?"m":third===3&&fifth===6?"dim":"sus";return{degree,tones,pcs,root:tones[0],name:NAMES[(root+scale[degree])%12]+quality}})}
 function fitScale(midi,root,mode){const scale=SCALES[mode];for(let d=0;d<12;d++){if(scale.includes(((midi+d-root)%12+12)%12))return midi+d;if(scale.includes(((midi-d-root)%12+12)%12))return midi-d}return midi}
-function buildCandidate(index,root,mode,progression,mood,seed){const scale=SCALES[mode],harmony=makeHarmony(root,mode,progression),contour=CONTOURS[index%CONTOURS.length],rhythm=RHYTHMS[(index*3+Math.floor(index/3))%RHYTHMS.length],base=60+root+Math.floor(index%3)*2,notes=[];let prev=base+scale[0],score=0,leaps=0,repeats=0;
- for(let i=0;i<8;i++){let degree=((contour[i]%7)+7)%7,oct=contour[i]>3?1:0,midi=base+scale[degree]+oct*12;if(i>0&&Math.abs(midi-prev)>9){midi=prev+Math.sign(midi-prev)*Math.min(7,Math.abs(midi-prev));while(!scale.includes(((midi-root)%12+12)%12))midi+=midi>prev?-1:1}const chord=harmony[Math.floor(i/2)%4],pc=((midi%12)+12)%12,strong=i%2===0,anchor=chord.pcs.includes(pc);if(anchor)score+=strong?3.2:1.4;else score+=strong?-.5:.7;const d=Math.abs(midi-prev);if(d>7){leaps++;score-=d>12?2.6:1.1}else if(d>=2&&d<=5)score+=1.1;else if(d===0){repeats++;score-=.8}if(i===7){const rootPc=(root+scale[0])%12,thirdPc=(root+scale[2])%12;if(pc===rootPc)score+=3;else if(pc===thirdPc)score+=2;else score-=.7}notes.push({midi,beat:rhythm[i%rhythm.length],duration:i===7?1.05:.48,degree,anchor});prev=midi}
- const rhythmicDensity=rhythm.length/4;score+=rhythmicDensity>=.9&&rhythmicDensity<=1.6?2:-1;score-=Math.max(0,leaps-2)*.7;score-=Math.max(0,repeats-2)*.8;score+=mood==="sad"&&contour[5]<contour[2]?1.2:0;score+=mood==="bright"&&contour[3]>contour[0]?1:0;score+=mood==="driving"&&rhythm.some(x=>x%1!==0)?1:0;
- return{id:"candidate-"+index,score:Number(score.toFixed(3)),notes,rhythm:[...rhythm],contour:[...contour],leaps,repeats,harmony:harmony.map(x=>x.name),progression:[...progression],distinctKey:index}}
-function composeIntelligently(input={}){const brief=String(input.brief||"").slice(0,1200),genre=String(input.genre||"melodic pop/rap"),mood=inferMood(input.mood||"",brief),genreProfile=profileForGenre(genre),bpm=clamp(Number(input.bpm)||118,70,180),bars=clamp(Number(input.bars)||32,16,64),mode=input.mode==="major"?"major":input.mode==="minor"?"minor":input.mode==="dorian"?"dorian":input.mode==="harmonicMinor"?"harmonicMinor":mood==="bright"?"major":mood==="driving"?"dorian":"minor",root=PC[input.key]??(hashSeed(brief+"|"+genre)%12),seed=hashSeed(brief+"|"+genre+"|"+mood+"|"+bpm+"|"+root+"|"+(input.variation||0)),rng0=rng(seed),progressions=PROGRESSIONS[mode],ranked=[];
- for(let i=0;i<12;i++){const prog=progressions[(i+Math.floor(rng0()*progressions.length))%progressions.length];ranked.push(buildCandidate((i+(seed%12))%12,root,mode,prog,mood,seed+i*97))}
- ranked.sort((a,b)=>b.score-a.score);const chosen=[ranked[0]];for(const c of ranked.slice(1)){if(chosen.length>=3)break;const different=chosen.every(x=>x.contour.join(",")!==c.contour.join(",")&&x.rhythm.join(",")!==c.rhythm.join(","));if(different)chosen.push(c)}
- const progression=chosen[0].progression,harmony=makeHarmony(root,mode,progression),lead=chosen[0],phraseVariants=[lead.notes.map(n=>({...n})),lead.notes.map((n,i)=>({...n,midi:fitScale(n.midi+(i===3||i===7?2:0),root,mode),beat:(n.beat+.125)%4,duration:n.duration*.92})),lead.notes.map((n,i)=>({...n,midi:fitScale(n.midi+(i<4?0:-2),root,mode),beat:n.beat,duration:n.duration*(i===7?1.2:1)}))];
- return{engine:"soundforge_contextual_composition_intelligence_v1",brief,genre,genre_profile:genreProfile,mood,bpm,bars,key:NAMES[root],mode,seed,harmony:harmony.map((h,i)=>({...h,bar:i+1})),progression:progression.slice(),candidates:ranked.map(c=>({id:c.id,score:c.score,contour:c.contour,rhythm:c.rhythm,leaps:c.leaps,repeats:c.repeats})),selected_candidate:lead.id,lead_motif:lead.notes,phrase_variants:phraseVariants,composition_checks:{candidate_count:ranked.length,distinct_candidates:chosen.length,anchor_notes:lead.notes.filter(n=>n.anchor).length,leaps:lead.leaps,repeated_notes:lead.repeats,ending_note:lead.notes.at(-1)?.midi,score_is_heuristic:true,perceptual_review:"required"},sections:[{name:"intro",from:0,to:Math.max(1,Math.floor(bars*.125))},{name:"verse",from:Math.floor(bars*.125),to:Math.floor(bars*.375)},{name:"pre_hook",from:Math.floor(bars*.375),to:Math.floor(bars*.5)},{name:"hook",from:Math.floor(bars*.5),to:Math.floor(bars*.75)},{name:"bridge",from:Math.floor(bars*.75),to:Math.floor(bars*.875)},{name:"final_hook",from:Math.floor(bars*.875),to:bars}]}}
+function buildCandidate(index,root,mode,progression,mood,seed){
+ const rand=rng(seed),scale=SCALES[mode],harmony=makeHarmony(root,mode,progression);
+ const archetypes=[
+  {name:"ascending-answer",shape:[0,1,3,4,2,1,3,0],density:"medium"},
+  {name:"descending-call",shape:[4,3,1,0,2,1,-1,0],density:"medium"},
+  {name:"wide-leap",shape:[0,4,1,5,2,4,1,0],density:"sparse"},
+  {name:"repeated-hook",shape:[0,0,2,0,3,2,1,0],density:"hook"},
+  {name:"low-start-rise",shape:[-2,0,1,3,4,2,3,1,0],density:"busy"},
+  {name:"high-fall",shape:[5,4,3,1,2,0,-1,0],density:"sparse"}
+ ];
+ const archetype=archetypes[Math.floor(rand()*archetypes.length)];
+ const rhythmFamilies=[
+  [0,.5,1.5,2,3,3.5],
+  [0,.75,1.25,2.5,3.25],
+  [.5,1,1.75,2.25,3.5],
+  [0,1,2.25,2.75,3.5],
+  [0,.375,1.5,2.375,3],
+  [.75,1.5,2,3.25],
+  [0,1.25,1.75,2.5,3.75],
+  [.25,1,1.5,2.75,3.25]
+ ];
+ let rhythm=[...rhythmFamilies[Math.floor(rand()*rhythmFamilies.length)]];
+ if(archetype.density==="sparse") rhythm=rhythm.filter((_,i)=>i%2===0||rand()>.55);
+ if(archetype.density==="busy") rhythm=[...rhythm,.25+Math.floor(rand()*3)*.5].sort((x,y)=>x-y);
+ if(archetype.density==="hook"&&rand()>.5) rhythm=[0,.5,1.5,1.75,2.5,3,3.5];
+ rhythm=[...new Set(rhythm)].slice(0,10);
+ const base=60+root+(Math.floor(rand()*3)-1)*12;
+ const notes=[];let prev=base+scale[Math.floor(rand()*7)],score=0,leaps=0,repeats=0;
+ const startDegree=Math.floor(rand()*7),direction=rand()>.5?1:-1;
+ for(let i=0;i<rhythm.length;i++){
+  const shape=archetype.shape[i%archetype.shape.length];
+  const variation=Math.floor(rand()*3)-1;
+  let degree=(startDegree+direction*shape+variation+14)%7;
+  let octave=rand()>.82?12:0;
+  let midi=base+scale[degree]+octave;
+  if(i>0&&rand()>.58){const step=[-3,-2,-1,1,2,3,4][Math.floor(rand()*7)];midi=prev+step;while(!scale.includes(((midi-root)%12+12)%12))midi+=step>0?1:-1}
+  const chord=harmony[Math.min(3,Math.floor(rhythm[i]/1))],pc=((midi%12)+12)%12,strong=[0,1,2,3].includes(Math.round(rhythm[i]*2)%8),anchor=chord.pcs.includes(pc);
+  if(anchor)score+=strong?2.4:1.1;else score+=strong?-.8:.8;
+  const distance=Math.abs(midi-prev);
+  if(distance>7){leaps++;score-=distance>12?2:0.7}else if(distance>=2&&distance<=5)score+=.8;else if(distance===0){repeats++;score+=archetype.name==="repeated-hook"?.35:-.65}
+  const nextBeat=rhythm[i+1]??4,delta=nextBeat-rhythm[i],duration=Math.max(.16,Math.min(1.15,delta*(rand()>.72?.78:.58)));
+  notes.push({midi,beat:rhythm[i],duration,degree,anchor,velocity:.78+rand()*.2});
+  prev=midi;
+ }
+ const last=notes.at(-1),tonic=(root+scale[0])%12,third=(root+scale[2])%12;
+ score+=last&&last.midi%12===tonic?2.4:last&&last.midi%12===third?1.5:-.4;
+ score-=Math.max(0,leaps-2)*.55;score-=Math.max(0,repeats-3)*.45;
+ score+=mood==="sad"&&archetype.name.includes("descending")?1:0;
+ score+=mood==="bright"&&archetype.name.includes("ascending")?1:0;
+ score+=mood==="driving"&&rhythm.some(x=>x%1!==0)?1:0;
+ return{id:"candidate-"+index,score:Number(score.toFixed(3)),notes,rhythm,contour:notes.map(n=>n.degree),leaps,repeats,harmony:harmony.map(x=>x.name),progression:[...progression],archetype:archetype.name,signature:notes.map(n=>Math.round(n.beat*4)+":"+n.midi).join("|")};
+}
+function composeIntelligently(input={}){
+ const brief=String(input.brief||"").slice(0,1200),genre=String(input.genre||"melodic pop/rap"),mood=inferMood(input.mood||"",brief),genreProfile=profileForGenre(genre),bpm=clamp(Number(input.bpm)||118,70,180),bars=clamp(Number(input.bars)||32,16,64),mode=input.mode==="major"?"major":input.mode==="minor"?"minor":input.mode==="dorian"?"dorian":input.mode==="harmonicMinor"?"harmonicMinor":mood==="bright"?"major":mood==="driving"?"dorian":"minor",root=PC[input.key]??(hashSeed(brief+"|"+genre)%12),seed=hashSeed(brief+"|"+genre+"|"+mood+"|"+bpm+"|"+root+"|"+(input.variation||0)),rng0=rng(seed),progressions=PROGRESSIONS[mode],ranked=[];
+ for(let i=0;i<24;i++){const prog=progressions[Math.floor(rng0()*progressions.length)];ranked.push(buildCandidate(i,root,mode,prog,mood,seed+0x9e3779b9*(i+1)))}
+ ranked.sort((a,b)=>b.score-a.score);
+ // Keep candidates only when their pitch + rhythm fingerprints are meaningfully different.
+ const diverse=[];for(const candidate of ranked){const near=diverse.some(other=>{
+  const a=candidate.notes,b=other.notes,common=Math.min(a.length,b.length);
+  let pitchDiff=0;for(let i=0;i<common;i++)if(a[i].midi!==b[i].midi)pitchDiff++;
+  const rhythmA=candidate.rhythm.join(","),rhythmB=other.rhythm.join(",");
+  const lengthDiff=Math.abs(a.length-b.length);
+  return pitchDiff<Math.max(3,common*.35)&&rhythmA===rhythmB&&lengthDiff<2;
+ });if(!near)diverse.push(candidate);if(diverse.length===12)break}
+ const lead=diverse[0]||ranked[0],progression=lead.progression,harmony=makeHarmony(root,mode,progression);
+ const phraseVariants=[
+  lead.notes.map(n=>({...n})),
+  lead.notes.map((n,i)=>({...n,midi:fitScale(n.midi+(i%3===1?2:i%3===2?-2:0),root,mode),beat:(n.beat+.25)%4,duration:n.duration*.82})),
+  [...lead.notes].reverse().map((n,i)=>({...n,midi:fitScale(n.midi+(i%2? -2:2),root,mode),beat:(3.75-n.beat+4)%4,duration:n.duration*.9}))
+ ];
+ return{engine:"soundforge_contextual_composition_intelligence_v2",brief,genre,genre_profile:genreProfile,mood,bpm,bars,key:NAMES[root],mode,seed,harmony:harmony.map((h,i)=>({...h,bar:i+1})),progression:progression.slice(),candidates:diverse.map(c=>({id:c.id,score:c.score,contour:c.contour,rhythm:c.rhythm,leaps:c.leaps,repeats:c.repeats,archetype:c.archetype,signature:c.signature})),selected_candidate:lead.id,lead_motif:lead.notes,phrase_variants:phraseVariants,composition_checks:{candidate_count:diverse.length,distinct_candidates:diverse.length,unique_signatures:new Set(diverse.map(c=>c.signature)).size,archetypes:[...new Set(diverse.map(c=>c.archetype))],anchor_notes:lead.notes.filter(n=>n.anchor).length,leaps:lead.leaps,repeated_notes:lead.repeats,ending_note:lead.notes.at(-1)?.midi,score_is_heuristic:true,perceptual_review:"required"},sections:[{name:"intro",from:0,to:Math.max(1,Math.floor(bars*.125))},{name:"verse",from:Math.floor(bars*.125),to:Math.floor(bars*.375)},{name:"pre_hook",from:Math.floor(bars*.375),to:Math.floor(bars*.5)},{name:"hook",from:Math.floor(bars*.5),to:Math.floor(bars*.75)},{name:"bridge",from:Math.floor(bars*.75),to:Math.floor(bars*.875)},{name:"final_hook",from:Math.floor(bars*.875),to:bars}]};
+}
 function addNote(buf,sr,start,midi,duration,level,wave="pluck",pan=0){const n=Math.min(Math.floor(duration*sr),buf.length/2-Math.floor(start*sr));if(n<=0)return;const at=Math.floor(start*sr),freq=440*Math.pow(2,(midi-69)/12),l=Math.sqrt((1-pan)*.5),r=Math.sqrt((1+pan)*.5);let ph=0,lp=0;for(let i=0;i<n;i++){const t=i/sr,attack=1-Math.exp(-t*(wave==="pad"?5:wave==="bass"?85:120)),decay=wave==="pad"?1:Math.exp(-t*(wave==="bass"?1.9:wave==="lead"?1.45:2.8)),env=attack*decay,raw=wave==="bass"?Math.sin(ph)+.2*Math.sin(ph*2):wave==="pad"?Math.sin(2*Math.PI*freq*t)+.12*Math.sin(2*Math.PI*freq*2*t):wave==="rock"?Math.sin(ph)+.48*Math.sin(ph*2.003)+.22*Math.sin(ph*3.01)+.1*Math.sin(ph*4.02):Math.sin(ph)+.24*Math.sin(ph*2.003)+.07*Math.sin(ph*3.01);ph+=2*Math.PI*freq/sr;lp+=(wave==="rock"?.38:.2)*(raw-lp);const v=Math.tanh((wave==="pad"?raw:lp)*level)*env;buf[(at+i)*2]+=v*l;buf[(at+i)*2+1]+=v*r}}
 function noiseHit(buf,sr,start,duration,level,seed,filter=1){const n=Math.min(Math.floor(duration*sr),buf.length/2-Math.floor(start*sr));if(n<=0)return;const at=Math.floor(start*sr),r=rng(seed);let lp=0;for(let i=0;i<n;i++){const t=i/sr,w=r()*2-1;lp+=filter*(w-lp);const env=Math.exp(-t*(duration>0.2?19:45)),v=(w-lp)*env*level;buf[(at+i)*2]+=v*.707;buf[(at+i)*2+1]+=v*.707}}
 export function renderIntelligentTrack(input={}){const plan=composeIntelligently(input),sr=48000,beat=60/plan.bpm,seconds=plan.bars*4*beat,n=Math.ceil(seconds*sr),mix=new Float32Array(n*2),sectionAt=bar=>plan.sections.find(s=>bar>=s.from&&bar<s.to)?.name||"verse",chords=plan.harmony,profile=plan.genre_profile;
