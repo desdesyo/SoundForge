@@ -11,7 +11,7 @@ Move SoundForge from rule-based pattern assembly toward a composition system tha
 - Every new complete track must use context-aware, motif-led composition intelligence: interpret intent, establish coherent harmony, compose identifiable phrases, balance expectation/surprise, generate genuinely distinct candidates, compare, revise, develop the full arrangement and evaluate the rendered result.
 - No fixed loop, random-note process, preset recipe or single unreviewed candidate may serve as the primary composition mechanism.
 - Existing synthesis templates remain available for sound generation, but cannot dictate or substitute for the composition.
-- Previously accepted tracks remain preserved. A legacy renderer that does not implement this method is not compliant for new full-track generation until upgraded.
+- All prior generated beat compositions and track-specific references are removed at the user's direction. Do not restore, reuse, or cite them; retain only reusable instrument/synthesis technology.
 - This is a mandatory target, not a claim that the current software already implements it.
 
 ## Non-negotiable principles
@@ -26,7 +26,7 @@ Move SoundForge from rule-based pattern assembly toward a composition system tha
 
 ## Ordered development list
 
-### MI-0 — Research corpus and analysis foundation (ACTIVE; implementation not started)
+### MI-0 — Research corpus and analysis foundation (ACTIVE; data-analysis work not started)
 
 - [ ] Define a documented, rights-aware reference-data policy and provenance record for every analyzed source.
 - [ ] Build an audio/MIDI analysis pipeline that can identify tempo, meter, key confidence, beat grid, onset strength, note events where available, chord/harmonic changes, bass movement, phrase boundaries and section boundaries.
@@ -108,7 +108,7 @@ Move SoundForge from rule-based pattern assembly toward a composition system tha
 
 - Binding policy: **APPROVED AND RECORDED** in OPERATOR_POLICY.md section 25.
 - Active phase: **MI-0 — Research corpus and analysis foundation**.
-- Implementation status: **INITIAL COMPOSITION INTELLIGENCE v1 IMPLEMENTED** in app/composition-intelligence.js; MI-0 research/data foundation is partial, MI-1 harmony/motif search is an initial heuristic implementation, and MI-2 through MI-5 remain open. Full compliance is not yet proven.
+- Implementation status: **INITIAL COMPOSITION INTELLIGENCE v1 IMPLEMENTED** in app/composition-intelligence.js; MI-0 rights-aware corpus and audio/MIDI analysis are not started; MI-1 harmony/motif search has an initial heuristic implementation, and MI-2 through MI-5 remain open. Full compliance is not yet proven.
 - Legacy full-track composition paths: **REMOVED from the active app and catalog**. Instrument synthesis, sequencer and mastering remain available.
 - Automated composition tests: **ADDED; CI verification pending**.
 - Musical/perceptual approval: **PENDING USER LISTENING**.
