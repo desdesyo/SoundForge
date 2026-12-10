@@ -7,6 +7,7 @@ on:
       - 'app/**'
       - 'templates/**'
       - 'tools/test-drill-rules.mjs'
+      - 'tools/test-sequencer.mjs'
       - '.internal/**'
       - 'knowledge/**'
       - 'protocol/**'
