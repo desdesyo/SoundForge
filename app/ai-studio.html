@@ -36,7 +36,7 @@
     <label class="field">Длительность<select id="duration"><option value="30">30 секунд · эскиз</option><option value="60">1 минута</option><option value="120" selected>2 минуты</option><option value="180">3 минуты</option><option value="240">4 минуты</option></select></label>
     <label class="field">Темп BPM<input id="bpm" type="number" min="30" max="300" value="150"></label>
     <label class="field">Тональность<select id="key"><option>G# minor</option><option>F minor</option><option>A minor</option><option>C minor</option><option>D minor</option><option>E minor</option><option>F# minor</option><option>C# minor</option><option>G minor</option><option>A major</option><option>C major</option><option>Custom / infer from prompt</option></select></label>
-    <label class="field">Модель<select id="model"><option value="acestep-v15-turbo">ACE-Step 1.5 Turbo · быстрее</option><option value="acestep-v15-sft">ACE-Step 1.5 SFT · базовая</option><option value="">Модель сервера по умолчанию</option></select></label>
+    <label class="field">Модель<select id="model"><option value="acestep-v15-turbo">ACE-Step 1.5 Turbo · быстрее</option><option value="acestep-v15-turbo-shift3">ACE-Step 1.5 Turbo Shift 3</option><option value="">Модель сервера по умолчанию</option></select></label>
     <label class="field">Варианты<select id="batch"><option value="1">1 вариант</option><option value="2" selected>2 варианта</option><option value="3">3 варианта</option><option value="4">4 варианта</option></select></label>
   </div>
   <label class="toggle"><input id="thinking" type="checkbox" checked><span><b>AI Composition Planner</b><small>Планирование композиции, метаданные и улучшение следования описанию. Требует LM на сервере.</small></span></label>
@@ -57,7 +57,7 @@
 <section class="no-server">
   <b>Нет собственного сервера?</b>
   <p>На телефоне модель локально не запустить. Для бесплатной генерации без настройки GPU можно открыть официальный онлайн-сервис ACE Music. Это отдельный сервис, не встроенный API SoundForge.</p>
-  <a href="https://acemusic.ai" target="_blank" rel="noopener">Открыть ACE Music — бесплатная онлайн-генерация ↗</a>
+  <div class="external-links"><a href="https://huggingface.co/spaces/ACE-Music/Ace-Step-v1.5" target="_blank" rel="noopener">Открыть официальный демо ACE-Step на Hugging Face ↗</a><a href="https://acemusic.ai" target="_blank" rel="noopener">Открыть ACE Music ↗</a></div>
 </section>
 <footer>SoundForge AI Studio · ACE-Step integration · Audio generation runs on the connected model server.</footer>
 </main>
