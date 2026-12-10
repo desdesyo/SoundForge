@@ -1,6 +1,6 @@
 import{encodeWav,technicalReport,createLiveSynth,renderFmNote,createLiveGuitarSynth,renderGuitarNote,createLiveFluteSynth,renderFluteNote}from"./engine.js";
 import{renderReferenceBeatProject,renderDrillProject}from"./drill.js?v=uk-drill-canon-p0-voicelead-r1";
-import{DEFAULT_PATTERN,renderStepProject,encodeStepWav,TRACKS}from"./sequencer.js?v=multitrack-sequencer-1-20261210";
+
 const $=id=>document.getElementById(id);
 let catalog=null,fmSynth=null,guitarSynth=null,fluteSynth=null,active=new Map(),octave=3,selectedMidi=57,lastBlobUrl=null,drillContext=null,drillSource=null,drillMasterBuffer=null,drillStartedAt=0,drillOffset=0,drillPlaying=false,drillBufferVariant=null;
 const keys=[{n:0,k:"C",black:false},{n:1,k:"C♯",black:true},{n:2,k:"D",black:false},{n:3,k:"D♯",black:true},{n:4,k:"E",black:false},{n:5,k:"F",black:false},{n:6,k:"F♯",black:true},{n:7,k:"G",black:false},{n:8,k:"G♯",black:true},{n:9,k:"A",black:false},{n:10,k:"A♯",black:true},{n:11,k:"B",black:false},{n:12,k:"C",black:false}];
@@ -113,31 +113,33 @@ async function exportDrill(){
 }
 
 
-// Multitrack step sequencer — independent patterns, mute, preview and stereo WAV export.
-const seqPattern=Object.fromEntries(Object.entries(DEFAULT_PATTERN).map(([k,v])=>[k,[...v]]));
-const seqGains=Object.fromEntries(TRACKS.map(t=>[t.id,1]));
-let seqRender=null,seqContext=null,seqSource=null;
-function initSequencer(){
- const grid=$("seqGrid");if(!grid)return;
- function draw(){
-  grid.replaceChildren();
-  for(const track of TRACKS){
-   const row=document.createElement("div");row.className="seq-row";
-   const name=document.createElement("div");name.className="seq-name";name.textContent=track.name;
-   const mute=document.createElement("button");mute.className="seq-mute";mute.textContent="M";mute.type="button";mute.setAttribute("aria-label","Отключить "+track.name);mute.dataset.track=track.id;
-   const level=document.createElement("input");level.type="range";level.min="0";level.max="150";level.value="100";level.className="seq-level";level.setAttribute("aria-label","Громкость "+track.name);level.addEventListener("input",()=>{seqGains[track.id]=Number(level.value)/100;seqRender=null});
-   const cells=document.createElement("div");cells.className="seq-cells";
-   for(let i=0;i<16;i++){const b=document.createElement("button");b.type="button";b.className="seq-step"+(seqPattern[track.id].includes(i)?" on":"")+(i%4===0?" beat":"");b.dataset.track=track.id;b.dataset.step=i;b.setAttribute("aria-label",track.name+", шаг "+(i+1));b.addEventListener("click",()=>{const list=seqPattern[track.id],at=list.indexOf(i);if(at>=0)list.splice(at,1);else list.push(i);list.sort((a,b)=>a-b);b.classList.toggle("on",at<0);seqRender=null});cells.append(b)}
-   mute.addEventListener("click",()=>{mute.classList.toggle("muted");mute.setAttribute("aria-pressed",String(mute.classList.contains("muted")));seqRender=null});
-   row.append(name,mute,level,cells);grid.append(row);
-  }
- }
- function render(){const mutes={};grid.querySelectorAll(".seq-mute").forEach(b=>mutes[b.dataset.track]=b.classList.contains("muted"));seqRender=renderStepProject(seqPattern,{bpm:Number($("seqBpm").value),bars:Number($("seqBars").value),mutes,gains:seqGains});return seqRender}
- function stop(){if(seqSource){seqSource.onended=null;try{seqSource.stop()}catch{}seqSource=null}if($("seqPlay"))$("seqPlay").textContent="▶ Слушать паттерн"}
- $("seqPlay").addEventListener("click",async()=>{try{stop();const r=render();if(!seqContext){const C=window.AudioContext||window.webkitAudioContext;seqContext=new C({sampleRate:r.sampleRate})}await seqContext.resume();const b=seqContext.createBuffer(2,r.left.length,r.sampleRate);b.copyToChannel(r.left,0);b.copyToChannel(r.right,1);seqSource=seqContext.createBufferSource();seqSource.buffer=b;seqSource.connect(seqContext.destination);seqSource.onended=()=>{seqSource=null;$("seqPlay").textContent="▶ Слушать паттерн"};seqSource.start();$("seqPlay").textContent="Играет…";$("seqStatus").textContent="Воспроизведение · "+$("seqBpm").value+" BPM · "+$("seqBars").value+" такт(а)"}catch(e){$("seqStatus").textContent="Ошибка: "+e.message}});
- $("seqStop").addEventListener("click",stop);
- $("seqExport").addEventListener("click",()=>{try{stop();const r=render(),blob=encodeStepWav(r,24),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="soundforge-sequencer-"+$("seqBpm").value+"bpm.wav";a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);$("seqStatus").textContent="WAV создан · "+r.duration_seconds.toFixed(2)+" сек · stereo · 48 kHz · PCM 24-bit"}catch(e){$("seqStatus").textContent="Ошибка экспорта: "+e.message}});
- $("seqBpm").addEventListener("change",()=>seqRender=null);$("seqBars").addEventListener("change",()=>seqRender=null);
- draw();
-}
-initSequencer();
+// Sequencer v2 UI.
+import{createSequencerProject,renderStepProject,encodeStepWav,exportMidi,importMidi,encodeProjectJson,encodeStemsZip,validateSequencerProject,TRACKS}from"./sequencer.js?v=sequencer-v2-20261210";
+let seqProject=createSequencerProject(),seqSectionIndex=0,seqContext=null,seqSource=null;
+const seqCurrent=()=>seqProject.sections[seqSectionIndex],seqStatus=s=>$("seqStatus").textContent=s;
+function seqDownload(blob,name){const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),30000)}
+function seqSaveLocal(){try{localStorage.setItem("soundforge-sequencer-v2",JSON.stringify(seqProject))}catch(e){seqStatus("Автосохранение недоступно: "+e.message)}}
+function seqDrawPiano(){const root=$("seqPianoRoll"),sec=seqCurrent(),id=$("seqNoteTrack").value;root.replaceChildren();const ev=sec.notes[id]||[];for(let n=84;n>=36;n--){const row=document.createElement("div");row.className="piano-row";const label=document.createElement("span");label.className="piano-key";label.textContent=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"][n%12]+(Math.floor(n/12)-1);const cells=document.createElement("div");cells.className="piano-cells";for(let st=0;st<16;st++){const b=document.createElement("button"),x=ev.find(q=>(q.bar||0)===0&&q.step===st&&q.note===n);b.className="piano-cell"+(x?" note-on":"")+(n%12===0?" c-row":"");b.title="MIDI "+n+" · шаг "+(st+1);b.onclick=()=>{sec.notes[id]??=[];const list=sec.notes[id],i=list.findIndex(q=>(q.bar||0)===0&&q.step===st&&q.note===n);if(i>=0)list.splice(i,1);else list.push({bar:0,step:st,note:n,duration:+$("seqNoteDuration").value,velocity:+$("seqVelocity").value});seqDrawPiano();seqSaveLocal()};cells.append(b)}row.append(label,cells);root.append(row)}}
+function seqDrawAutomation(){const p=seqCurrent().automation[$("seqAutoTrack").value]||[];$("seqAutoPoints").textContent=p.length?p.sort((a,b)=>a.step-b.step).map(x=>"Шаг "+(x.step+1)+": "+Math.round(x.value*100)+"%").join(" · "):"Нет точек автоматизации"}
+function seqRenderAll(){const sec=seqCurrent(),grid=$("seqGrid");$("seqBpm").value=seqProject.bpm;$("seqSectionSelect").replaceChildren();seqProject.sections.forEach((s,i)=>{const o=document.createElement("option");o.value=i;o.textContent=(i+1)+". "+s.name+" ("+s.bars+" такт.)";$("seqSectionSelect").append(o)});$("seqSectionSelect").value=seqSectionIndex;$("seqSectionName").value=sec.name;$("seqSectionBars").value=String(sec.bars);grid.replaceChildren();for(const t of TRACKS){const row=document.createElement("div");row.className="seq-row";const name=document.createElement("div");name.className="seq-name";name.textContent=t.name;const setting=seqProject.tracks.find(x=>x.id===t.id);const mute=document.createElement("button");mute.className="seq-mute"+(setting.mute?" muted":"");mute.textContent="M";mute.onclick=()=>{setting.mute=!setting.mute;mute.classList.toggle("muted",setting.mute);seqSaveLocal()};const level=document.createElement("input");level.type="range";level.min=0;level.max=150;level.value=Math.round(setting.gain*100);level.className="seq-level";level.oninput=()=>{setting.gain=+level.value/100;seqSaveLocal()};const cells=document.createElement("div");cells.className="seq-cells";for(let st=0;st<16;st++){const b=document.createElement("button");b.className="seq-step"+((sec.pattern[t.id]||[]).includes(st)?" on":"")+(st%4===0?" beat":"");b.onclick=()=>{sec.pattern[t.id]??=[];const a=sec.pattern[t.id],i=a.indexOf(st);if(i<0)a.push(st);else a.splice(i,1);a.sort((x,y)=>x-y);b.classList.toggle("on",i<0);seqSaveLocal()};cells.append(b)}row.append(name,mute,level,cells);grid.append(row)}$("seqTimeline").replaceChildren();seqProject.sections.forEach((s,i)=>{const b=document.createElement("button");b.className="seq-section"+(i===seqSectionIndex?" active":"");b.textContent=s.name+" · "+s.bars+" bars";b.onclick=()=>{seqSectionIndex=i;seqRenderAll()};$("seqTimeline").append(b)});seqDrawPiano();seqDrawAutomation();seqSaveLocal()}
+function initSequencerV2(){if(!$("seqGrid")||!$("seqSectionSelect"))return;try{const s=localStorage.getItem("soundforge-sequencer-v2");if(s){const p=JSON.parse(s);validateSequencerProject(p);seqProject=p}}catch(e){seqStatus("Сохранённый проект не загружен: "+e.message)}
+$("seqAddSection").onclick=()=>{if(seqProject.sections.length>=16)return seqStatus("Лимит секций достигнут");const n=seqProject.sections.length+1;seqProject.sections.push({...JSON.parse(JSON.stringify(seqCurrent())),id:"section-"+Date.now(),name:"Section "+n});seqSectionIndex=seqProject.sections.length-1;seqRenderAll()};
+$("seqDeleteSection").onclick=()=>{if(seqProject.sections.length===1)return seqStatus("Нельзя удалить последнюю секцию");seqProject.sections.splice(seqSectionIndex,1);seqSectionIndex=Math.max(0,seqSectionIndex-1);seqRenderAll()};
+$("seqSectionSelect").onchange=()=>{seqSectionIndex=+$("seqSectionSelect").value;seqRenderAll()};
+$("seqSectionName").onchange=()=>{seqCurrent().name=$("seqSectionName").value||"Section";seqRenderAll()};
+$("seqSectionBars").onchange=()=>{let old=seqCurrent().bars;seqCurrent().bars=+$("seqSectionBars").value;try{validateSequencerProject(seqProject);seqRenderAll()}catch(e){seqCurrent().bars=old;seqRenderAll();seqStatus(e.message)}};
+$("seqBpm").onchange=()=>{seqProject.bpm=+$("seqBpm").value;try{validateSequencerProject(seqProject);seqSaveLocal()}catch(e){seqProject.bpm=142;seqRenderAll();seqStatus(e.message)}};
+$("seqNoteTrack").onchange=seqDrawPiano;$("seqAutoTrack").onchange=seqDrawAutomation;
+$("seqVelocity").oninput=()=>$("seqVelocityValue").textContent=$("seqVelocity").value;
+$("seqVelocityApply").onclick=()=>{const id=$("seqNoteTrack").value,st=+$("seqVelocityStep").value,v=+$("seqVelocity").value;seqCurrent().velocity[id]??={};seqCurrent().velocity[id][st]=v;for(const n of seqCurrent().notes[id]||[])if(n.step===st&&(n.bar||0)===0)n.velocity=v;seqSaveLocal();seqStatus("Velocity "+v+" применён к шагу "+(st+1))};
+$("seqAutoAdd").onclick=()=>{const id=$("seqAutoTrack").value,st=+$("seqAutoStep").value,v=+$("seqAutoValue").value/100;seqCurrent().automation[id]??=[];const p=seqCurrent().automation[id],x=p.find(q=>q.step===st);if(x)x.value=v;else p.push({step:st,value:v});seqDrawAutomation();seqSaveLocal()};
+$("seqSave").onclick=()=>{seqDownload(encodeProjectJson(seqProject),"soundforge-project.json");seqStatus("Проект сохранён в JSON")};
+$("seqLoad").onchange=async e=>{try{const p=JSON.parse(await e.target.files[0].text());validateSequencerProject(p);seqProject=p;seqSectionIndex=0;seqRenderAll();seqStatus("Проект загружен")}catch(x){seqStatus("Ошибка JSON: "+x.message)}e.target.value=""};
+$("seqMidiImport").onchange=async e=>{try{seqProject=await importMidi(e.target.files[0]);seqSectionIndex=0;seqRenderAll();seqStatus("MIDI импортирован · "+seqProject.bpm+" BPM")}catch(x){seqStatus("Ошибка MIDI: "+x.message)}e.target.value=""};
+$("seqMidiExport").onclick=()=>seqDownload(exportMidi(seqProject),"soundforge-project.mid");
+$("seqStems").onclick=async()=>{try{seqDownload(await encodeStemsZip(renderStepProject(seqProject)),"soundforge-stems.zip");seqStatus("Экспортированы 8 отдельных WAV-дорожек")}catch(e){seqStatus("Stems: "+e.message)}};
+$("seqPlay").onclick=async()=>{try{seqStop();const r=renderStepProject(seqProject);if(!seqContext){const C=window.AudioContext||window.webkitAudioContext;seqContext=new C({sampleRate:r.sampleRate})}await seqContext.resume();const b=seqContext.createBuffer(2,r.left.length,r.sampleRate);b.copyToChannel(r.left,0);b.copyToChannel(r.right,1);seqSource=seqContext.createBufferSource();seqSource.buffer=b;seqSource.connect(seqContext.destination);seqSource.onended=()=>{seqSource=null;$("seqPlay").textContent="▶ Слушать аранжировку"};seqSource.start();$("seqPlay").textContent="Играет…";seqStatus("Аранжировка · "+r.bpm+" BPM · "+r.bars+" тактов")}catch(e){seqStatus("Ошибка: "+e.message)}};
+$("seqStop").onclick=seqStop;$("seqExport").onclick=()=>{try{seqStop();const r=renderStepProject(seqProject);seqDownload(encodeStepWav(r),"soundforge-master-"+r.bpm+"bpm.wav");seqStatus("Master WAV · "+r.duration_seconds.toFixed(2)+" сек · PCM24")}catch(e){seqStatus(e.message)}};
+$("seqRenderSection").onclick=()=>{const r=renderStepProject({...seqProject,sections:[seqCurrent()]});seqDownload(encodeStepWav(r),"soundforge-section.wav")};seqRenderAll()}
+function seqStop(){if(seqSource){seqSource.onended=null;try{seqSource.stop()}catch{}seqSource=null}if($("seqPlay"))$("seqPlay").textContent="▶ Слушать аранжировку"}
+initSequencerV2();
