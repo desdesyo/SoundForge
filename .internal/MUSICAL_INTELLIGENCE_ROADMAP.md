@@ -128,3 +128,12 @@ Move SoundForge from rule-based pattern assembly toward a composition system tha
 - Added regression assertions for distinct fingerprints, rhythmic patterns, contours, archetypes and new-variation changes. Browser cache token advanced to ci-5.
 - Current CI run #548 is queued at the time of this note; do not claim the new version is deployed until that run succeeds.
 - Remaining limitation: full-track arrangement still reuses a motif within section phrases and has not passed perceptual listening. MI-0…MI-5 remain incomplete.
+
+
+## Playback feedback correction (2026-12-10)
+- User reported excessive clipping/harshness, melody landing mostly on weak subdivisions, and an unsatisfying melodic result.
+- Updated the renderer to retain premaster headroom (peak capped at 0.62), reduce synth/drum/guitar levels, soften note attacks and release tails, and increase melody note sustain.
+- Rebuilt rhythm families around beat anchors (0, 1, 2, 3) with syncopations used as pickups/variation rather than making offbeats the default; fixed strong-beat scoring and chord selection to use the actual beat index.
+- Reduced mastering loudness targets and processing amount; ceiling now -1.5 dBTP.
+- Added regression checks for downbeat start, stable beat anchors, note sustain and premaster headroom. CI run #553 pending at time of update; do not call deployed until it passes.
+- This is a technical correction; actual melody quality still needs listening and further composition work.
