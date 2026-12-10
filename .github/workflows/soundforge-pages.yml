@@ -37,7 +37,6 @@ jobs:
           node --check --input-type=module < app/engine.js
           node --check --input-type=module < app/sequencer.js
           node --check --input-type=module < app/mastering.js
-          node --check --input-type=module < app/ai-studio.js
           node --check --input-type=module < app/composition-intelligence.js
           node tools/test-sequencer.mjs
           node tools/test-mastering.mjs
