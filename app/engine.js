@@ -1,4 +1,5 @@
 // SoundForge Browser DSP 1.1.0 — local FM synthesis, ADSR, LFO, filter and PCM WAV export.
+const createVoicePool=(limit=16)=>{const active=new Map(),all=new Set();function forget(v){all.delete(v);if(active.get(v.midi)===v)active.delete(v.midi)}function hardStop(v){if(!v||v.stopped)return;v.stopped=true;try{v.stopSources()}catch{}forget(v)}function begin(midi,v){const prior=active.get(midi);if(prior)hardStop(prior);if(all.size>=limit){let victim=null;for(const item of all)if(!victim||item.startedAt<victim.startedAt)victim=item;if(victim)hardStop(victim)}v.midi=midi;v.startedAt=Date.now();v.stopped=false;v.hardStop=()=>hardStop(v);all.add(v);active.set(midi,v)}function release(midi,fn){const v=active.get(midi);if(!v||v.stopped)return;active.delete(midi);fn(v)}function ended(v){forget(v)}return{begin,release,ended,hardStop,active,all,limit}}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function rng(seed){let s=(seed>>>0)||1;return()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return(s>>>0)/4294967296*2-1}}
 function profile(name){return({wet_outdoor:{delay:0,early:0,decay:90,mix:.035},dry_outdoor:{delay:0,early:0,decay:45,mix:.015},small_room:{delay:17,early:.13,decay:260,mix:.12},large_room:{delay:31,early:.19,decay:680,mix:.2},industrial_hall:{delay:47,early:.22,decay:1250,mix:.24}})[name]||{delay:0,early:0,decay:0,mix:0}}
@@ -26,52 +27,23 @@ export function renderGuitarNote(midi,p,sr=48000,duration=3.2,seed=1){
 }
 export function createLiveGuitarSynth(){
  const C=window.AudioContext||window.webkitAudioContext;if(!C)throw Error("Web Audio API не поддерживается этим браузером");
- const ctx=new C(),master=ctx.createGain();master.gain.value=.72;master.connect(ctx.destination);const voices=new Map();
- function noteOn(midi,p){ctx.resume();noteOff(midi);const samples=renderGuitarNote(midi,p,ctx.sampleRate,p.duration_seconds||3.2,midi+73),buffer=ctx.createBuffer(1,samples.length,ctx.sampleRate);buffer.copyToChannel(samples,0);const src=ctx.createBufferSource(),amp=ctx.createGain(),now=ctx.currentTime;src.buffer=buffer;src.connect(amp);amp.connect(master);amp.gain.setValueAtTime(.0001,now);amp.gain.linearRampToValueAtTime(1,now+.004);src.start(now);voices.set(midi,{src,amp,release:p.release??.25})}
- function noteOff(midi){const v=voices.get(midi);if(!v)return;const now=ctx.currentTime;v.amp.gain.cancelScheduledValues(now);v.amp.gain.setTargetAtTime(.0001,now,Math.max(.012,v.release/4));v.src.stop(now+Math.max(.07,v.release));voices.delete(midi)}
- return{noteOn,noteOff,setVolume(v){master.gain.setTargetAtTime(clamp(v,0,1),ctx.currentTime,.025)}}
+ const ctx=new C(),master=ctx.createGain(),pool=createVoicePool(16);master.gain.value=.72;master.connect(ctx.destination);
+ function noteOn(midi,p){ctx.resume();noteOff(midi);const samples=renderGuitarNote(midi,p,ctx.sampleRate,p.duration_seconds||3.2,midi+73),buffer=ctx.createBuffer(1,samples.length,ctx.sampleRate);buffer.copyToChannel(samples,0);const src=ctx.createBufferSource(),amp=ctx.createGain(),now=ctx.currentTime;src.buffer=buffer;src.connect(amp);amp.connect(master);amp.gain.setValueAtTime(.0001,now);amp.gain.linearRampToValueAtTime(1,now+.004);const v={src,amp,release:p.release??.25,startedAt:now,stopSources(){src.stop()}};pool.begin(midi,v);src.addEventListener("ended",()=>pool.ended(v),{once:true});src.start(now)}
+ function noteOff(midi){pool.release(midi,v=>{const now=ctx.currentTime;v.amp.gain.cancelScheduledValues(now);v.amp.gain.setTargetAtTime(.0001,now,Math.max(.012,v.release/4));v.src.stop(now+Math.max(.07,v.release))})}
+ function stopAll(){for(const v of [...pool.all])pool.hardStop(v)}
+ return{noteOn,noteOff,stopAll,setVolume(v){master.gain.setTargetAtTime(clamp(v,0,1),ctx.currentTime,.025)},get activeVoices(){return pool.all.size},maxVoices:pool.limit}
 }
 export function createLiveSynth(){
- const C=window.AudioContext||window.webkitAudioContext;
- if(!C)throw Error("Web Audio API не поддерживается этим браузером");
- const ctx=new C(),master=ctx.createGain();
- master.gain.value=.72;master.connect(ctx.destination);
- const voices=new Map();
- function envelopeAt(elapsed,p){
-  const a=Math.max(.001,p.adsr.attack),d=Math.max(.001,p.adsr.decay),s=clamp(p.adsr.sustain,0,1);
-  if(elapsed<=0)return .0001;
-  if(elapsed<a)return .0001+(.9999*elapsed/a);
-  if(elapsed<a+d)return 1-(1-s)*((elapsed-a)/d);
-  return s;
- }
- function noteOn(midi,p){
-  ctx.resume();noteOff(midi);
-  const now=ctx.currentTime,freq=440*Math.pow(2,(midi-69)/12),
-   carrier=ctx.createOscillator(),mod=ctx.createOscillator(),modGain=ctx.createGain(),
-   amp=ctx.createGain(),filter=ctx.createBiquadFilter(),lfo=ctx.createOscillator(),lfoGain=ctx.createGain();
-  carrier.type=p.carrier_wave||"sine";mod.type=p.mod_wave||"sine";
-  carrier.frequency.value=freq;mod.frequency.value=freq*p.mod_ratio;
-  modGain.gain.value=p.mod_index*freq;mod.connect(modGain);modGain.connect(carrier.frequency);
-  lfo.frequency.value=p.lfo_rate||5;lfoGain.gain.value=p.lfo_depth||0;
-  lfo.connect(lfoGain);lfoGain.connect(carrier.detune);
-  filter.type="lowpass";filter.frequency.value=p.filter_hz||18000;filter.Q.value=.7;
-  amp.gain.setValueAtTime(.0001,now);
-  amp.gain.linearRampToValueAtTime(1,now+Math.max(.001,p.adsr.attack));
-  amp.gain.linearRampToValueAtTime(clamp(p.adsr.sustain,0,1),now+Math.max(.001,p.adsr.attack)+Math.max(.001,p.adsr.decay));
-  carrier.connect(filter);filter.connect(amp);amp.connect(master);
-  carrier.start(now);mod.start(now);lfo.start(now);
-  voices.set(midi,{carrier,mod,lfo,amp,release:Math.max(.005,p.adsr.release),startedAt:now,p});
- }
- function noteOff(midi){
-  const v=voices.get(midi);if(!v)return;
-  const now=ctx.currentTime,elapsed=Math.max(0,now-v.startedAt),level=envelopeAt(elapsed,v.p);
-  v.amp.gain.cancelScheduledValues(now);
-  v.amp.gain.setValueAtTime(level,now);
-  v.amp.gain.linearRampToValueAtTime(.0001,now+v.release);
-  const stop=now+v.release+.015;
-  v.carrier.stop(stop);v.mod.stop(stop);v.lfo.stop(stop);voices.delete(midi);
- }
- return{noteOn,noteOff,setVolume(v){master.gain.setTargetAtTime(clamp(v,0,1),ctx.currentTime,.025)}};
+ const C=window.AudioContext||window.webkitAudioContext;if(!C)throw Error("Web Audio API не поддерживается этим браузером");
+ const ctx=new C(),master=ctx.createGain(),pool=createVoicePool(16);master.gain.value=.72;master.connect(ctx.destination);
+ function envelopeAt(elapsed,p){const a=Math.max(.001,p.adsr.attack),d=Math.max(.001,p.adsr.decay),s=clamp(p.adsr.sustain,0,1);if(elapsed<=0)return .0001;if(elapsed<a)return .0001+(.9999*elapsed/a);if(elapsed<a+d)return 1-(1-s)*((elapsed-a)/d);return s}
+ function noteOn(midi,p){ctx.resume();noteOff(midi);const now=ctx.currentTime,freq=440*Math.pow(2,(midi-69)/12),carrier=ctx.createOscillator(),mod=ctx.createOscillator(),modGain=ctx.createGain(),amp=ctx.createGain(),filter=ctx.createBiquadFilter(),lfo=ctx.createOscillator(),lfoGain=ctx.createGain();
+ carrier.type=p.carrier_wave||"sine";mod.type=p.mod_wave||"sine";carrier.frequency.value=freq;mod.frequency.value=freq*p.mod_ratio;modGain.gain.value=p.mod_index*freq;mod.connect(modGain);modGain.connect(carrier.frequency);lfo.frequency.value=p.lfo_rate||5;lfoGain.gain.value=p.lfo_depth||0;lfo.connect(lfoGain);lfoGain.connect(carrier.detune);filter.type="lowpass";filter.frequency.value=p.filter_hz||18000;filter.Q.value=.7;
+ amp.gain.setValueAtTime(.0001,now);amp.gain.linearRampToValueAtTime(1,now+Math.max(.001,p.adsr.attack));amp.gain.linearRampToValueAtTime(clamp(p.adsr.sustain,0,1),now+Math.max(.001,p.adsr.attack)+Math.max(.001,p.adsr.decay));carrier.connect(filter);filter.connect(amp);amp.connect(master);
+ const v={amp,carrier,mod,lfo,release:Math.max(.005,p.adsr.release),startedAt:now,p,stopSources(){carrier.stop();mod.stop();lfo.stop()}};pool.begin(midi,v);carrier.addEventListener("ended",()=>pool.ended(v),{once:true});carrier.start(now);mod.start(now);lfo.start(now)}
+ function noteOff(midi){pool.release(midi,v=>{const now=ctx.currentTime,elapsed=Math.max(0,now-v.startedAt),level=envelopeAt(elapsed,v.p);v.amp.gain.cancelScheduledValues(now);v.amp.gain.setValueAtTime(level,now);v.amp.gain.linearRampToValueAtTime(.0001,now+v.release);const stop=now+v.release+.015;v.carrier.stop(stop);v.mod.stop(stop);v.lfo.stop(stop)})}
+ function stopAll(){for(const v of [...pool.all])pool.hardStop(v)}
+ return{noteOn,noteOff,stopAll,setVolume(v){master.gain.setTargetAtTime(clamp(v,0,1),ctx.currentTime,.025)},get activeVoices(){return pool.all.size},maxVoices:pool.limit};
 }
 export function renderTask(task,catalog){if(task.schema_version!=="1.0"||!task.task_id||!task.description)throw Error("Некорректное задание.");const templates=Object.fromEntries(catalog.templates.map(t=>[t.id,t])),t=templates[task.template_id];if(!t)throw Error("Шаблон не найден.");if(t.status!=="enabled")throw Error("Шаблон не активен.");if(!t.operations.includes(task.operation)||!t.environments?.includes(task.environment)||!t.playback?.includes(task.playback))throw Error("Параметры операции не поддерживаются.");const sr=task.output.sample_rate,seed=task.seed??1;let mono;if(task.operation==="render_asset"&&t.id==="footstep_wet_asphalt_v1")mono=step(sr,seed,t.recipe,task.environment);else if(task.operation==="render_group"&&t.id==="human_running_wet_asphalt_v1"){const child=templates[t.recipe.step_template];if(!child||child.status!=="enabled")throw Error("Дочерний шаблон не активен.");mono=group(sr,seed,t,child,task.environment)}else if(task.operation==="render_asset"&&t.id==="fm_synth_voice_v1")mono=renderFmNote(task.note_midi??57,t.recipe.presets[0],sr,2.4);else if(task.operation==="render_asset"&&t.id==="guitar_pluck_v1"){const p=t.recipe.presets.find(x=>x.id===task.preset_id);if(!p)throw Error("Пресет гитары не найден.");mono=renderGuitarNote(task.note_midi??57,p,sr,t.recipe.duration_seconds,seed)}else if(task.operation==="render_asset"&&t.id==="flute_family_v1"){const p=t.recipe.presets.find(x=>x.id===task.preset_id);if(!p)throw Error("Пресет флейты не найден.");mono=renderFluteNote(task.note_midi??57,p,sr,t.recipe.duration_seconds,seed)}else throw Error("Для шаблона нет реализации DSP. Заглушка запрещена.");return{mono,sampleRate:sr,channels:task.output.channels,bitDepth:task.output.subtype==="PCM_24"?24:16,template:t}}
 export function encodeWav(mono,sr,channels,bits){const frames=mono.length,dataBytes=frames*channels*(bits/8),buffer=new ArrayBuffer(44+dataBytes),v=new DataView(buffer),str=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};str(0,"RIFF");v.setUint32(4,36+dataBytes,true);str(8,"WAVE");str(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,channels,true);v.setUint32(24,sr,true);v.setUint32(28,sr*channels*bits/8,true);v.setUint16(32,channels*bits/8,true);v.setUint16(34,bits,true);str(36,"data");v.setUint32(40,dataBytes,true);let o=44;for(let i=0;i<frames;i++)for(let c=0;c<channels;c++){const s=clamp(mono[i],-1,1);if(bits===16){v.setInt16(o,Math.round(s*32767),true);o+=2}else{let q=Math.round(s*8388607);if(q<0)q+=16777216;v.setUint8(o,q&255);v.setUint8(o+1,(q>>8)&255);v.setUint8(o+2,(q>>16)&255);o+=3}}return new Blob([buffer],{type:"audio/wav"})}
@@ -90,8 +62,9 @@ export function renderFluteNote(midi,p,sr=48000,duration=5.2,seed=1){
 }
 export function createLiveFluteSynth(){
  const C=window.AudioContext||window.webkitAudioContext;if(!C)throw Error("Web Audio API не поддерживается этим браузером");
- const ctx=new C(),master=ctx.createGain();master.gain.value=.72;master.connect(ctx.destination);const voices=new Map();
- function noteOn(midi,p){ctx.resume();noteOff(midi);const samples=renderFluteNote(midi,p,ctx.sampleRate,5.5,midi+191),buffer=ctx.createBuffer(1,samples.length,ctx.sampleRate);buffer.copyToChannel(samples,0);const src=ctx.createBufferSource(),amp=ctx.createGain(),now=ctx.currentTime;src.buffer=buffer;src.connect(amp);amp.connect(master);amp.gain.setValueAtTime(.0001,now);amp.gain.linearRampToValueAtTime(.9,now+.025);src.start(now);voices.set(midi,{src,amp,release:p.release??.32})}
- function noteOff(midi){const v=voices.get(midi);if(!v)return;const now=ctx.currentTime;v.amp.gain.cancelScheduledValues(now);v.amp.gain.setTargetAtTime(.0001,now,Math.max(.018,v.release/4));v.src.stop(now+Math.max(.1,v.release));voices.delete(midi)}
- return{noteOn,noteOff,setVolume(v){master.gain.setTargetAtTime(clamp(v,0,1),ctx.currentTime,.025)}}
+ const ctx=new C(),master=ctx.createGain(),pool=createVoicePool(16);master.gain.value=.72;master.connect(ctx.destination);
+ function noteOn(midi,p){ctx.resume();noteOff(midi);const samples=renderFluteNote(midi,p,ctx.sampleRate,5.5,midi+191),buffer=ctx.createBuffer(1,samples.length,ctx.sampleRate);buffer.copyToChannel(samples,0);const src=ctx.createBufferSource(),amp=ctx.createGain(),now=ctx.currentTime;src.buffer=buffer;src.connect(amp);amp.connect(master);amp.gain.setValueAtTime(.0001,now);amp.gain.linearRampToValueAtTime(.9,now+.025);const v={src,amp,release:p.release??.32,startedAt:now,stopSources(){src.stop()}};pool.begin(midi,v);src.addEventListener("ended",()=>pool.ended(v),{once:true});src.start(now)}
+ function noteOff(midi){pool.release(midi,v=>{const now=ctx.currentTime;v.amp.gain.cancelScheduledValues(now);v.amp.gain.setTargetAtTime(.0001,now,Math.max(.018,v.release/4));v.src.stop(now+Math.max(.1,v.release))})}
+ function stopAll(){for(const v of [...pool.all])pool.hardStop(v)}
+ return{noteOn,noteOff,stopAll,setVolume(v){master.gain.setTargetAtTime(clamp(v,0,1),ctx.currentTime,.025)},get activeVoices(){return pool.all.size},maxVoices:pool.limit}
 }
