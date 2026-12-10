@@ -1,0 +1,45 @@
+# SoundForge AI Generation
+
+## Decision
+
+SoundForge's browser DSP remains useful for instruments, editing, mastering and offline exports, but it is not a substitute for a learned music foundation model. The AI Studio page integrates the official ACE-Step 1.5 asynchronous REST API.
+
+- Browser UI: `app/ai-studio.html`, `app/ai-studio.js`, `app/ai-studio.css`.
+- Model: ACE-Step 1.5 (open model; check the upstream license and model card before redistribution or commercial deployment).
+- API flow: `POST /release_task` → poll `POST /query_result` → play/download returned `/v1/audio` URLs.
+- Audio is sent only after the user presses Generate and only to the endpoint they configured.
+- The API key is held in browser session storage; endpoint is stored in local storage. Do not put credentials in source code or Git.
+- GitHub Pages serves only static frontend files. It does not provide GPU inference, persistent workers, model weights, or a private API proxy.
+
+## How to use
+
+1. Open `/app/ai-studio.html`.
+2. Configure a reachable ACE-Step API server (default API port is 8001).
+3. If API authentication is enabled, enter its key. The key is not committed to the repository.
+4. Check connection, enter a prompt and parameters, then generate.
+5. The page polls task status and exposes the generated audio for playback/download.
+
+The ACE-Step API is documented upstream at https://github.com/ACE-Music/ACE-Step-1.5/blob/main/docs/en/API.md.
+
+## No-server route
+
+The upstream ACE-Step README currently advertises https://acemusic.ai as a free hosted option. It is an external service, not a SoundForge-owned endpoint or guaranteed API. SoundForge links to it as a no-setup fallback and does not scrape, automate, or claim integration with its private interface.
+
+## Deployment reality
+
+A reliable always-on AI music service needs inference compute. There is no honest way to host a large generative model on GitHub Pages or run it on a low-memory phone. A free hosted demo can be rate-limited, sleeping, changed, or discontinued. Do not claim unlimited, guaranteed, private, or commercial availability unless the actual provider terms and capacity support it.
+
+## Quality workflow
+
+1. Start with a composition brief: genre, emotional arc, tempo, key, instrumental/vocal status, and reference roles.
+2. Generate candidate arrangements with ACE-Step rather than assembling a generic fixed loop.
+3. Listen to candidates at matched loudness; do not mark a result approved based only on technical render success.
+4. Keep the original model output. Use SoundForge mastering and editing as optional post-production, not as a fake substitute for composition.
+5. Store prompt, seed/model metadata, duration, user review and revision notes with each accepted generation.
+
+## Current limitations
+
+- The browser UI integrates the documented ACE-Step REST API; it does not bundle model weights.
+- A reachable API endpoint with CORS access is required for in-page generation.
+- The official acemusic.ai link is a separate hosted web product and is not called programmatically by SoundForge.
+- No audio listening or perceptual quality approval is claimed by this integration.
