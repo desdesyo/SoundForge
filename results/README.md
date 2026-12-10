@@ -1,7 +1,3 @@
 # SoundForge results
 
-Each task receives an immutable folder named by task ID containing:
-- `report.json` — validation, render status, parameters/template versions, file hashes and technical analysis;
-- generated WAV output under `soundforge/library/generated/<task_id>/`.
-
-A task is not perceptually accepted merely because technical checks pass. Listening review status must be recorded separately as `pending_listening`, `accepted`, or `rejected`.
+No historical beat renders or beat-specific smoke reports are retained in this project. Future composition runs should produce fresh task-scoped reports only after passing the Composition Intelligence path. Technical validation and listening approval must be recorded separately; a successful render is not perceptual acceptance.
