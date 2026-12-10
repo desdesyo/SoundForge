@@ -88,19 +88,19 @@ export function renderDrillProject(template,seed=1462026,task={}){
  const pianoVoices=guitarNotes.map(note=>makeDrillPiano(sr,note-12,.68,.105));
  const stringVoices=padChords.map(chord=>makeDrillStrings(sr,chord.map(note=>note+12),beat*6.2,.045));
  const leadCache=new Map(),counterCache=new Map();
- const leadVoice=midi=>{if(!leadCache.has(midi))leadCache.set(midi,makeSoftElectricGuitar(sr,midi,{...(p.guitar||{}),duration:1.12,decay:1.72,level:.19,drive:1.42,lowpass:.24}));return leadCache.get(midi)};
- const counterVoice=midi=>{if(!counterCache.has(midi))counterCache.set(midi,makeSoftElectricGuitar(sr,midi,{...(p.guitar||{}),duration:.82,decay:2.15,level:.105,drive:1.22,lowpass:.2}));return counterCache.get(midi)};
+ const leadVoice=midi=>{if(!leadCache.has(midi))leadCache.set(midi,makePluck(sr,midi,{...(p.pluck||{}),duration:.72,decay:4.7,level:.12}));return leadCache.get(midi)};
+ const counterVoice=midi=>{if(!counterCache.has(midi))counterCache.set(midi,makeDrillPiano(sr,midi,.62,.09));return counterCache.get(midi)};
  const riser=makeRiser(sr,p.riser),crash=makeCrash(sr,p.crash),random=rng(seed);
  const t=(bar,beatNo,offset=0)=>(bar*4+beatNo+offset)*beat;
  const sectionAt=bar=>r.arrangement.sections.find(s=>bar>=s.bars[0]&&bar<=s.bars[1])?.name||"main";
  const roots=r.arrangement.root_notes,kickPatterns=r.arrangement.kick_patterns,hatPatterns=r.arrangement.hat_patterns_beats;
  const sectionPhrases={
-  intro:[[1.5,0]],
-  hook:[[.25,2],[1.125,1],[2.25,0],[3.125,1]],
-  verse:[[.75,1],[2.75,0]],
-  bridge:[[.5,0],[1.75,2],[3,1]],
-  hook_b:[[.25,1],[1,2],[2.125,0],[2.875,1],[3.5,2]],
-  outro:[[1.25,0]]
+  intro:[[1.25,0]],
+  hook:[[.5,0],[1.75,2],[2.75,1]],
+  verse:[[1.25,1],[3.25,0]],
+  bridge:[[.75,0],[2.75,1]],
+  hook_b:[[.25,2],[1.5,1],[2.5,0],[3.5,2]],
+  outro:[[1,0]]
  };
  const chordProgression=padChords.map((chord,i)=>({bar_in_cycle:i+1,notes_midi:[...chord]}));
  const keyName=String(r.key).match(/^[A-G](?:#|b)?/i)?.[0]||"C";
@@ -247,7 +247,7 @@ export function renderDrillProject(template,seed=1462026,task={}){
  const genreValidation=validateDrillTemplate(template),slideCount=Array.from({length:bars},(_,bar)=>bar).filter(bar=>bar>=4&&bar<28&&bar%2===0).length;
  const leadIntervals=compositionEvents.lead.slice(1).map((event,i)=>Math.abs(event.midi-compositionEvents.lead[i].midi));
  const maxLeadLeap=leadIntervals.length?Math.max(...leadIntervals):0;
- const manifest={project:"SoundForge · UK Drill Canon v1 · Composition P0",production_profile:"uk_drill_production_v1",genre_validation:genreValidation,composition:{engine:"hook_development_guitar_phrase_engine_v2",chord_progression:chordProgression,lead_phrase_families:Object.keys(sectionPhrases),lead_phrase_events:compositionEvents.lead.length,lead_events:compositionEvents.lead,counter_events:compositionEvents.counter,lead_phrase_variants:[...new Set(compositionEvents.lead.map(e=>e.phrase_id))],counter_melody:{independent:true,events:compositionEvents.counter.length,events_by_section:compositionEvents.counter.reduce((o,e)=>(o[e.section]=(o[e.section]||0)+1,o),{})},section_transformations:compositionEvents.sections,turnarounds:compositionEvents.turnarounds,scale_policy:"natural-minor chord tones with deterministic diatonic passing tones and resolved pickups",vocal_space_policy:"wide in intro/verse/bridge/outro; moderate in hooks",harmonic_source:"active bar chord tones; no blind octave doubling",voice_leading:{policy:"prefer nearest active chord tone when authored leap exceeds a perfect fifth",max_leap_semitones:maxLeadLeap,large_leaps_over_7_semitones:leadIntervals.filter(x=>x>7).length}},drill_rules:"UK Drill · half-time · displaced beat-3 snare · broken 1-2-2 / triplet hat groups with velocity variation · syncopated kick · monophonic audible 808 glides · sparse expressive electric-guitar hook/strings · vocal-safe space · controlled mono sub",bpm,bars,key:r.key,meter:"4/4",sample_rate:sr,master_channels:2,master_bit_depth:24,lead:"warm picked electric-guitar lead with a developed syncopated minor-key hook, phrase answers and controlled sustain",hat_programming:{pattern_family:"uk_drill_1_2_2_broken_16th_triplet",pattern_variants:hatPatterns.length,changed_every_bars:2,velocity_variation:true,phrase_rolls:true},instrument_layers:{main_lead:"warm picked electric guitar with syncopated four/five-note hook phrases",supporting_instruments:["independent lower-register counter-melody","muted dark piano offbeat answers","restrained upper string chords in hooks"],role_separation:true,independent_stems:["main_dark_pluck","supporting_piano","independent_counter_melody","hook_strings"],dynamic_velocity:true},bass:{monophonic:true,glide_enabled:true,slide_count:slideCount,slides_per_4_bars:2},mix_requirements:{mono_sub:true,kick_808_interlock:true,vocal_midrange_space:true},master:"Drill_142_BPM.wav",stems:stems.map(s=>s.name+".wav"),individual_sounds:sources.map(s=>s.name+".wav"),duration_seconds:Number(duration.toFixed(3)),seed};
+ const manifest={project:"SoundForge · UK Drill Canon v1 · Composition P0",production_profile:"uk_drill_production_v1",genre_validation:genreValidation,composition:{engine:"chord_aware_section_phrase_engine_v1",chord_progression:chordProgression,lead_phrase_families:Object.keys(sectionPhrases),lead_phrase_events:compositionEvents.lead.length,lead_events:compositionEvents.lead,counter_events:compositionEvents.counter,lead_phrase_variants:[...new Set(compositionEvents.lead.map(e=>e.phrase_id))],counter_melody:{independent:true,events:compositionEvents.counter.length,events_by_section:compositionEvents.counter.reduce((o,e)=>(o[e.section]=(o[e.section]||0)+1,o),{})},section_transformations:compositionEvents.sections,turnarounds:compositionEvents.turnarounds,scale_policy:"natural-minor chord tones with deterministic diatonic passing tones and resolved pickups",vocal_space_policy:"wide in intro/verse/bridge/outro; moderate in hooks",harmonic_source:"active bar chord tones; no blind octave doubling",voice_leading:{policy:"prefer nearest active chord tone when authored leap exceeds a perfect fifth",max_leap_semitones:maxLeadLeap,large_leaps_over_7_semitones:leadIntervals.filter(x=>x>7).length}},drill_rules:"UK Drill · half-time · displaced beat-3 snare · broken 1-2-2 / triplet hat groups with velocity variation · syncopated kick · monophonic audible 808 glides · sparse dark minor pluck/strings · vocal-safe space · controlled mono sub",bpm,bars,key:r.key,meter:"4/4",sample_rate:sr,master_channels:2,master_bit_depth:24,lead:"sparse dark minor pluck with phrase variation",hat_programming:{pattern_family:"uk_drill_1_2_2_broken_16th_triplet",pattern_variants:hatPatterns.length,changed_every_bars:2,velocity_variation:true,phrase_rolls:true},instrument_layers:{main_lead:"chord-aware dark minor pluck",supporting_instruments:["independent lower-register counter-melody","muted dark piano offbeat answers","restrained upper string chords in hooks"],role_separation:true,independent_stems:["main_dark_pluck","supporting_piano","independent_counter_melody","hook_strings"],dynamic_velocity:true},bass:{monophonic:true,glide_enabled:true,slide_count:slideCount,slides_per_4_bars:2},mix_requirements:{mono_sub:true,kick_808_interlock:true,vocal_midrange_space:true},master:"Drill_142_BPM.wav",stems:stems.map(s=>s.name+".wav"),individual_sounds:sources.map(s=>s.name+".wav"),duration_seconds:Number(duration.toFixed(3)),seed};
  const mastering=task.operation==="test"?{audio:left,report:{engine:"SoundForge Adaptive Mastering 1.0",status:"skipped_in_unit_test"}}:masterStereo(left,sr,{profile:"hiphop",targetLufs:-10,amount:.62,ceilingDbtp:-1});if(task.operation!=="test")left.set(mastering.audio);manifest.mastering=mastering.report;
  if(task.operation==="preview")return{data:null,manifest,genreValidation,files:[],duration,peak:masterPeak,masterAudio:left};
  const files=[{name:"Drill_142_BPM.wav",data:encodeWav(left,sr,2,24)}];
@@ -764,35 +764,107 @@ export function renderGuitarHookBeat(seed=781042,task={}){
  const kick=makeKick(sr,{duration:.31,base_hz:48,sweep_hz:88,sweep_decay:23,decay:19,level:.82,transient_seconds:.009,transient_gain:.13});
  const snare=makeSnare(sr,{duration:.22,lowpass:.105,noise_gain:.66,tone_hz:198,tone_gain:.14,decay:28,attack_seconds:.007,attack_boost:1.24});
  const hat=makeHat(sr,false,{closed:{duration:.052,lowpass:.13,metallic_hz:[7200,9300,11400],metallic_gain:.025,noise_gain:.68,decay:62,level:.48},open:{duration:.12,lowpass:.12,metallic_hz:[6800,8900,10800],metallic_gain:.022,noise_gain:.65,decay:24,level:.34}});
- const progression=[{root:42,chord:[54,57,61],hook:[73,76,78]},{root:38,chord:[50,54,57],hook:[69,73,74]},{root:45,chord:[52,57,61],hook:[73,76,81]},{root:40,chord:[52,56,59],hook:[71,74,76]}];
+ const progression=[
+  {root:42,chord:[54,57,61,64],hook:[69,66,73,71]},
+  {root:38,chord:[50,54,57,61],hook:[69,66,74,73]},
+  {root:45,chord:[52,57,61,64],hook:[69,64,73,71]},
+  {root:40,chord:[52,56,59,64],hook:[68,64,71,69]}
+ ];
  const section=bar=>bar<4?"intro":bar<12?"verse_a":bar<16?"pre_hook":bar<24?"hook_a":bar<28?"verse_b":"hook_b";
- const guitarVoice=new Map(),hookVoice=new Map(),choirVoice=new Map(),kickTimes=[];
- const getG=m=>{if(!guitarVoice.has(m))guitarVoice.set(m,makeGHAcoustic(sr,m,2.25,.095,seed+m*11));return guitarVoice.get(m)};
- const getH=m=>{if(!hookVoice.has(m))hookVoice.set(m,makeGHAcoustic(sr,m,.94,.082,seed+m*19));return hookVoice.get(m)};
- const getC=v=>{const k=v.join("-");if(!choirVoice.has(k))choirVoice.set(k,makeGHChoir(sr,v,3.7,.017));return choirVoice.get(k)};
+ const guitarVoice=new Map(),hookVoice=new Map(),choirVoice=new Map(),kickTimes=[],melodyEvents=[];
+ const getG=m=>{if(!guitarVoice.has(m))guitarVoice.set(m,makeGHAcoustic(sr,m,2.25,.088,seed+m*11));return guitarVoice.get(m)};
+ const makeLead=(midi,duration=1.28,level=.112,salt=0)=>{
+  const count=Math.floor(sr*duration),out=new Float32Array(count),f=440*Math.pow(2,(midi-69)/12),rand=rng(seed+midi*37+salt);
+  let phase=0,body=0,lp=0;
+  for(let i=0;i<count;i++){
+   const t=i/sr,attack=1-Math.exp(-t*135),env=attack*Math.exp(-t*1.18);
+   const bend=t<.065?.006*(1-t/.065):0,vib=t>.22?.00105*Math.sin(2*Math.PI*4.45*(t-.22))*Math.min(1,(t-.22)/.3):0;
+   phase+=2*Math.PI*f*(1+bend+vib)/sr;
+   const string=Math.sin(phase)+.34*Math.sin(phase*2.003+.035)+.18*Math.sin(phase*3.009+.09)+.095*Math.sin(phase*4.02+.14)+.043*Math.sin(phase*5.04+.2);
+   const pick=i<sr*.014?rand()*Math.exp(-t*205)*.095:0;
+   body+=.31*((string*env+pick)-body);lp+=.18*(body-lp);
+   out[i]=Math.tanh((body*.72+lp*.28)*1.24)*level;
+  }
+  return out;
+ };
+ const getH=m=>{if(!hookVoice.has(m))hookVoice.set(m,makeLead(m,1.28,.112,m*19));return hookVoice.get(m)};
+ const getC=v=>{const k=v.join("-");if(!choirVoice.has(k))choirVoice.set(k,makeGHChoir(sr,v,3.7,.015));return choirVoice.get(k)};
  const addAt=(dst,src,sec,g=1)=>{const at=Math.floor(sec*sr);for(let i=0;i<src.length&&at+i<dst.length;i++)dst[at+i]+=src[i]*g};
+ const hookPatterns=[
+  [{b:.25,i:0,g:.92},{b:.95,i:1,g:.76},{b:1.75,i:2,g:.88},{b:2.75,i:3,g:.78}],
+  [{b:.5,i:2,g:.86},{b:1.25,i:1,g:.73},{b:2.25,i:3,g:.9},{b:3.25,i:0,g:.74}],
+  [{b:.25,i:1,g:.82},{b:1,i:3,g:.76},{b:2,i:2,g:.9},{b:3,i:1,g:.72}],
+  [{b:.5,i:0,g:.86},{b:1.375,i:2,g:.82},{b:2.5,i:1,g:.75},{b:3.25,i:3,g:.84}]
+ ];
+ const hookBPatterns=[
+  [{b:.125,i:2,g:.9},{b:1,i:1,g:.74},{b:2.125,i:0,g:.88},{b:2.875,i:3,g:.76},{b:3.625,i:1,g:.68}],
+  [{b:.375,i:3,g:.88},{b:1.25,i:2,g:.72},{b:2.25,i:1,g:.9},{b:3.125,i:0,g:.74}],
+  [{b:.25,i:1,g:.82},{b:1.125,i:0,g:.75},{b:2,i:3,g:.9},{b:2.75,i:2,g:.78},{b:3.5,i:1,g:.7}],
+  [{b:.5,i:0,g:.84},{b:1.5,i:2,g:.82},{b:2.375,i:3,g:.76},{b:3.25,i:1,g:.82}]
+ ];
+ const playPhrase=(bar,start,phrase,kind)=>{
+  const ch=progression[bar%4];
+  for(let i=0;i<phrase.length;i++){
+   const e=phrase[i],midi=ch.hook[e.i],at=start+e.b*beat;
+   addAt(tracks.hook,getH(midi),at,e.g);
+   melodyEvents.push({bar:bar+1,beat:e.b,midi,section:section(bar),kind,velocity:e.g});
+  }
+ };
  for(let bar=0;bar<bars;bar++){
   const sec=section(bar),v=bar%4,ch=progression[v],start=bar*4*beat,hook=sec==="hook_a"||sec==="hook_b",intro=sec==="intro",pre=sec==="pre_hook",verse=sec.startsWith("verse");
-  if(!intro||bar>=2)for(const beatNo of [0,2])ch.chord.forEach((m,j)=>addAt(tracks.guitar,getG(m),start+beatNo*beat+j*.008,(hook?.72:pre?.66:.62)*(j===0?1:.82)));
-  for(const b of [0,2]){const at=start+b*beat;kickTimes.push(at);addAt(tracks.kick,kick,at,.72);addAt(tracks.bass,makeGHBass(sr,ch.root,1.72,.36),at,.94)}
-  if(!intro)for(const b of [1,3])addAt(tracks.snare,snare,start+b*beat,hook?.47:.4);
-  if(!intro)for(let h=0;h<8;h++)addAt(tracks.hats,hat,start+h*.5*beat,(h%2===0?.105:.073)*(hook?1.06:1));
-  if(hook||pre){const notes=ch.hook,phrase=[{b:.5,n:notes[0]},{b:1.5,n:notes[1]},{b:2.5,n:notes[2]}];if(bar%4===3)phrase.push({b:3.5,n:notes[1]});for(const e of phrase)addAt(tracks.hook,getH(e.n),start+e.b*beat,hook?.94:.58)}
-  else if(verse&&bar%2===1)addAt(tracks.hook,getH(ch.hook[0]),start+2.5*beat,.28);
-  if(hook&&bar%2===0)addAt(tracks.choir,getC(ch.chord.map(m=>m+12)),start,.92);
+  // Four-note chord voicings are softly strummed twice per bar; the lead remains distinct.
+  if(!intro||bar>=2)for(const beatNo of [0,2])ch.chord.forEach((m,j)=>addAt(tracks.guitar,getG(m),start+beatNo*beat+j*.009,(hook?.66:pre?.6:.55)*(j===0?1:.78)));
+  // Kick and sub share their main anchors; a few late pickups create movement without constant slides.
+  for(const beatNo of [0,2]){
+   const at=start+beatNo*beat;kickTimes.push(at);addAt(tracks.kick,kick,at,.72);addAt(tracks.bass,makeGHBass(sr,ch.root,1.5,.34),at,.9);
+  }
+  if(!intro)for(const beatNo of [1,3])addAt(tracks.snare,snare,start+beatNo*beat,hook?.46:.39);
+  if(!intro){
+   const hatBeats=hook?[0,.5,1,1.75,2.5,3,3.5]:[0,.5,1,1.5,2,2.5,3,3.5];
+   for(let h=0;h<hatBeats.length;h++){
+    const off=hatBeats[h],accent=(h===0||h===3||h===hatBeats.length-1),vel=(accent?.112:.073)*(0.88+((bar+h)%3)*.07);
+    addAt(tracks.hats,hat,start+off*beat,vel);
+   }
+   if((hook||pre)&&bar%4===3){
+    for(const off of [3.25,3.5,3.75])addAt(tracks.hats,hat,start+off*beat,.052);
+   }
+  }
+  if(hook){
+   const cycle=Math.floor(bar/2)%4,patterns=sec==="hook_b"?hookBPatterns:hookPatterns;
+   playPhrase(bar,start,patterns[cycle],sec==="hook_b"?"hook_b_developed":"hook_a_signature");
+   if(bar%2===1){const pickup=progression[(v+1)%4].hook[0];addAt(tracks.hook,getH(pickup),start+3.72*beat,.34);melodyEvents.push({bar:bar+1,beat:3.72,midi:pickup,section:sec,kind:"turnaround_pickup",velocity:.34})}
+  }else if(pre){
+   playPhrase(bar,start,[{b:.375,i:1,g:.55},{b:1.25,i:0,g:.62},{b:2.25,i:2,g:.72},{b:3.25,i:3,g:.82}],"pre_hook_build");
+  }else if(verse&&bar%2===1){
+   playPhrase(bar,start,[{b:1.5,i:1,g:.42},{b:3.125,i:0,g:.36}],"verse_answer");
+  }else if(intro&&bar===3){
+   playPhrase(bar,start,[{b:2.75,i:0,g:.3}],"intro_tease");
+  }
+  if(hook&&bar%4===0)addAt(tracks.choir,getC(ch.chord.map(m=>m+12)),start,.72);
   if(pre&&bar%4===3){const rise=makeRiser(sr,{duration:.55,filter_start:.025,filter_sweep:.42,rise_power:1.7,level:.07});addAt(tracks.fx,rise,start+3.45*beat,.7)}
+  if(hook&&bar%2===1){
+   const pickupAt=start+3.5*beat,nextRoot=progression[(v+1)%4].root;
+   kickTimes.push(pickupAt);addAt(tracks.kick,kick,pickupAt,.24);addAt(tracks.bass,makeGHBass(sr,nextRoot,.48,.19),pickupAt,.62);
+  }
  }
- for(const at of kickTimes){const s=Math.floor(at*sr);for(let j=0;j<sr*.085&&s+j<n;j++)tracks.bass[s+j]*=1-.13*Math.exp(-j/(sr*.025))}
- highpassInPlace(tracks.guitar,sr,105);highpassInPlace(tracks.hook,sr,145);highpassInPlace(tracks.choir,sr,260);highpassInPlace(tracks.hats,sr,6500);highpassInPlace(tracks.snare,sr,120);
- lowpassInPlace(tracks.guitar,sr,7800);lowpassInPlace(tracks.hook,sr,9200);lowpassInPlace(tracks.choir,sr,5200);
+ for(const at of kickTimes){const s=Math.floor(at*sr);for(let j=0;j<sr*.085&&s+j<n;j++)tracks.bass[s+j]*=1-.16*Math.exp(-j/(sr*.025))}
+ highpassInPlace(tracks.guitar,sr,105);highpassInPlace(tracks.hook,sr,125);highpassInPlace(tracks.choir,sr,260);highpassInPlace(tracks.hats,sr,6500);highpassInPlace(tracks.snare,sr,120);
+ lowpassInPlace(tracks.guitar,sr,7600);lowpassInPlace(tracks.hook,sr,7800);lowpassInPlace(tracks.choir,sr,5200);
  const master=new Float32Array(n*2);let peak=0;
- for(let i=0;i<n;i++){const low=tracks.kick[i]*.84+tracks.bass[i]*.82,mid=tracks.guitar[i]*.83+tracks.hook[i]*.91+tracks.choir[i]*.5+tracks.fx[i]*.45,drum=tracks.snare[i]*.78+tracks.hats[i]*.62,l=low+mid*.9+drum;master[i*2]=l;master[i*2+1]=l;peak=Math.max(peak,Math.abs(l))}
+ for(let i=0;i<n;i++){
+  const low=tracks.kick[i]*.8+tracks.bass[i]*.76,mid=tracks.guitar[i]*.78+tracks.hook[i]*.92+tracks.choir[i]*.44+tracks.fx[i]*.4,drum=tracks.snare[i]*.76+tracks.hats[i]*.58,l=low+mid*.9+drum;
+  const width=(tracks.hook[i]*.08+tracks.choir[i]*.12);
+  master[i*2]=l+width;master[i*2+1]=l-width;peak=Math.max(peak,Math.abs(l+width),Math.abs(l-width));
+ }
  const gain=Math.min(1,.89/Math.max(.000001,peak));for(let i=0;i<master.length;i++)master[i]*=gain;for(const a of Object.values(tracks))for(let i=0;i<a.length;i++)a[i]*=gain;
- const mastering=masterStereo(master,sr,{profile:"hiphop",targetLufs:-10,amount:.68,ceilingDbtp:-1});master.set(mastering.audio);manifest.mastering=mastering.report;
- const files=[{name:"Guitar_Hook_Drill_140_BPM.wav",data:encodeWav(master,sr,2,24)}];for(const [name,data] of Object.entries(tracks))files.push({name:"stems/"+name+".wav",data:encodeWav(data,sr,1,24)});
- const manifest={project:"Guitar Hook Drill · Original",version:"1.0",bpm,key:"F# minor",meter:"4/4",bars,duration_seconds:Number(duration.toFixed(3)),sample_rate:sr,master_channels:2,master_bit_depth:24,lead_instrument:"acoustic guitar with natural release",lead:"acoustic guitar hook",vocal_layer:"synthetic female-voiced background vowel pad",drum_programming:"straight 4/4; kick and bass aligned; backbeat snare; even eighth hats",mix:"restrained, centered low end, clear transient hats, no dense rolls",seed};
- files.push({name:"project.json",data:JSON.stringify({...manifest,arrangement:["intro 4 bars","verse A 8 bars","pre-hook 4 bars","hook A 8 bars","verse B 4 bars","hook B 4 bars"],production:{kick_and_bass:"same beat anchors 1 and 3",hats:"straight eighth notes, alternating velocity",guitar:"procedural acoustic-string model with pick transient and natural decay",background_vocal:"synthetic female-voiced wordless vowel pad; not a real or cloned singer"}},null,2)});
- files.push({name:"report.json",data:JSON.stringify({status:"rendered_pending_listening",sample_rate:sr,channels:2,bit_depth:24,peak_dbfs:Number((20*Math.log10(Math.max(1e-9,peak*gain))).toFixed(3)),clipping:false,listening_status:"pending_listening"},null,2)});
+ const mastering=task.operation==="test"?{audio:master,report:{engine:"SoundForge Adaptive Mastering 1.0",status:"skipped_in_unit_test"}}:masterStereo(master,sr,{profile:"hiphop",targetLufs:-10,amount:.68,ceilingDbtp:-1});
+ if(task.operation!=="test")master.set(mastering.audio);
+ const leadPeak=Math.max(...tracks.hook.slice(0,Math.min(tracks.hook.length,sr*30)).map(Math.abs));
+ const manifest={project:"Guitar Hook Drill · Original",version:"2.0",bpm,key:"F# minor",meter:"4/4",bars,duration_seconds:Number(duration.toFixed(3)),sample_rate:sr,master_channels:2,master_bit_depth:24,lead_instrument:"warm expressive picked guitar with subtle pitch bloom, controlled vibrato and natural sustain",lead:"developed syncopated hook with four/five-note call-and-response phrases and section variation",vocal_layer:"subtle synthetic female-voiced background vowel pad; not a real or cloned singer",drum_programming:"syncopated kick/sub anchors, varied broken hats, phrase-end triplets and backbeat snare",mix:"adaptive EQ, bus compression, loudness targeting, inter-sample peak estimate and -1 dBTP ceiling; centered sub, vocal space, guitar kept clear",melody:{engine:"four-bar call-and-response guitar phrase engine v2",events:melodyEvents.length,unique_pitches:[...new Set(melodyEvents.map(e=>e.midi))].sort((a,b)=>a-b),phrase_types:[...new Set(melodyEvents.map(e=>e.kind))],hook_patterns:hookPatterns.length+hookBPatterns.length,hook_events:melodyEvents.filter(e=>e.kind.startsWith("hook")).length,notes:melodyEvents},seed,mastering:mastering.report};
+ const files=[{name:"Guitar_Hook_Drill_140_BPM_v2.wav",data:encodeWav(master,sr,2,24)}];
+ for(const [name,data] of Object.entries(tracks))files.push({name:"stems/"+name+".wav",data:encodeWav(data,sr,1,24)});
+ files.push({name:"project.json",data:JSON.stringify({...manifest,arrangement:["intro 4 bars","verse A 8 bars","pre-hook 4 bars","hook A 8 bars","verse B 4 bars","hook B 4 bars"],production:{kick_and_bass:"shared anchors on beats 1 and 3, with occasional synced late pickups",hats:"broken groove with velocity variation and phrase-end triplets",guitar:"soft strummed chord bed plus picked expressive lead with natural release",background_vocal:"subtle synthetic female-voiced wordless vowel pad; not a real or cloned singer"}},null,2)});
+ files.push({name:"report.json",data:JSON.stringify({status:"rendered_pending_listening",sample_rate:sr,channels:2,bit_depth:24,peak_dbfs:Number((20*Math.log10(Math.max(1e-9,peak*gain))).toFixed(3)),clipping:false,listening_status:"pending_listening",melody_events:melodyEvents.length,mastering:mastering.report},null,2)});
  files.push({name:"mastering-report.json",data:JSON.stringify(mastering.report,null,2)});
  if(task.operation==="preview")return{data:null,manifest,files:[],duration,peak:peak*gain,masterAudio:master};
  return{data:zip(files),manifest,files:files.map(x=>x.name),duration,peak:peak*gain,masterAudio:master};
