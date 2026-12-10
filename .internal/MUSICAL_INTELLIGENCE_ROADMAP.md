@@ -1,0 +1,103 @@
+# SoundForge — Musical Intelligence Development Roadmap
+
+> Internal development backlog. This is a cross-genre composition-intelligence workstream, separate from any single genre renderer. It must improve audible musical decisions, not merely add UI, metadata, presets, or more notes.
+
+## Goal
+
+Move SoundForge from rule-based pattern assembly toward a composition system that can study musical examples, identify useful musical relationships, generate alternatives, evaluate them, and revise weak ideas. The system must learn *why* a phrase works in context rather than treating a scale, BPM, chord loop, or genre label as a complete composition.
+
+## Non-negotiable principles
+
+- Analyze musical context: melody, harmony, bass, rhythm, phrasing, arrangement and sound all interact.
+- Do not claim that any note, scale, chord progression, interval or formula is universally catchy.
+- Separate measurable musical features from subjective judgments. A numerical score is a ranking aid, not proof that a track is good.
+- Study lawful, appropriately sourced reference material. Extract general patterns and statistical relationships; do not reproduce protected melodies, lyrics, recordings, loops or distinctive arrangements.
+- Preserve genre identity and user intent. A model must not flatten every genre into the same safe, generic sound.
+- Every completed phase must affect rendered audio and pass technical tests plus listening review. A successful build or a metadata flag is not musical acceptance.
+- Keep source/reference provenance, analysis settings, model version, seed, generated candidates and human feedback traceable.
+
+## Ordered development list
+
+### MI-0 — Research corpus and analysis foundation (NEXT; not started)
+
+- [ ] Define a documented, rights-aware reference-data policy and provenance record for every analyzed source.
+- [ ] Build an audio/MIDI analysis pipeline that can identify tempo, meter, key confidence, beat grid, onset strength, note events where available, chord/harmonic changes, bass movement, phrase boundaries and section boundaries.
+- [ ] Distinguish direct MIDI/note evidence from uncertain audio-derived estimates; expose confidence and allow corrections.
+- [ ] Create a normalized event representation for notes, durations, velocities, rests, accents, ties, articulations, chords, bass events and section labels.
+- [ ] Build a searchable feature dataset without storing or redistributing copyrighted source audio unless the rights explicitly permit it.
+- [ ] Add reproducible analysis reports and validation fixtures from public-domain, licensed or user-supplied material.
+
+**MI-0 acceptance:** analysis output is reproducible, confidence-aware, source-traceable and validated against known MIDI / permitted reference examples.
+
+### MI-1 — Musical pattern and harmony research
+
+- [ ] Measure melodic contour, interval sequences, note-duration distributions, rhythmic density, syncopation, repetition, variation, phrase length and cadence behavior.
+- [ ] Study chord-tone targeting, passing tones, suspensions, tension notes, voice leading, harmonic rhythm and melody-to-chord relationships.
+- [ ] Analyze bass-to-kick and bass-to-harmony relationships, including register, rhythm, movement and intentional gaps.
+- [ ] Compare patterns across genre, tempo, mood, section role and instrumentation instead of treating all music as one dataset.
+- [ ] Identify recurring patterns and meaningful exceptions; report sample size, confidence and limitations rather than presenting correlation as a universal rule.
+- [ ] Produce a browsable musical-pattern knowledge base with concrete note/event examples and explanations.
+
+**MI-1 acceptance:** findings can be traced to evidence and can inform generation constraints or candidate ranking; no unsupported “most successful notes” claims.
+
+### MI-2 — Hook and memorability feature system
+
+- [ ] Define candidate hook features: motif identity, rhythmic recognizability, contour, repetition-with-variation, interval profile, phrase completeness, singability/playability proxies, register, contrast and placement.
+- [ ] Measure how a hook relates to the underlying chords, bass, groove and surrounding sections.
+- [ ] Detect hooks that are too repetitive, too busy, too random, harmonically disconnected or masked by other parts.
+- [ ] Compare multiple candidate hooks under matched arrangement and loudness conditions.
+- [ ] Calibrate feature weights against structured human listening feedback; do not equate novelty or complexity with catchiness.
+
+**MI-2 acceptance:** the system can explain why it ranked one candidate above another, and listening reviews confirm that the ranking is useful more often than a baseline random/rule-only selection.
+
+### MI-3 — Composition intelligence and candidate search
+
+- [ ] Generate multiple genuinely different melodic, harmonic and rhythmic candidates from a brief, not merely transpositions or seed changes.
+- [ ] Use chord-aware melodic generation, controlled tension/resolution, phrase-to-phrase development and deliberate silence.
+- [ ] Create call-and-response, motif transformation, rhythmic displacement, register changes and section-specific development.
+- [ ] Evaluate candidates with separate metrics for harmony, contour, groove, repetition, contrast, vocal space, genre fit and structural coherence.
+- [ ] Add a revision loop: diagnose weak passages, propose targeted changes, regenerate and compare before selecting.
+- [ ] Preserve deterministic reproducibility and allow the user to override the system's musical choices.
+
+**MI-3 acceptance:** candidate selection produces audible improvements over the existing rule-based baseline in blinded or randomized listening comparisons, with the evaluation method recorded.
+
+### MI-4 — Arrangement-level musical direction
+
+- [ ] Model energy and density curves across intro, verse, pre-hook, hook/drop, bridge/breakdown and outro as appropriate to the requested genre.
+- [ ] Develop transitions through motif transformation, harmony, rhythm, register, instrumentation, dynamics and intentional dropouts.
+- [ ] Prevent every section from using the same melody, drum density, bass rhythm and sound palette.
+- [ ] Reserve and adapt vocal space based on the brief and section role.
+- [ ] Make arrangement decisions interact with composition rather than adding generic risers and fills as decoration.
+
+**MI-4 acceptance:** full tracks demonstrate clear identity, development, contrast and resolution; transitions sound motivated by the composition.
+
+### MI-5 — Feedback learning and quality validation
+
+- [ ] Capture structured user feedback at track, section, phrase and instrument level (e.g. memorable, boring, cluttered, weak transition, wrong mood).
+- [ ] Link feedback to the exact rendered version, seed, model, prompt, arrangement and feature report.
+- [ ] Use feedback to adjust ranking and generation behavior without silently overwriting accepted projects.
+- [ ] Run regression comparisons against accepted reference projects and genre-specific baselines.
+- [ ] Maintain a listening-review gate for every material musical-engine change.
+
+**MI-5 acceptance:** feedback demonstrably changes future candidate ranking or generation, and accepted projects do not regress without an explicit versioned decision.
+
+## Evaluation protocol
+
+- Compare candidates at matched loudness and with consistent playback conditions.
+- Include blind A/B or randomized preference tests where practical; record sample size and uncertainty.
+- Evaluate both short hooks and complete arrangements. A catchy 4-bar loop is not automatically a good track.
+- Keep technical checks (timing, clipping, stems, determinism, duration) separate from perceptual checks (memorability, emotional impact, groove, development, mix clarity).
+- Never mark a phase complete from code presence, automated theory checks, or successful deployment alone.
+
+## Dependencies and relationship to existing work
+
+- This is a shared musical-intelligence workstream; it does not replace the dedicated UK Drill renderer roadmap.
+- Existing genre engines can consume validated analysis/features incrementally, but genre-specific rules and accepted projects remain protected.
+- The browser DSP remains useful for synthesis, editing and rendering. Learned or data-driven composition intelligence is a separate capability and must not be simulated by relabeling fixed templates.
+- Any learned model or external inference service must document its data, license, compute requirements, privacy behavior and actual availability. Do not promise free, unlimited or always-on inference without evidence.
+
+## Status ledger
+
+- Active phase: **MI-0 — Research corpus and analysis foundation**
+- MI-0 through MI-5: **NOT STARTED**
+- Musical/perceptual approval: **PENDING**
