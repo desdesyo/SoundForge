@@ -51,7 +51,7 @@ export function renderStepProject(pattern=DEFAULT_PATTERN,{bpm=142,bars=4,sample
  }
  let peak=0;for(let i=0;i<frames;i++)peak=Math.max(peak,Math.abs(left[i]),Math.abs(right[i]));
  const norm=peak>.96?.96/peak:1;if(norm!==1)for(let i=0;i<frames;i++){left[i]*=norm;right[i]*=norm}
- return{left,right,stems,sampleRate,duration_seconds:frames/sampleRate,peak,normalization:norm,track_ids:TRACKS.map(t=>t.id)};
+ return{left,right,stems,sampleRate,duration_seconds:frames/sampleRate,peak:peak*norm,raw_peak:peak,normalization:norm,track_ids:TRACKS.map(t=>t.id)};
 }
 export function encodeStepWav(rendered,bits=24){
  const {left,right,sampleRate}=rendered,n=left.length,bytes=n*2*(bits/8),buf=new ArrayBuffer(44+bytes),v=new DataView(buf),str=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
