@@ -1,5 +1,5 @@
 {
-  "catalog_version": "1.8.0",
+  "catalog_version": "1.9.0",
   "policy": "Only enabled templates may render. No implicit fallback.",
   "templates": [
     {
@@ -159,7 +159,7 @@
       "id": "fm_synth_voice_v1",
       "status": "enabled",
       "kind": "procedural_instrument",
-      "description": "Polyphonic FM synthesizer with carrier/modulator, ADSR envelope, LFO vibrato and low-pass filter. Synthetic electronic timbres only; not an acoustic instrument emulation.",
+      "description": "Four-operator FM synthesizer with catalogued modulation graphs, ADSR, LFO vibrato, low-pass filtering and legacy two-operator compatibility.",
       "operations": [
         "render_asset"
       ],
@@ -192,7 +192,50 @@
               "sustain": 0.62,
               "release": 0.85
             },
-            "mod_index": 1.8
+            "mod_index": 1.8,
+            "operators": [
+              {
+                "ratio": 2,
+                "level": 1,
+                "output": 0,
+                "wave": "sine"
+              },
+              {
+                "ratio": 1,
+                "level": 1,
+                "output": 0,
+                "wave": "sine"
+              },
+              {
+                "ratio": 1,
+                "level": 0.72,
+                "output": 1,
+                "wave": "sine"
+              },
+              {
+                "ratio": 0.5,
+                "level": 0.32,
+                "output": 0.24,
+                "wave": "sine"
+              }
+            ],
+            "routing": [
+              {
+                "from": 0,
+                "to": 1,
+                "index": 1.1
+              },
+              {
+                "from": 1,
+                "to": 2,
+                "index": 1.35
+              },
+              {
+                "from": 0,
+                "to": 3,
+                "index": 0.32
+              }
+            ]
           },
           {
             "id": "fm_round_bass",
@@ -210,7 +253,50 @@
               "sustain": 0.72,
               "release": 0.22
             },
-            "mod_index": 2.7
+            "mod_index": 2.7,
+            "operators": [
+              {
+                "ratio": 2,
+                "level": 1,
+                "output": 0,
+                "wave": "sine"
+              },
+              {
+                "ratio": 1,
+                "level": 1,
+                "output": 0.8,
+                "wave": "sine"
+              },
+              {
+                "ratio": 0.5,
+                "level": 0.55,
+                "output": 0.35,
+                "wave": "sine"
+              },
+              {
+                "ratio": 1,
+                "level": 0.3,
+                "output": 0.12,
+                "wave": "triangle"
+              }
+            ],
+            "routing": [
+              {
+                "from": 0,
+                "to": 1,
+                "index": 1.8
+              },
+              {
+                "from": 1,
+                "to": 2,
+                "index": 0.65
+              },
+              {
+                "from": 0,
+                "to": 3,
+                "index": 0.22
+              }
+            ]
           },
           {
             "id": "fm_bell",
@@ -228,7 +314,50 @@
               "sustain": 0.03,
               "release": 0.9
             },
-            "mod_index": 5.2
+            "mod_index": 5.2,
+            "operators": [
+              {
+                "ratio": 7,
+                "level": 1,
+                "output": 0,
+                "wave": "sine"
+              },
+              {
+                "ratio": 3.5,
+                "level": 1,
+                "output": 0,
+                "wave": "sine"
+              },
+              {
+                "ratio": 1,
+                "level": 0.8,
+                "output": 1,
+                "wave": "sine"
+              },
+              {
+                "ratio": 2,
+                "level": 0.3,
+                "output": 0.18,
+                "wave": "sine"
+              }
+            ],
+            "routing": [
+              {
+                "from": 0,
+                "to": 1,
+                "index": 1.8
+              },
+              {
+                "from": 1,
+                "to": 2,
+                "index": 4.4
+              },
+              {
+                "from": 0,
+                "to": 3,
+                "index": 0.7
+              }
+            ]
           }
         ]
       },
@@ -236,7 +365,10 @@
         "must_decode": true,
         "must_not_clip": true,
         "adsr_release_required": true,
-        "live_note_off_required": true
+        "live_note_off_required": true,
+        "multi_operator_count": 4,
+        "catalogued_routing_required": true,
+        "legacy_two_operator_compatibility": true
       }
     },
     {
