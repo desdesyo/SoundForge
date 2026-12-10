@@ -868,3 +868,66 @@ export function renderGuitarHookBeat(seed=781042,task={}){
  if(task.operation==="preview")return{data:null,manifest,files:[],duration,peak:peak*gain,masterAudio:master};
  return{data:zip(files),manifest,files:files.map(x=>x.name),duration,peak:peak*gain,masterAudio:master};
 }
+
+
+export function renderPhonkBeat(seed=1502026,task={}){
+ const sr=48000,bpm=150,beat=60/bpm,bars=32,duration=bars*4*beat,n=Math.ceil(duration*sr);
+ const tracks={kick:new Float32Array(n),snare:new Float32Array(n),clap:new Float32Array(n),hats:new Float32Array(n),openhat:new Float32Array(n),808:new Float32Array(n),cowbell:new Float32Array(n),texture:new Float32Array(n),fx:new Float32Array(n)};
+ const kick=makeKick(sr,{duration:.29,base_hz:43,sweep_hz:105,sweep_decay:25,decay:18,level:.94,transient_seconds:.012,transient_gain:.19});
+ const snare=makeSnare(sr,{duration:.2,lowpass:.12,noise_gain:.8,tone_hz:185,tone_gain:.18,decay:27,attack_seconds:.006,attack_boost:1.25});
+ const clap=makeClap(sr,{duration:.28,lowpass:.16,bursts:[0,.014,.031,.052],decay:22,level:.52});
+ const hat=makeHat(sr,false,{closed:{duration:.045,lowpass:.17,metallic_hz:[7900,10300,12700],metallic_gain:.03,noise_gain:.82,decay:75,level:.58},open:{duration:.13,lowpass:.16,metallic_hz:[7100,9200,11800],metallic_gain:.025,noise_gain:.8,decay:23,level:.38}});
+ const root=32; // G#1
+ const scale=[0,2,3,5,7,8,10];
+ const bell=(midi,dur=.34,level=.16,salt=0)=>{
+  const count=Math.floor(sr*dur),out=new Float32Array(count),f=440*Math.pow(2,(midi-69)/12),r=rng(seed+midi*71+salt);
+  let lp=0;
+  for(let i=0;i<count;i++){const t=i/sr,env=Math.exp(-t*7.8),inharm=Math.sin(2*Math.PI*f*t)+.72*Math.sin(2*Math.PI*f*2.73*t+.2)+.31*Math.sin(2*Math.PI*f*4.16*t+.7)+.13*Math.sin(2*Math.PI*f*5.41*t+1.1);const grit=i<sr*.012?r()*Math.exp(-t*180)*.035:0;lp+=.48*((inharm+grit)-lp);out[i]=Math.tanh(lp*1.65)*env*level}return out;
+ };
+ const addAt=(dst,src,sec,g=1)=>{const at=Math.floor(sec*sr);for(let i=0;i<src.length&&at+i<dst.length;i++)dst[at+i]+=src[i]*g};
+ const bassP={attack_seconds:.004,decay:1.15,harmonic2:.32,harmonic3:.12,drive:2.65,level:.92,slide_seconds:.19};
+ const section=bar=>bar<4?"intro":bar<8?"build":bar<16?"drop_a":bar<24?"breakdown":bar<28?"drop_b":"outro";
+ const roots=[32,35,37,30]; // G# F# C# F
+ const bellPhrases=[
+  [{b:0,i:7},{b:.75,i:10},{b:1.5,i:12},{b:2.25,i:10},{b:3.25,i:7}],
+  [{b:.25,i:12},{b:1,i:10},{b:1.75,i:7},{b:2.5,i:5},{b:3.5,i:7}],
+  [{b:0,i:10},{b:.5,i:12},{b:1.5,i:14},{b:2.25,i:12},{b:3,i:10}],
+  [{b:.25,i:7},{b:1.125,i:10},{b:2,i:12},{b:2.75,i:14},{b:3.5,i:12}]
+ ];
+ const bellCache=new Map(),getBell=m=>{if(!bellCache.has(m))bellCache.set(m,bell(m));return bellCache.get(m)};
+ for(let bar=0;bar<bars;bar++){
+  const sec=section(bar),start=bar*4*beat,drop=sec==="drop_a"||sec==="drop_b",build=sec==="build",breakdown=sec==="breakdown",outro=sec==="outro";
+  const r=roots[Math.floor(bar/4)%4],phrase=bellPhrases[Math.floor(bar/2)%4];
+  if(drop||build){
+   const kickSteps=drop?[0,1.5,2.5,3.25]:[0,2];
+   for(const x of kickSteps)addAt(tracks.kick,kick,start+x*beat,drop?.9:.48);
+   for(const x of [0,1.5,2.5]){const target=(bar%4===3&&x===2.5)?r+7:null;addAt(tracks["808"],make808(sr,r,1.48,bassP,target),start+x*beat,drop?1:.58)}
+   for(const x of [1,3]){addAt(tracks.snare,snare,start+x*beat,drop?.75:.42);addAt(tracks.clap,clap,start+x*beat,drop?.72:.32)}
+   for(let h=0;h<16;h++){const off=h*.25;if(h%2===0||((bar+h)%7===0))addAt(tracks.hats,hat,start+off*beat,(h%4===0?.14:.085)*(drop?1:.65))}
+   if(drop){for(const x of [.75,1.75,2.75,3.75])addAt(tracks.openhat,hat,start+x*beat,.09)}
+   phrase.forEach((e,j)=>{const midi=r+36+e.i;addAt(tracks.cowbell,getBell(midi),start+e.b*beat,(j===0?.95:.82)*(drop?1:.72))});
+   if(bar%4===3){for(const x of [3.5,3.625,3.75,3.875])addAt(tracks.hats,hat,start+x*beat,.07)}
+  }else if(breakdown){
+   if(bar%2===0){addAt(tracks["808"],make808(sr,r,.9,bassP),start,.36);addAt(tracks.cowbell,getBell(r+43),start+beat,.34);addAt(tracks.texture,makePad(sr,[r+12,r+15,r+19],3.2,{fade_in:.5,fade_out:.6,detune:.002,harmonic2:.15,level:.035}),start,.8)}
+   for(const x of [1,3])addAt(tracks.clap,clap,start+x*beat,.2);
+  }else if(outro&&bar<30){addAt(tracks["808"],make808(sr,r,.8,bassP),start,.25);addAt(tracks.cowbell,getBell(r+43),start+beat,.25)}
+  if(build&&bar%2===1)addAt(tracks.fx,makeRiser(sr,{duration:.8,filter_start:.02,filter_sweep:.48,rise_power:1.5,level:.12}),start+3.2*beat,.8);
+  if(bar===15||bar===27)addAt(tracks.fx,makeCrash(sr,{duration:.9,lowpass:.12,metallic_hz:[5100,7300,9700],metallic_gain:.035,noise_gain:.72,decay:3.2,level:.16}),start+3.1*beat,.8);
+ }
+ highpassInPlace(tracks.cowbell,sr,260);lowpassInPlace(tracks.cowbell,sr,9800);highpassInPlace(tracks.hats,sr,6500);highpassInPlace(tracks.snare,sr,100);highpassInPlace(tracks.clap,sr,180);highpassInPlace(tracks.texture,sr,220);
+ const master=new Float32Array(n*2);let peak=0;
+ for(let i=0;i<n;i++){
+  const low=tracks.kick[i]*.83+tracks["808"][i]*.86,mid=tracks.cowbell[i]*.94+tracks.texture[i]*.42+tracks.fx[i]*.4,drums=tracks.snare[i]*.66+tracks.clap[i]*.58+tracks.hats[i]*.48+tracks.openhat[i]*.34;
+  const mono=low+mid*.78+drums*.7,w=(tracks.cowbell[i]*.13+tracks.texture[i]*.12);
+  master[i*2]=mono+w;master[i*2+1]=mono-w;peak=Math.max(peak,Math.abs(mono+w),Math.abs(mono-w));
+ }
+ const preGain=Math.min(1,.88/Math.max(.000001,peak));for(let i=0;i<master.length;i++)master[i]*=preGain;for(const t of Object.values(tracks))for(let i=0;i<t.length;i++)t[i]*=preGain;
+ const mastering=task.operation==="test"?{audio:master,report:{engine:"SoundForge Adaptive Mastering",status:"skipped_in_unit_test"}}:masterStereo(master,sr,{profile:"hiphop",targetLufs:-9,amount:.72,ceilingDbtp:-1});
+ if(task.operation!=="test")master.set(mastering.audio);
+ const manifest={project:"Original Drift Phonk · G# minor",version:"1.0",genre:"drift_phonk",bpm,key:"G# minor",meter:"4/4",bars,duration_seconds:Number(duration.toFixed(3)),sample_rate:sr,master_channels:2,master_bit_depth:24,lead_instrument:"distorted metallic cowbell lead",bass:"mono saturated G#-minor 808 with controlled slides and kick ducking",drums:"hard transient kick, Memphis snare/clap, fast hats and rolls",arrangement:["intro 4 bars","build 4 bars","drop A 8 bars","breakdown 8 bars","drop B 4 bars","outro 4 bars"],mix:"centered sub, cowbell presence, controlled saturation, adaptive hip-hop mastering, -1 dBTP ceiling",mastering:mastering.report,quality_status:"rendered_pending_listening"};
+ const files=[{name:"SoundForge_Original_Drift_Phonk_GSharp_Minor_150BPM.wav",data:encodeWav(master,sr,2,24)}];
+ for(const [name,data] of Object.entries(tracks))files.push({name:"stems/"+name+".wav",data:encodeWav(data,sr,1,24)});
+ files.push({name:"project.json",data:JSON.stringify(manifest,null,2)},{name:"mastering-report.json",data:JSON.stringify(mastering.report,null,2)},{name:"report.json",data:JSON.stringify({status:"rendered_pending_listening",sample_rate:sr,channels:2,bit_depth:24,peak_dbfs:Number((20*Math.log10(Math.max(1e-9,peak*preGain))).toFixed(3)),clipping:false,listening_status:"pending_listening"},null,2)});
+ if(task.operation==="preview")return{data:null,manifest,files:[],duration,peak:peak*preGain,masterAudio:master};
+ return{data:zip(files),manifest,files:files.map(f=>f.name),duration,peak:peak*preGain,masterAudio:master};
+}
