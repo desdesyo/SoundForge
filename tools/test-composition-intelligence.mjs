@@ -7,7 +7,7 @@ const pitched={};for(const id of ["sax","violin","flute","piano","guitar","bass"
 const oneShots={};for(const id of ["drums.kick","drums.snare","drums.clap","cymbals.closed","cymbals.open"])oneShots[id]={sampleRate:48000,left:samplePcm,right:samplePcm,duration:1};
 const sampleBank={pitched,oneShots,source:{melodic:"CC BY 3.0",drums:"CC0 1.0"},assetCount:11};
 const plan=composeIntelligently(input);
-assert.equal(plan.engine,"soundforge_contextual_composition_intelligence_v2");
+assert.equal(plan.engine,"soundforge_genre_conditioned_composition_intelligence_v3");
 assert.equal(plan.candidates.length,16,"must retain sixteen diverse candidates from a larger search");
 assert.ok(plan.composition_checks.distinct_candidates>=2,"must retain genuinely distinct candidates");
 assert.equal(plan.harmony.length,4);
@@ -22,7 +22,7 @@ assert.ok(plan.composition_checks.unique_signatures>=8,"candidate pool must cont
 assert.ok(plan.composition_checks.archetypes.length>=3,"candidate pool must span multiple melodic archetypes");
 assert.ok(new Set(plan.candidates.map(c=>c.rhythm.join(","))).size>=5,"candidate rhythms must not collapse to one grid");
 assert.ok(new Set(plan.candidates.map(c=>c.contour.join(","))).size>=8,"candidate contours must be structurally distinct");
-const scale=[0,2,3,5,7,8,10];
+const scale=[0,2,4,5,7,9,11];
 for(const note of plan.lead_motif)assert.ok(scale.includes(((note.midi-9)%12+12)%12),"melody note must belong to the selected minor context");
 assert.equal(plan.sections.length,6);
 const same=composeIntelligently(input);
@@ -37,10 +37,41 @@ assert.equal(composeIntelligently({...input,genre:"Drill"}).genre_profile,"drill
 assert.equal(composeIntelligently({...input,genre:"Trap rock"}).genre_profile,"rocktrap");
 assert.equal(composeIntelligently({...input,genre:"Afro-pop"}).genre_profile,"afro");
 assert.equal(composeIntelligently({...input,genre:"Ambient cinematic"}).genre_profile,"ambient");
+const genreCases=[
+ {genre:"Trap rock",profile:"rocktrap",mode:"minor"},
+ {genre:"Drill",profile:"drill",mode:"harmonicMinor"},
+ {genre:"Afro-pop",profile:"afro",mode:"dorian"},
+ {genre:"R&B",profile:"rnb",mode:"dorian"},
+ {genre:"Pop",profile:"pop",mode:"major"},
+ {genre:"Electronic",profile:"electronic",mode:"dorian"},
+ {genre:"Ambient cinematic",profile:"ambient",mode:"minor"},
+ {genre:"Acoustic",profile:"acoustic",mode:"major"}
+];
+const genrePlans=genreCases.map(g=>composeIntelligently({...input,genre:g.genre,mode:undefined,variation:17}));
+for(let i=0;i<genreCases.length;i++){
+ const p=genrePlans[i],g=genreCases[i];
+ assert.equal(p.genre_profile,g.profile,"each genre must select its own composition profile");
+ assert.equal(p.mode,g.mode,"genre profile must select its own default tonal mode");
+ assert.equal(p.genre_rules.melodic_contours,4);
+ assert.equal(p.genre_rules.rhythm_families>=3,true);
+ assert.equal(p.composition_checks.genre_conditioned,true);
+ assert.ok(Object.values(p.section_modulations).some(x=>x!==0)||g.profile==="acoustic","genre must expose its harmonic modulation map");
+}
+assert.ok(new Set(genrePlans.map(p=>p.lead_motif.map(n=>n.midi).join(","))).size>=6,"genres must produce different melodic note sequences");
+assert.ok(new Set(genrePlans.map(p=>p.progression.join(","))).size>=5,"genres must use distinct harmonic progression families");
+assert.ok(new Set(genrePlans.map(p=>p.candidates[0].rhythm.join(","))).size>=5,"genres must use distinct rhythmic phrase grammars");
+
 const sample=renderMelodySample({...input,sampleInstruments:["drums","cymbals","sax","violin"],sampleBank});
 assert.ok(sample.masterAudio instanceof Float32Array);assert.equal(sample.manifest.kind,"recorded_audio_sample_ensemble");assert.equal(sample.manifest.asset_count,11);assert.equal(sample.manifest.source_licenses.melodic,"CC BY 3.0");
 assert.deepEqual(sample.manifest.roles,["sax","violin","drums","cymbals"]);assert.equal(sample.manifest.instrument_count,4);
-const pianoOnly=renderMelodySample({...input,sampleInstruments:["piano"],sampleBank});assert.ok(pianoOnly.manifest.melody_note_count>=40,"piano must play the eight-bar melody, not block chords");assert.ok(pianoOnly.masterAudio.some(x=>Math.abs(x)>0));
+const pianoOnly=renderMelodySample({...input,sampleInstruments:["piano"],sampleBank});
+const saxOnly=renderMelodySample({...input,sampleInstruments:["sax"],sampleBank});
+const violinOnly=renderMelodySample({...input,sampleInstruments:["violin"],sampleBank});
+const fluteOnly=renderMelodySample({...input,sampleInstruments:["flute"],sampleBank});
+const guitarOnly=renderMelodySample({...input,sampleInstruments:["guitar"],sampleBank});
+assert.notDeepEqual(saxOnly.masterAudio,violinOnly.masterAudio,"sax and violin need independent melodic phrasing");
+assert.notDeepEqual(saxOnly.masterAudio,fluteOnly.masterAudio,"sax and flute need independent melodic phrasing");
+assert.notDeepEqual(pianoOnly.masterAudio,guitarOnly.masterAudio,"piano and guitar need independent rhythmic voicing");assert.ok(pianoOnly.manifest.melody_note_count>=40,"piano must play the eight-bar melody, not block chords");assert.ok(pianoOnly.masterAudio.some(x=>Math.abs(x)>0));
 const cymbalOnly=renderMelodySample({...input,sampleInstruments:["cymbals"],sampleBank});
 assert.deepEqual(cymbalOnly.manifest.roles,["cymbals"],"checkbox selection must render only the chosen instrument");
 assert.ok(cymbalOnly.masterAudio.some(x=>Math.abs(x)>0),"cymbal-only sample must contain audio");
