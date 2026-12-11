@@ -55,6 +55,8 @@ function buildCandidate(index,root,mode,progression,mood,seed,genreProfile){
  // Keep a complete phrase: at least four beat anchors plus two restrained pickups.
  const pickups=[.5,1.5,2.5,3.5].sort(()=>rand()-.5);
  for(const pickup of pickups){if(rhythm.length>=6)break;if(!rhythm.includes(pickup))rhythm.push(pickup)}
+ // Candidate-index displacement guarantees the search explores distinct rhythmic cells inside each genre family.
+ if(rhythm.length>2){rhythm[1]=clamp(rhythm[1]+[0,.125,.25,-.125,-.25][index%5],.25,3.75);rhythm[2]=clamp(rhythm[2]+[0,-.125,.125,.25,-.25][Math.floor(index/5)%5],.25,3.875)}
  rhythm=[...new Set(rhythm)].sort((a,b)=>a-b).slice(0,8);
  const base=60+root+(Math.floor(rand()*3)-1)*12;
  const notes=[];let prev=base+scale[Math.floor(rand()*7)],score=0,leaps=0,repeats=0;
