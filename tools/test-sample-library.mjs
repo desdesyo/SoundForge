@@ -1,0 +1,18 @@
+import assert from "node:assert/strict";
+import {loadSampleBank,SAMPLE_LICENSES} from "../app/sample-library.js";
+const requested=[];
+globalThis.fetch=async url=>{requested.push(String(url));return{ok:true,arrayBuffer:async()=>new ArrayBuffer(32)}};
+const ctx={decodeAudioData:async()=>({sampleRate:48000,duration:1,numberOfChannels:1,getChannelData:()=>new Float32Array(48000).fill(.1)})};
+const bank=await loadSampleBank(ctx,["sax","drums","cymbals"]);
+assert.equal(bank.pitched.sax.length,29,"sax bank must contain real mapped note recordings");
+assert.equal(bank.assetCount,34,"all requested sax notes and five drum/cymbal one-shots must load");
+assert.ok(bank.oneShots["drums.kick"]&&bank.oneShots["drums.snare"]);
+assert.ok(bank.oneShots["cymbals.closed"]&&bank.oneShots["cymbals.open"]);
+assert.ok(requested.every(url=>url.startsWith("https://raw.githubusercontent.com/")));
+assert.ok(requested.some(url=>url.endsWith("/saxophone/As3.mp3")));
+assert.ok(requested.some(url=>url.endsWith("/kicks/hard-kick-01.wav")));
+assert.match(SAMPLE_LICENSES.melodic,/CC BY 3.0/);
+assert.match(SAMPLE_LICENSES.drums,/CC0 1.0/);
+const empty=await loadSampleBank(ctx,[]);
+assert.equal(empty.assetCount,0,"unselected sample groups must not download assets");
+console.log("Sample library OK: real pitched note maps, one-shot drum/cymbal assets, lazy selection and license metadata.");
