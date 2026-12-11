@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import {createSequencerProject,renderStepProject,encodeStepWav,exportMidi,importMidi,validateSequencerProject,encodeStemsZip,addSequencerTrack,TRACKS} from "../app/sequencer.js";
 const p=createSequencerProject(),r=renderStepProject(p);assert.equal(TRACKS.length,13);assert.equal(r.track_ids.length,13);assert.ok(r.peak>0&&r.peak<=.961);assert.equal(r.bars,4);assert.ok(r.stems.bass.some(x=>x!==0));
+const sampled=structuredClone(p);sampled.sections[0].notes.piano.push({bar:0,step:0,note:60,duration:4,velocity:100});const mock=new Float32Array(4800).fill(.35),sampleBank={pitched:{piano:[{midi:60,sampleRate:48000,left:mock,right:mock}]}};const sampledRender=renderStepProject(sampled,{sampleBank});assert.ok(sampledRender.stems.piano.some(x=>x!==0));assert.notDeepEqual(sampledRender.stems.piano,renderStepProject(sampled).stems.piano);
 const changed=structuredClone(p);changed.sections[0].notes.bass[0].duration=8;changed.sections[0].notes.bass[0].velocity=40;assert.notDeepEqual(r.stems.bass,renderStepProject(changed).stems.bass);
 const velocity=structuredClone(p);velocity.sections[0].velocity.kick={0:12};assert.notDeepEqual(r.stems.kick,renderStepProject(velocity).stems.kick);
 const auto=structuredClone(p);auto.sections[0].automation.kick=[{step:0,value:0},{step:15,value:1}];assert.notDeepEqual(r.stems.kick,renderStepProject(auto).stems.kick);
