@@ -139,3 +139,14 @@ Move SoundForge from rule-based pattern assembly toward a composition system tha
 - This is a technical correction; actual melody quality still needs listening and further composition work.
 
 - Additional melodic correction: strong beats are now explicitly pulled toward tonic-chord tones; random interval substitutions are reduced, and the renderer no longer suppresses strong scale notes merely because they are not chord tones of the current bar. This addresses the prior bug that could leave only weak-subdivision notes audible.
+
+
+## Genre-conditioned composition and instrument phrasing (2026-12-11)
+- Replaced the shared generic melodic grammar with distinct profile rule sets for Trap Rock, Drill, Afro-pop, R&B, Pop, Electronic, Ambient Cinematic, Acoustic and melodic rap/pop fallback.
+- Each profile owns its default mode, chord-progression families, contour families, rhythmic cells, density behavior and section modulation map. Explicit user-selected mode still overrides the genre default.
+- Candidate search keeps deterministic, reproducible candidate variation while displacing internal rhythmic events so the selected candidate pool does not collapse to one grid.
+- Added section key lifts/modulations and applied them consistently to harmonic accompaniment and melody.
+- Added instrument-specific phrase behavior for recorded sax, violin, flute, piano and guitar: different note selection, register, duration, rhythmic placement, ornaments and articulation. Bass and drum preview patterns are also genre-conditioned.
+- Added regression coverage across eight genres, including default modes, profile metadata, distinct note sequences, progression families, rhythmic families and instrument-specific sample renders.
+- GitHub Actions run #621: JavaScript checks, composition tests, sample-library tests, build and GitHub Pages deploy SUCCESS on HEAD `6993600c7c735fe5c3b793801adc6376e2ac4fcc`.
+- This validates deterministic behavior and renderer integration, not artistic quality. Real listening and per-genre tuning remain open; MI-0…MI-5 are not complete.
