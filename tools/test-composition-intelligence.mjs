@@ -40,7 +40,8 @@ assert.equal(composeIntelligently({...input,genre:"Ambient cinematic"}).genre_pr
 const sample=renderMelodySample({...input,sampleInstruments:["drums","cymbals","sax","violin"],sampleBank});
 assert.ok(sample.masterAudio instanceof Float32Array);assert.equal(sample.manifest.kind,"recorded_audio_sample_ensemble");assert.equal(sample.manifest.asset_count,11);assert.equal(sample.manifest.source_licenses.melodic,"CC BY 3.0");
 assert.deepEqual(sample.manifest.roles,["sax","violin","drums","cymbals"]);assert.equal(sample.manifest.instrument_count,4);
-const pianoOnly=renderMelodySample({...input,sampleInstruments:["piano"],sampleBank});assert.ok(pianoOnly.manifest.melody_note_count>=40,"piano must play the eight-bar melody, not block chords");assert.ok(pianoOnly.masterAudio.some(x=>Math.abs(x)>0));\nconst cymbalOnly=renderMelodySample({...input,sampleInstruments:["cymbals"],sampleBank});
+const pianoOnly=renderMelodySample({...input,sampleInstruments:["piano"],sampleBank});assert.ok(pianoOnly.manifest.melody_note_count>=40,"piano must play the eight-bar melody, not block chords");assert.ok(pianoOnly.masterAudio.some(x=>Math.abs(x)>0));
+const cymbalOnly=renderMelodySample({...input,sampleInstruments:["cymbals"],sampleBank});
 assert.deepEqual(cymbalOnly.manifest.roles,["cymbals"],"checkbox selection must render only the chosen instrument");
 assert.ok(cymbalOnly.masterAudio.some(x=>Math.abs(x)>0),"cymbal-only sample must contain audio");
 const sampleAlt=renderMelodySample({...input,variation:20261211,sampleInstruments:["guitar","bass"],sampleBank});
