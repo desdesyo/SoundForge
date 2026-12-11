@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {createSequencerProject,renderStepProject,encodeStepWav,exportMidi,importMidi,validateSequencerProject,encodeStemsZip,TRACKS} from "../app/sequencer.js";
+import {createSequencerProject,renderStepProject,encodeStepWav,exportMidi,importMidi,validateSequencerProject,encodeStemsZip,addSequencerTrack,TRACKS} from "../app/sequencer.js";
 const p=createSequencerProject(),r=renderStepProject(p);assert.equal(TRACKS.length,8);assert.equal(r.track_ids.length,8);assert.ok(r.peak>0&&r.peak<=.961);assert.equal(r.bars,4);assert.ok(r.stems.bass.some(x=>x!==0));
 const changed=structuredClone(p);changed.sections[0].notes.bass[0].duration=8;changed.sections[0].notes.bass[0].velocity=40;assert.notDeepEqual(r.stems.bass,renderStepProject(changed).stems.bass);
 const velocity=structuredClone(p);velocity.sections[0].velocity.kick={0:12};assert.notDeepEqual(r.stems.kick,renderStepProject(velocity).stems.kick);
@@ -8,5 +8,5 @@ const multi=structuredClone(p);const shortSection={...structuredClone(p.sections
 assert.equal(await encodeStepWav(r).slice(0,4).text(),"RIFF");
 const midiProject=structuredClone(p);midiProject.sections[0].notes.bass.push({bar:0,step:1,note:36,duration:2,velocity:90});const midi=exportMidi(midiProject),file=Object.assign(new Blob([midi]),{name:"roundtrip.mid"}),round=await importMidi(file);assert.equal(round.bpm,142);assert.ok(round.sections[0].bars>=4);assert.ok(round.sections[0].hits.kick.length);assert.ok(round.sections[0].notes.bass.length);assert.ok(round.sections[0].notes.bass.some(x=>x.bar===3));assert.ok(round.sections[0].notes.bass.some(x=>x.note===36));
 const zip=await encodeStemsZip(r),zipBytes=new Uint8Array(await zip.arrayBuffer()),zipView=new DataView(zipBytes.buffer);assert.equal(await zip.slice(0,2).text(),"PK");assert.equal(zipView.getUint16(zipBytes.length-22+10,true),8);
-const bad=structuredClone(p);bad.sections[0].bars=30;assert.throws(()=>validateSequencerProject(bad));
+const bad=structuredClone(p);bad.sections[0].bars=30;assert.throws(()=>validateSequencerProject(bad));\nconst wide=createSequencerProject();for(let i=0;i<56;i++)addSequencerTrack(wide,TRACKS[i%TRACKS.length].id);assert.equal(wide.tracks.length,64);assert.equal(validateSequencerProject(wide),true);const wideRender=renderStepProject(wide);assert.equal(wideRender.track_ids.length,64);const half=structuredClone(wide);half.masterGain=.5;const halfRender=renderStepProject(half);assert.ok(Math.abs(halfRender.peak-wideRender.peak*.5)<1e-5);assert.throws(()=>addSequencerTrack(wide,"bass"),/64/);
 console.log("Sequencer v2 tests passed: project schema, arrangement, note duration/velocity, automation, MIDI roundtrip and PCM24 WAV.");
