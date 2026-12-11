@@ -57,6 +57,7 @@ jobs:
           path: .
 
   deploy:
+    if: github.event_name == 'push'
     permissions:
       contents: read
       pages: write
@@ -77,7 +78,7 @@ jobs:
         uses: actions/deploy-pages@v4
 
   capture-failure:
-    if: always() && (needs.build.result == 'failure' || needs.deploy.result == 'failure')
+    if: github.event_name == 'push' && always() && (needs.build.result == 'failure' || needs.deploy.result == 'failure')
     needs: [build, deploy]
     runs-on: ubuntu-latest
     permissions:
