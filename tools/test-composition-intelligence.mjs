@@ -72,6 +72,13 @@ const guitarOnly=renderMelodySample({...input,sampleInstruments:["guitar"],sampl
 assert.notDeepEqual(saxOnly.masterAudio,violinOnly.masterAudio,"sax and violin need independent melodic phrasing");
 assert.notDeepEqual(saxOnly.masterAudio,fluteOnly.masterAudio,"sax and flute need independent melodic phrasing");
 assert.notDeepEqual(pianoOnly.masterAudio,guitarOnly.masterAudio,"piano and guitar need independent rhythmic voicing");assert.ok(pianoOnly.manifest.melody_note_count>=40,"piano must play the eight-bar melody, not block chords");assert.ok(pianoOnly.masterAudio.some(x=>Math.abs(x)>0));
+assert.deepEqual(pianoOnly.manifest.instrument_release_seconds,{sax:.42,violin:1.35,flute:.62,piano:1.05,guitar:.48,bass:.22},"each melodic instrument must have its own release time");
+assert.ok(pianoOnly.manifest.instrument_release_seconds.violin>pianoOnly.manifest.instrument_release_seconds.guitar,"violin tail should be longer than guitar");
+assert.ok(pianoOnly.manifest.instrument_release_seconds.piano>pianoOnly.manifest.instrument_release_seconds.bass,"piano tail should be longer than bass");
+const firstPianoNote=pianoOnly.manifest.composition.lead_motif.find(n=>n.barIndexGlobal===0);
+const releaseStart=Math.floor((firstPianoNote.beat*60/118+firstPianoNote.duration*60/118+.035)*48000)*2;
+const releaseEnd=Math.min(pianoOnly.masterAudio.length,releaseStart+Math.floor(.12*48000)*2);
+assert.ok(pianoOnly.masterAudio.slice(releaseStart,releaseEnd).some(x=>Math.abs(x)>1e-7),"piano audio must continue into its release tail");
 const cymbalOnly=renderMelodySample({...input,sampleInstruments:["cymbals"],sampleBank});
 assert.deepEqual(cymbalOnly.manifest.roles,["cymbals"],"checkbox selection must render only the chosen instrument");
 assert.ok(cymbalOnly.masterAudio.some(x=>Math.abs(x)>0),"cymbal-only sample must contain audio");
