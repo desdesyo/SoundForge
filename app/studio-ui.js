@@ -41,6 +41,6 @@ export function mountStudioUI(){
  view("channels").append(instruments);
  const footer=main.querySelector("footer");if(footer)footer.textContent="Локальная музыкальная студия · звук создаётся в браузере";
  nav.addEventListener("click",e=>{const b=e.target.closest("button[data-view]");if(!b)return;nav.querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));workspace.querySelectorAll(".studio-view").forEach(x=>x.classList.toggle("active",x.id==="studio-view-"+b.dataset.view))});
- el("studioPlay").onclick=()=>el("drillPlay")?.click();el("studioStop").onclick=()=>el("drillStop")?.click();
+ el("studioPlay").onclick=()=>el("seqPlay")?.click();el("studioStop").onclick=()=>{el("seqStop")?.click();el("drillStop")?.click()};
  return true;
 }
