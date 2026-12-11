@@ -46,6 +46,9 @@ function buildCandidate(index,root,mode,progression,mood,seed,genreProfile){
  const archetypes=rules.contours.map((shape,i)=>({name:genreProfile+"-"+["signature","answer","lift","turn"][i%4],shape,density:rules.density}));
  const rhythmFamilies=rules.rhythms,archetype=archetypes[Math.floor(rand()*archetypes.length)];
  let rhythm=[...rhythmFamilies[Math.floor(rand()*rhythmFamilies.length)]];
+ // Each candidate develops its own micro-rhythm; the genre supplies the groove grammar, not a fixed loop.
+ if(rhythm.length>2&&rand()>.22){const slot=1+Math.floor(rand()*(rhythm.length-1));rhythm[slot]=clamp(rhythm[slot]+(rand()>.5?.25:-.25),.25,3.75)}
+ if(rhythm.length>3&&rand()>.58){const slot=1+Math.floor(rand()*(rhythm.length-1));rhythm[slot]=clamp(rhythm[slot]+(rand()>.5?.125:-.125),.125,3.875)}
  if(["floating","laidback","fingerpicked"].includes(archetype.density))rhythm=rhythm.filter((_,i)=>i%2===0||rand()>.72);
  if(["sequenced","syncopated","rolling"].includes(archetype.density))rhythm=[...rhythm,.25+Math.floor(rand()*7)*.5].sort((x,y)=>x-y);
  if(archetype.density==="anthem"&&rand()>.45)rhythm=[0,.5,1.5,2,2.5,3,3.5];
