@@ -10,39 +10,26 @@ const RHYTHMS=[[0,.75,1.5,2.5,3.25],[0,1,1.75,2.5,3.5],[.5,1.25,2,2.75,3.5],[0,.
 const CONTOURS=[[0,2,4,3,2,1,0,-1],[0,1,3,4,2,3,1,0],[0,3,4,2,1,2,0,-1],[0,2,1,4,3,2,1,0],[0,-1,1,3,4,2,1,0],[0,2,4,5,3,2,1,0],[0,1,2,4,3,1,2,0],[0,3,2,4,1,2,0,-1],[0,2,3,1,4,2,1,0],[0,-2,1,3,2,4,1,0],[0,1,4,3,2,0,1,-1],[0,2,4,1,3,2,0,-1]];
 function hashSeed(s){let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0}
 function rng(seed){let x=(seed>>>0)||1;return()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return(x>>>0)/4294967296}}
-function profileForGenre(genre){const g=String(genre||"").toLowerCase();if(g.includes("rock")||g.includes("trap rock"))return"rocktrap";if(g.includes("drill"))return"drill";if(g.includes("afro"))return"afro";if(g.includes("r&b")||g.includes("rnb"))return"rnb";if(g.includes("ambient")||g.includes("cinematic"))return"ambient";if(g.includes("acoustic"))return"acoustic";if(g.includes("electronic"))return"electronic";if(g.includes("pop"))return"pop";return"melodic"}
+function profileForGenre(genre){const g=String(genre||"").toLowerCase();if(g.includes("rock"))return"rocktrap";if(g.includes("drill"))return"drill";if(g.includes("afro"))return"afro";if(g.includes("r&b")||g.includes("rnb"))return"rnb";if(g.includes("ambient")||g.includes("cinematic"))return"ambient";if(g.includes("acoustic"))return"acoustic";if(g.includes("electronic")||g.includes("edm")||g.includes("house"))return"electronic";if(g==="pop"||g.includes("pop"))return"pop";return"melodic"}
+const GENRE_RULES={
+rocktrap:{mode:"minor",progressions:[[0,6,3,4],[0,3,6,4],[0,5,3,4]],contours:[[0,0,3,2,0,-2,0,4],[0,3,4,2,0,2,5,3],[0,0,2,0,4,3,1,0],[0,4,2,0,-2,0,3,1]],rhythms:[[0,.5,1.5,2.5,3.25],[0,1,1.5,2.75,3.5],[0,.75,1.75,2,3.5]],density:"riff",modulation:{hook:0,bridge:2,final_hook:0}},
+drill:{mode:"harmonicMinor",progressions:[[0,5,6,4],[0,6,5,6],[0,3,6,4]],contours:[[0,0,2,0,4,2,1,-1],[0,3,1,0,5,3,2,0],[0,-2,0,3,1,4,2,0],[0,4,2,4,1,0,-1,0]],rhythms:[[0,.25,1.5,2.25,3.5],[0,1.25,1.75,2.5,3.75],[0,.5,1.75,2,3.25],[0,1.5,2.25,3,3.5]],density:"syncopated",modulation:{hook:0,bridge:-1,final_hook:0}},
+afro:{mode:"dorian",progressions:[[0,3,4,0],[0,4,3,6],[0,6,3,4]],contours:[[0,2,4,2,3,1,0,2],[0,3,2,4,1,3,0,1],[0,2,3,5,3,2,1,0],[0,4,3,1,2,0,2,1]],rhythms:[[0,.67,1.5,2.67,3.5],[0,.5,1.33,2,3.33],[0,1,1.67,2.5,3.67],[0,.75,1.5,2.25,3.5]],density:"rolling",modulation:{hook:0,bridge:2,final_hook:0}},
+rnb:{mode:"dorian",progressions:[[0,3,4,0],[0,5,3,4],[0,4,3,6]],contours:[[0,2,3,2,0,-1,1,0],[0,3,2,1,4,2,1,0],[0,0,2,4,3,1,2,0],[0,4,3,2,1,3,2,0]],rhythms:[[0,.75,1.75,2.5,3.5],[0,1.5,2,2.75,3.5],[0,.5,1.75,3,3.5]],density:"laidback",modulation:{hook:0,bridge:1,final_hook:0}},
+pop:{mode:"major",progressions:[[0,5,3,4],[0,3,5,4],[5,3,0,4]],contours:[[0,2,4,3,2,1,3,0],[0,1,3,4,2,3,1,0],[0,4,3,2,4,5,3,0],[0,2,4,2,3,1,0,0]],rhythms:[[0,1,2,3],[0,.5,1.5,2.5,3.5],[0,1,1.75,2.5,3.5]],density:"anthem",modulation:{hook:2,bridge:0,final_hook:2}},
+electronic:{mode:"dorian",progressions:[[0,3,4,3],[0,4,3,6],[0,5,3,4]],contours:[[0,2,4,2,5,3,1,0],[0,4,2,5,3,1,4,0],[0,1,3,5,4,2,1,0],[0,3,5,2,4,1,3,0]],rhythms:[[0,.5,1,1.5,2,2.5,3,3.5],[0,1,1.5,2,3,3.5],[0,.75,1.5,2.25,3,3.75]],density:"sequenced",modulation:{hook:0,bridge:3,final_hook:0}},
+ambient:{mode:"minor",progressions:[[0,5,3,6],[0,3,5,4],[0,6,3,5]],contours:[[0,2,4,3,5,4,2,0],[0,4,3,1,2,5,3,0],[0,1,3,5,4,2,1,0],[0,3,5,4,2,1,0,0]],rhythms:[[0,1.5,3],[0,2,3.5],[0,1,2.5]],density:"floating",modulation:{hook:0,bridge:2,final_hook:0}},
+acoustic:{mode:"major",progressions:[[0,3,4,0],[0,5,3,4],[0,4,5,3]],contours:[[0,2,4,3,2,0,1,0],[0,3,2,4,1,2,0,0],[0,1,3,2,4,2,1,0],[0,4,2,3,1,2,0,0]],rhythms:[[0,1,2,3],[0,.5,1.5,2,3],[0,1.5,2.5,3.5]],density:"fingerpicked",modulation:{hook:0,bridge:0,final_hook:0}},
+melodic:{mode:"minor",progressions:[[0,5,3,6],[0,3,5,4],[0,6,5,6]],contours:[[0,2,4,3,2,1,0,-1],[0,1,3,4,2,3,1,0],[0,3,4,2,1,2,0,-1],[0,2,1,4,3,2,1,0]],rhythms:[[0,.75,1.5,2.5,3.25],[0,1,1.75,2.5,3.5],[0,.5,1.5,2.25,3.25]],density:"flowing",modulation:{hook:0,bridge:2,final_hook:0}}
+};
 function inferMood(mood,brief){const s=(mood+" "+brief).toLowerCase();if(/bright|happy|uplift|sun|радост|светл|счаст/.test(s))return"bright";if(/sad|melanch|grief|lonely|груст|печал|тоск|ностальг/.test(s))return"sad";if(/dark|tense|myster|cinematic|тём|темн|тревог|драм/.test(s))return"dark";if(/confident|energetic|dance|aggress|увер|энерг|танц|жестк/.test(s))return"driving";return"emotional"}
 function makeHarmony(root,mode,progression){const scale=SCALES[mode],triads=CHORDS[mode];return progression.map((degree,i)=>{const degrees=triads[degree],tones=degrees.map(d=>root+scale[d]+60),pcs=degrees.map(d=>(root+scale[d])%12),third=(scale[degrees[1]]-scale[degrees[0]]+12)%12,fifth=(scale[degrees[2]]-scale[degrees[0]]+12)%12,quality=third===4&&fifth===7?"":third===3&&fifth===7?"m":third===3&&fifth===6?"dim":"sus";return{degree,tones,pcs,root:tones[0],name:NAMES[(root+scale[degree])%12]+quality}})}
 function fitScale(midi,root,mode){const scale=SCALES[mode];for(let d=0;d<12;d++){if(scale.includes(((midi+d-root)%12+12)%12))return midi+d;if(scale.includes(((midi-d-root)%12+12)%12))return midi-d}return midi}
-function buildCandidate(index,root,mode,progression,mood,seed){
+function buildCandidate(index,root,mode,progression,mood,seed,genreProfile){
  const rand=rng(seed),scale=SCALES[mode],harmony=makeHarmony(root,mode,progression);
- const archetypes=[
-  {name:"ascending-answer",shape:[0,1,3,4,2,1,3,0],density:"medium"},
-  {name:"descending-call",shape:[4,3,1,0,2,1,-1,0],density:"medium"},
-  {name:"wide-leap",shape:[0,4,1,5,2,4,1,0],density:"sparse"},
-  {name:"repeated-hook",shape:[0,0,2,0,3,2,1,0],density:"hook"},
-  {name:"low-start-rise",shape:[-2,0,1,3,4,2,3,1,0],density:"busy"},
-  {name:"high-fall",shape:[5,4,3,1,2,0,-1,0],density:"sparse"},
-  {name:"syncopated-stutter",shape:[0,2,2,4,1,3,2,0],density:"busy"},
-  {name:"long-note-lift",shape:[0,1,3,3,4,2,1,0],density:"sparse"},
-  {name:"call-response",shape:[0,3,1,0,4,2,5,1],density:"medium"},
-  {name:"octave-fall",shape:[5,1,4,0,3,-1,2,0],density:"hook"}
- ];
- const archetype=archetypes[Math.floor(rand()*archetypes.length)];
- const rhythmFamilies=[
-  [0,1,2,3],
-  [0,.75,1.5,2,3],
-  [0,1.25,2,3.5],
-  [0,.5,1.75,2.5,3],
-  [0,1,2.5,3],
-  [0,.75,2,2.75,3.5],
-  [0,1.5,2,3.25],
-  [0,1,2.25,3,3.75],
-  [0,.25,1.5,2.25,3.5],
-  [0,1.75,2.25,3,3.75],
-  [0,.5,1,2.75,3.25],
-  [0,1.25,1.75,2.5,3.5]
- ];
+ const rules=GENRE_RULES[genreProfile]||GENRE_RULES.melodic;
+ const archetypes=rules.contours.map((shape,i)=>({name:genreProfile+"-"+["signature","answer","lift","turn"][i%4],shape,density:rules.density}));
+ const rhythmFamilies=rules.rhythms;
  let rhythm=[...rhythmFamilies[Math.floor(rand()*rhythmFamilies.length)]];
  if(archetype.density==="sparse") rhythm=rhythm.filter((_,i)=>i%2===0||rand()>.55);
  if(archetype.density==="busy") rhythm=[...rhythm,.25+Math.floor(rand()*3)*.5].sort((x,y)=>x-y);
@@ -82,8 +69,8 @@ function buildCandidate(index,root,mode,progression,mood,seed){
  return{id:"candidate-"+index,score:Number(score.toFixed(3)),notes,rhythm,contour:notes.map(n=>n.degree),leaps,repeats,harmony:harmony.map(x=>x.name),progression:[...progression],archetype:archetype.name,signature:notes.map(n=>Math.round(n.beat*4)+":"+n.midi).join("|")};
 }
 function composeIntelligently(input={}){
- const brief=String(input.brief||"").slice(0,1200),genre=String(input.genre||"melodic pop/rap"),mood=inferMood(input.mood||"",brief),genreProfile=profileForGenre(genre),bpm=clamp(Number(input.bpm)||118,70,180),bars=clamp(Number(input.bars)||32,16,64),mode=input.mode==="major"?"major":input.mode==="minor"?"minor":input.mode==="dorian"?"dorian":input.mode==="harmonicMinor"?"harmonicMinor":mood==="bright"?"major":mood==="driving"?"dorian":"minor",root=PC[input.key]??(hashSeed(brief+"|"+genre)%12),seed=hashSeed(brief+"|"+genre+"|"+mood+"|"+bpm+"|"+root+"|"+(input.variation||0)),rng0=rng(seed),progressions=PROGRESSIONS[mode],ranked=[];
- for(let i=0;i<48;i++){const prog=progressions[Math.floor(rng0()*progressions.length)];ranked.push(buildCandidate(i,root,mode,prog,mood,seed+0x9e3779b9*(i+1)))}
+ const brief=String(input.brief||"").slice(0,1200),genre=String(input.genre||"melodic pop/rap"),mood=inferMood(input.mood||"",brief),genreProfile=profileForGenre(genre),rules=GENRE_RULES[genreProfile]||GENRE_RULES.melodic,bpm=clamp(Number(input.bpm)||118,70,180),bars=clamp(Number(input.bars)||32,16,64),mode=input.mode==="major"?"major":input.mode==="minor"?"minor":input.mode==="dorian"?"dorian":input.mode==="harmonicMinor"?"harmonicMinor":rules.mode,root=PC[input.key]??(hashSeed(brief+"|"+genre)%12),seed=hashSeed(brief+"|"+genre+"|"+mood+"|"+bpm+"|"+root+"|"+(input.variation||0)),rng0=rng(seed),progressions=rules.progressions,ranked=[];
+ for(let i=0;i<48;i++){const prog=progressions[Math.floor(rng0()*progressions.length)];ranked.push(buildCandidate(i,root,mode,prog,mood,seed+0x9e3779b9*(i+1),genreProfile))}
  ranked.sort((a,b)=>b.score-a.score);
  // Keep candidates only when their pitch + rhythm fingerprints are meaningfully different.
  const diverse=[];for(const candidate of ranked){const near=diverse.some(other=>{
@@ -100,7 +87,8 @@ function composeIntelligently(input={}){
   lead.notes.map((n,i)=>({...n,midi:fitScale(n.midi+(i%3===1?2:i%3===2?-2:0),root,mode),beat:(n.beat+.25)%4,duration:n.duration*.82})),
   [...lead.notes].reverse().map((n,i)=>({...n,midi:fitScale(n.midi+(i%2? -2:2),root,mode),beat:(3.75-n.beat+4)%4,duration:n.duration*.9}))
  ];
- return{engine:"soundforge_contextual_composition_intelligence_v2",brief,genre,genre_profile:genreProfile,mood,bpm,bars,key:NAMES[root],mode,seed,harmony:harmony.map((h,i)=>({...h,bar:i+1})),progression:progression.slice(),candidates:diverse.map(c=>({id:c.id,score:c.score,contour:c.contour,rhythm:c.rhythm,leaps:c.leaps,repeats:c.repeats,archetype:c.archetype,signature:c.signature})),selected_candidate:lead.id,lead_motif:lead.notes,phrase_variants:phraseVariants,composition_checks:{candidate_count:48,retained_candidates:diverse.length,distinct_candidates:diverse.length,unique_signatures:new Set(diverse.map(c=>c.signature)).size,archetypes:[...new Set(diverse.map(c=>c.archetype))],anchor_notes:lead.notes.filter(n=>n.anchor).length,leaps:lead.leaps,repeated_notes:lead.repeats,ending_note:lead.notes.at(-1)?.midi,score_is_heuristic:true,perceptual_review:"required"},sections:[{name:"intro",from:0,to:Math.max(1,Math.floor(bars*.125))},{name:"verse",from:Math.floor(bars*.125),to:Math.floor(bars*.375)},{name:"pre_hook",from:Math.floor(bars*.375),to:Math.floor(bars*.5)},{name:"hook",from:Math.floor(bars*.5),to:Math.floor(bars*.75)},{name:"bridge",from:Math.floor(bars*.75),to:Math.floor(bars*.875)},{name:"final_hook",from:Math.floor(bars*.875),to:bars}]};
+ const sectionModulations={intro:0,verse:0,pre_hook:Math.round((rules.modulation.hook||0)*.5),hook:rules.modulation.hook||0,bridge:rules.modulation.bridge||0,final_hook:rules.modulation.final_hook||0};
+ return{engine:"soundforge_genre_conditioned_composition_intelligence_v3",brief,genre,genre_profile:genreProfile,genre_rules:{density:rules.density,default_mode:rules.mode,progression_family:rules.progressions.map(x=>x.join("-")),melodic_contours:rules.contours.length,rhythm_families:rules.rhythms.length},section_modulations:sectionModulations,mood,bpm,bars,key:NAMES[root],mode,seed,harmony:harmony.map((h,i)=>({...h,bar:i+1})),progression:progression.slice(),candidates:diverse.map(c=>({id:c.id,score:c.score,contour:c.contour,rhythm:c.rhythm,leaps:c.leaps,repeats:c.repeats,archetype:c.archetype,signature:c.signature})),selected_candidate:lead.id,lead_motif:lead.notes,phrase_variants:phraseVariants,composition_checks:{candidate_count:48,retained_candidates:diverse.length,distinct_candidates:diverse.length,genre_conditioned:true,genre_profile:genreProfile,unique_signatures:new Set(diverse.map(c=>c.signature)).size,archetypes:[...new Set(diverse.map(c=>c.archetype))],anchor_notes:lead.notes.filter(n=>n.anchor).length,leaps:lead.leaps,repeated_notes:lead.repeats,ending_note:lead.notes.at(-1)?.midi,score_is_heuristic:true,perceptual_review:"required"},sections:[{name:"intro",from:0,to:Math.max(1,Math.floor(bars*.125))},{name:"verse",from:Math.floor(bars*.125),to:Math.floor(bars*.375)},{name:"pre_hook",from:Math.floor(bars*.375),to:Math.floor(bars*.5)},{name:"hook",from:Math.floor(bars*.5),to:Math.floor(bars*.75)},{name:"bridge",from:Math.floor(bars*.75),to:Math.floor(bars*.875)},{name:"final_hook",from:Math.floor(bars*.875),to:bars}]};
 }
 function addNote(buf,sr,start,midi,duration,level,wave="pluck",pan=0,timbre=""){
  const at=Math.floor(start*sr),available=Math.floor(buf.length/2)-at,n=Math.min(Math.floor(duration*sr),available);if(n<=0)return;
