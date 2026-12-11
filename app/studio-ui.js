@@ -1,4 +1,5 @@
 const el=id=>document.getElementById(id);
+// DAW layout uses one compact navigation shell over the existing local audio engine.
 function panel(title,cls="studio-panel"){const box=document.createElement("section");box.className=cls;const h=document.createElement("h2");h.textContent=title;box.append(h);return box}
 export function mountStudioUI(){
  if(el("studioNav"))return;
