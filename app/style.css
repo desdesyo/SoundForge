@@ -24,3 +24,87 @@
 @media(max-width:480px){#compositionPanel{padding:14px}#compositionPanel .master-controls{grid-template-columns:1fr 1fr}}
 
 .ensemble-panel,.sample-panel{margin:14px 0;padding:14px;border:1px solid #34516e;border-radius:14px;background:#0d1a2b}.ensemble-title{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}.ensemble-title strong,.sample-panel>strong{font-size:14px;color:#e6f1ff}.ensemble-title span,.sample-panel p{font-size:10px;line-height:1.5;color:#91a8c5;margin:5px 0 10px}.ensemble-section-label,.ensemble-grid label{display:grid;gap:6px;font-size:10px;color:#bcd0e8}.ensemble-section-label{margin-bottom:10px}.ensemble-panel select{width:100%;min-width:0;padding:9px;background:#091525;color:#fff;border:1px solid #3c5573;border-radius:8px;font-size:11px}.ensemble-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sample-instrument-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0 14px}.sample-instrument-grid label{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid #34516e;border-radius:9px;background:#101f32;color:#d9e7f8;font-size:12px}.sample-instrument-grid input{accent-color:#8b5cf6;width:17px;height:17px;margin:0}.sample-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sample-actions button{white-space:normal;min-height:42px;font-size:10px}.sample-actions button:first-child{grid-column:1/-1;background:linear-gradient(100deg,#7c3aed,#2563eb)}.sample-actions button:disabled{opacity:.45}@media(max-width:480px){.ensemble-grid{grid-template-columns:1fr}.sample-actions{grid-template-columns:1fr}.sample-actions button:first-child{grid-column:auto}}
+
+
+/* DAW workspace */
+.studio-player{width:min(1500px,100%);padding:14px 16px 28px}
+.studio-player>header{margin:0 0 10px;padding:4px 2px}
+.studio-transport{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#111b2b;border:1px solid #2b405a;border-radius:12px}
+.studio-transport button{width:36px;height:34px;border:1px solid #3b526e;border-radius:8px;background:#1b2b40;color:#e8f2ff;font-weight:800}
+.studio-transport #studioPlay{background:#2563eb;border-color:#3b82f6}
+.studio-seek{flex:1;min-width:0}
+.studio-seek-time{display:flex;justify-content:space-between;color:#9fb3ce;font:10px ui-monospace,monospace;margin-bottom:2px}
+#studioSeek{display:block;width:100%;height:16px;accent-color:#38bdf8;cursor:pointer}
+#studioSeek:disabled{opacity:.35}
+.studio-brand-mini{font-size:9px;letter-spacing:.16em;color:#7892b2;font-weight:800}
+.studio-nav{display:flex;gap:5px;overflow-x:auto;padding:9px 0 10px;position:sticky;top:0;z-index:5;background:#0d1726}
+.studio-nav button{flex:1;min-width:95px;padding:11px 9px;border:1px solid #2e435d;border-radius:8px;background:#142237;color:#9eb2cd;font-size:12px;font-weight:700}
+.studio-nav button.active{background:#1d4c78;border-color:#4c9be8;color:#fff;box-shadow:inset 0 -2px #60a5fa}
+.studio-view{display:none;min-width:0;animation:studioFade .16s ease-out}
+.studio-view.active{display:block}
+@keyframes studioFade{from{opacity:.75;transform:translateY(2px)}to{opacity:1;transform:none}}
+.studio-composer-details{margin:0 0 12px;border:1px solid #2c435e;border-radius:12px;background:#111e30;overflow:hidden}
+.studio-composer-details>summary{padding:12px 14px;color:#c4d7ee;font-size:12px;font-weight:750;cursor:pointer;list-style:none}
+.studio-composer-details>summary:before{content:"＋";margin-right:8px;color:#60a5fa}
+.studio-composer-details[open]>summary:before{content:"−"}
+.studio-composer-details #compositionPanel{margin:0;border:0;border-top:1px solid #304760;border-radius:0;box-shadow:none}
+.studio-player .sequencer-panel{margin:0;padding:12px;background:transparent;border:0;box-shadow:none}
+.studio-player .sequencer-head{padding:12px;background:#142338;border:1px solid #2d4562;border-radius:10px}
+.studio-player .seq-toolbar{margin:10px 0}
+.studio-player .seq-section-tools{padding:10px;background:#111e30;border:1px solid #2c4058;border-radius:10px}
+.studio-player .seq-timeline{padding:10px 0}
+.studio-player .seq-grid{padding:12px;background:#101c2d;border:1px solid #2b4059;border-radius:10px}
+.studio-player .seq-row{grid-template-columns:minmax(76px,110px) 28px 70px minmax(280px,1fr);gap:7px;padding:2px 0}
+.studio-add-channel{display:flex;align-items:end;gap:9px;flex-wrap:wrap;padding:12px;margin:0 0 10px;background:#132238;border:1px solid #2c4561;border-radius:10px}
+.studio-add-channel label{display:grid;gap:5px;color:#9eb4d0;font-size:10px}
+.studio-add-channel select{min-width:145px;padding:9px;background:#0b1727;color:#edf5ff;border:1px solid #3c5573;border-radius:8px}
+.studio-add-channel button{padding:10px 13px;border:0;border-radius:8px;background:#2563eb;color:#fff;font-size:11px;font-weight:750}
+.studio-add-channel span{margin-left:auto;color:#7f9bbd;font-size:10px;padding:10px 0}
+.studio-instrument-panel,.studio-mixer-panel,.studio-subpanel{margin:12px 0;padding:14px;background:#121f32;border:1px solid #2d4561;border-radius:12px}
+.studio-instrument-panel>h2,.studio-mixer-panel>h2,.studio-subpanel>h2{margin:0 0 12px;color:#d9e8fb;font-size:13px}
+.studio-instrument-panel .now{margin:0 0 10px;padding:12px;border-radius:10px}
+.studio-instrument-panel .disc{width:58px;height:58px}
+.studio-instrument-panel .disc-core{width:27px;height:27px;font-size:16px}
+.studio-instrument-panel .keyboard-panel,.studio-instrument-panel .export-panel{margin:10px 0;padding:12px;border-radius:10px}
+.studio-instrument-panel .keyboard{height:128px}
+.studio-player #seqPianoRoll{max-height:58vh;min-height:260px;overflow:auto}
+.studio-player .piano-row{grid-template-columns:40px minmax(520px,1fr);height:16px}
+.studio-player .piano-cells{grid-template-columns:repeat(var(--piano-steps,64),minmax(10px,1fr));height:13px}
+.studio-player .piano-cell{border:1px solid #263c55}
+.studio-player .piano-cell.selected-note{outline:2px solid #facc15;outline-offset:-1px;z-index:1}
+.studio-player .seq-editor-head{padding:10px 0;border-top:1px solid #304760}
+.studio-player .seq-editor-head strong{font-size:12px}
+.studio-player .seq-editor-head label{font-size:11px}
+.studio-mixer-channels{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px;align-items:stretch}
+.studio-mixer-strip{display:flex;flex:0 0 76px;min-height:190px;flex-direction:column;align-items:center;gap:8px;padding:10px 7px;background:linear-gradient(#1a2c43,#0c1727);border:1px solid #334c68;border-radius:9px}
+.studio-mixer-strip strong{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;color:#d6e7fa}
+.studio-mixer-strip output{font:10px ui-monospace,monospace;color:#8fb4dc}
+.studio-mixer-strip input{writing-mode:vertical-lr;direction:rtl;appearance:slider-vertical;width:20px;height:105px;accent-color:#38bdf8}
+.studio-mixer-strip button{padding:5px 9px;border:1px solid #3d5673;border-radius:6px;background:#21364e;color:#b9d2ed;font-size:9px}
+.studio-mixer-strip button.muted{background:#7f1d1d;color:white}
+.studio-master-strip{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px;margin-top:10px;background:linear-gradient(120deg,#173e42,#142b3d);border:1px solid #2e7774;border-radius:10px}
+.studio-master-strip strong{font-size:13px;letter-spacing:.14em;color:#a7f3d0}
+.studio-master-strip output{font:12px ui-monospace,monospace;color:#b7e8dd}
+.studio-master-strip input{flex:1;min-width:120px;accent-color:#34d399}
+.studio-master-strip span{font-size:10px;color:#8db8b3}
+#studio-view-mixer .mastering-panel{margin-top:14px}
+#studio-view-arrangement #seqStatus{display:block;padding:9px;color:#9bb4d2}
+#studio-view-arrangement #seqRenderSection{margin:8px 0;padding:10px 14px;border:1px solid #3b5572;border-radius:8px;background:#1a2e46;color:#d9e9fa}
+@media(max-width:600px){
+ .studio-player{padding:10px 8px 20px}
+ .studio-player>header{margin-bottom:8px}
+ .studio-brand-mini{display:none}
+ .studio-nav button{min-width:83px;font-size:10px;padding:10px 7px}
+ .studio-transport{gap:7px;padding:8px}
+ .studio-player .seq-row{grid-template-columns:62px 24px 48px minmax(280px,1fr);gap:4px}
+ .studio-add-channel{gap:7px}
+ .studio-add-channel label{flex:1}
+ .studio-add-channel select{width:100%;min-width:0}
+ .studio-add-channel button{flex:1}
+ .studio-add-channel span{width:100%;margin:0;padding:0}
+ .studio-player .seq-section-tools{align-items:stretch}
+ .studio-player .seq-editor-head{gap:8px}
+ .studio-player .seq-editor-head label{flex-wrap:wrap}
+ .studio-player #seqPianoRoll{max-height:52vh}
+ .studio-instrument-panel .keyboard{height:112px}
+}
