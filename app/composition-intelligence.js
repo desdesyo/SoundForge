@@ -25,7 +25,7 @@ melodic:{mode:"minor",progressions:[[0,5,3,6],[0,3,5,4],[0,6,5,6]],contours:[[0,
 function inferMood(mood,brief){const s=(mood+" "+brief).toLowerCase();if(/bright|happy|uplift|sun|радост|светл|счаст/.test(s))return"bright";if(/sad|melanch|grief|lonely|груст|печал|тоск|ностальг/.test(s))return"sad";if(/dark|tense|myster|cinematic|тём|темн|тревог|драм/.test(s))return"dark";if(/confident|energetic|dance|aggress|увер|энерг|танц|жестк/.test(s))return"driving";return"emotional"}
 function makeHarmony(root,mode,progression){const scale=SCALES[mode],triads=CHORDS[mode];return progression.map((degree,i)=>{const degrees=triads[degree],tones=degrees.map(d=>root+scale[d]+60),pcs=degrees.map(d=>(root+scale[d])%12),third=(scale[degrees[1]]-scale[degrees[0]]+12)%12,fifth=(scale[degrees[2]]-scale[degrees[0]]+12)%12,quality=third===4&&fifth===7?"":third===3&&fifth===7?"m":third===3&&fifth===6?"dim":"sus";return{degree,tones,pcs,root:tones[0],name:NAMES[(root+scale[degree])%12]+quality}})}
 function fitScale(midi,root,mode){const scale=SCALES[mode];for(let d=0;d<12;d++){if(scale.includes(((midi+d-root)%12+12)%12))return midi+d;if(scale.includes(((midi-d-root)%12+12)%12))return midi-d}return midi}
-function transposeChord(chord,semitones){if(!semitones)return chord;return{...chord,tones:chord.tones.map(n=>n+semitones),pcs:chord.pcs.map(n=>(n+semitones+12)%12),root:chord.root+semitones,name:NAMES[(chord.root+semitones)%12]+chord.name.replace(/^[A-G](?:#|b)?/,"")}}
+function transposeChord(chord,semitones){if(!semitones)return chord;return{...chord,tones:chord.tones.map(n=>n+semitones),pcs:chord.pcs.map(n=>(n+semitones+12)%12),root:chord.root+semitones,name:NAMES[((chord.root+semitones)%12+12)%12]+chord.name.replace(/^[A-G](?:#|b)?/,"")}}
 function instrumentPhrase(events,instrument,profile,root,mode){
  const out=[],rules=GENRE_RULES[profile]||GENRE_RULES.melodic;
  for(let i=0;i<events.length;i++){
@@ -44,11 +44,11 @@ function buildCandidate(index,root,mode,progression,mood,seed,genreProfile){
  const rand=rng(seed),scale=SCALES[mode],harmony=makeHarmony(root,mode,progression);
  const rules=GENRE_RULES[genreProfile]||GENRE_RULES.melodic;
  const archetypes=rules.contours.map((shape,i)=>({name:genreProfile+"-"+["signature","answer","lift","turn"][i%4],shape,density:rules.density}));
- const rhythmFamilies=rules.rhythms;
+ const rhythmFamilies=rules.rhythms,archetype=archetypes[Math.floor(rand()*archetypes.length)];
  let rhythm=[...rhythmFamilies[Math.floor(rand()*rhythmFamilies.length)]];
- if(archetype.density==="sparse") rhythm=rhythm.filter((_,i)=>i%2===0||rand()>.55);
- if(archetype.density==="busy") rhythm=[...rhythm,.25+Math.floor(rand()*3)*.5].sort((x,y)=>x-y);
- if(archetype.density==="hook"&&rand()>.5) rhythm=[0,.5,1.5,1.75,2.5,3,3.5];
+ if(["floating","laidback","fingerpicked"].includes(archetype.density))rhythm=rhythm.filter((_,i)=>i%2===0||rand()>.72);
+ if(["sequenced","syncopated","rolling"].includes(archetype.density))rhythm=[...rhythm,.25+Math.floor(rand()*7)*.5].sort((x,y)=>x-y);
+ if(archetype.density==="anthem"&&rand()>.45)rhythm=[0,.5,1.5,2,2.5,3,3.5];
  // Keep a complete phrase: at least four beat anchors plus two restrained pickups.
  const pickups=[.5,1.5,2.5,3.5].sort(()=>rand()-.5);
  for(const pickup of pickups){if(rhythm.length>=6)break;if(!rhythm.includes(pickup))rhythm.push(pickup)}
@@ -160,7 +160,7 @@ export function renderIntelligentTrack(input={}){const plan=composeIntelligently
   else if(bridge&&bar%2===0&&profile!=="ambient"&&inst.bass!=="none")addNote(mix,sr,start+beat*2.5,36,.18,.07,"bass",0);
   if(inst.lead!=="none"){
   const locked=input.lockedMelody,hasEightBar=Array.isArray(locked)&&locked.some(ev=>Number.isInteger(ev.barIndexGlobal));
-  if(hasEightBar){const phrase=locked.filter(ev=>ev.barIndexGlobal===bar%8);let sampled=false;for(const instrument of ["sax","violin","flute","piano","guitar"]){if(!sampleSet.has(instrument)||!sampleBank?.pitched?.[instrument])continue;const shaped=instrumentPhrase(phrase,instrument,profile,PC[plan.key]??0,plan.mode);for(const ev of shaped){const when=start+beat*ev.beat;if(when<seconds)sampled=mixRecorded(mix,sr,when,ev.midi,beat*ev.duration,(instrument==="violin"?.065:instrument==="piano"?.052:.075)*(ev.velocity??.84),sampleBank.pitched[instrument],instrument==="violin"?.2:instrument==="sax"?.04:instrument==="guitar"?.16:-.12)||sampled}}if(!sampled)for(let i=0;i<phrase.length;i++){const ev=phrase[i],when=start+beat*ev.beat;if(when<seconds)addNote(mix,sr,when,ev.midi,beat*ev.duration,hook?.062:.045,profile==="rocktrap"?"rock":"lead",i%2?.16:-.16,(input.ensemble?.[sec]||{}).lead||"lead_synth")}}
+  if(hasEightBar){const phrase=locked.filter(ev=>ev.barIndexGlobal===bar%8);let sampled=false;for(const instrument of ["sax","violin","flute","piano","guitar"]){if(!sampleSet.has(instrument)||!sampleBank?.pitched?.[instrument])continue;const shaped=instrumentPhrase(phrase,instrument,profile,PC[plan.key]??0,plan.mode);for(const ev of shaped){const when=start+beat*ev.beat;if(when<seconds)sampled=mixRecorded(mix,sr,when,fitScale(ev.midi+(plan.section_modulations?.[sec]||0),PC[plan.key]??0,plan.mode),beat*ev.duration,(instrument==="violin"?.065:instrument==="piano"?.052:.075)*(ev.velocity??.84),sampleBank.pitched[instrument],instrument==="violin"?.2:instrument==="sax"?.04:instrument==="guitar"?.16:-.12)||sampled}}if(!sampled)for(let i=0;i<phrase.length;i++){const ev=phrase[i],when=start+beat*ev.beat,leadMidi=fitScale(ev.midi+(plan.section_modulations?.[sec]||0),PC[plan.key]??0,plan.mode);if(when<seconds)addNote(mix,sr,when,leadMidi,beat*ev.duration,hook?.062:.045,profile==="rocktrap"?"rock":"lead",i%2?.16:-.16,(input.ensemble?.[sec]||{}).lead||"lead_synth")}}
   else if(bar%2===0){const phrase=locked||plan.phrase_variants[sec==="final_hook"?2:hook?1:0];for(let i=0;i<phrase.length;i++){const ev=phrase[i],when=start+beat*(ev.beat+(i>=4?4:0)),scaleNote=SCALES[plan.mode].includes(((ev.midi-(PC[plan.key]??0))%12+12)%12);if(scaleNote&&when<seconds){let sampled=false;for(const instrument of ["sax","violin","flute"]){if(sampleSet.has(instrument)&&sampleBank?.pitched?.[instrument])sampled=mixRecorded(mix,sr,when,ev.midi,beat*ev.duration,instrument==="violin"?.075:.09,sampleBank.pitched[instrument],instrument==="violin"?.2:instrument==="sax"?.04:-.18)||sampled}if(!sampled)addNote(mix,sr,when,ev.midi,beat*ev.duration,hook?.062:.045,profile==="rocktrap"?"rock":"lead",i%2?.16:-.16,(input.ensemble?.[sec]||{}).lead||"lead_synth")}}}
  }
  }
