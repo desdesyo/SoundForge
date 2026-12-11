@@ -1,5 +1,5 @@
 import{encodeWav,technicalReport,createLiveSynth,renderFmNote,createLiveGuitarSynth,renderGuitarNote,createLiveFluteSynth,renderFluteNote}from"./engine.js";
-import{renderIntelligentTrack,renderMelodySample}from"./composition-intelligence.js?v=genre-engine-v3";
+import{renderIntelligentTrack,renderMelodySample}from"./composition-intelligence.js?v=instrument-release-v1";
 import{loadSampleBank,SAMPLE_LICENSES}from"./sample-library.js?v=recorded-samples-v2";
 import{masterStereo,analyzeMaster}from"./mastering.js?v=guitar-hook-v2-3";
 
